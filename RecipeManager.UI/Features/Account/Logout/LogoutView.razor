@@ -1,0 +1,61 @@
+@inject IStringLocalizer<MainLayout> Localizer
+@inject LogoutApiClient LogoutApiClient
+@inject UiAuthenticationStateProvider AuthenticationState
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+@if (IsMenuItem)
+{
+    <MudMenuItem Class="rm-mobile-logout"
+                 Disabled="@_isLoggingOut"
+                 OnClick="LogoutAsync">
+        @Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]
+    </MudMenuItem>
+}
+else
+{
+    <MudTooltip Text="@Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]">
+        <MudIconButton Class="rm-desktop-logout"
+                       Icon="@Icons.Material.Filled.Logout"
+                       Color="Color.Inherit"
+                       Disabled="@_isLoggingOut"
+                       OnClick="LogoutAsync"
+                       aria-label="@Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]" />
+    </MudTooltip>
+}
+
+@code {
+    [Parameter]
+    public bool IsMenuItem { get; set; }
+
+    private bool _isLoggingOut;
+
+    private async Task LogoutAsync()
+    {
+        if (string.IsNullOrWhiteSpace(AuthenticationState.AccessToken))
+        {
+            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
+            return;
+        }
+
+        _isLoggingOut = true;
+        try
+        {
+            await LogoutApiClient.LogoutAsync(AuthenticationState.AccessToken);
+            AuthenticationState.ClearSession();
+            Navigation.NavigateTo(UiRoutes.Home);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
+        }
+        catch (TaskCanceledException)
+        {
+            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
+        }
+        finally
+        {
+            _isLoggingOut = false;
+        }
+    }
+}

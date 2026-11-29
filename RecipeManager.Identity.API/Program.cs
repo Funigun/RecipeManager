@@ -82,6 +82,7 @@ try
 catch (Exception ex)
 {
     Log.Fatal(ex, "Identity API startup failed");
+    throw new InvalidOperationException("Identity API startup failed", ex);
 }
 finally
 {

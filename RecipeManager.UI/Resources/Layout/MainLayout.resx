@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Features" xml:space="preserve">
+    <value>Features</value>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>Main navigation</value>
+  </data>
+  <data name="OpenMainNavigation" xml:space="preserve">
+    <value>Open main navigation</value>
+  </data>
+  <data name="Dishes" xml:space="preserve">
+    <value>Dishes</value>
+  </data>
+  <data name="Recipes" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="Ingredients" xml:space="preserve">
+    <value>Ingredients</value>
+  </data>
+  <data name="Cookbooks" xml:space="preserve">
+    <value>Cookbooks</value>
+  </data>
+  <data name="MealPlanner" xml:space="preserve">
+    <value>Meal Planner</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="AdminPanel" xml:space="preserve">
+    <value>Admin Panel</value>
+  </data>
+  <data name="AdminNavigation" xml:space="preserve">
+    <value>Admin navigation</value>
+  </data>
+  <data name="AdminCatalogs" xml:space="preserve">
+    <value>Admin catalogs</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="GlobalIngredients" xml:space="preserve">
+    <value>Global ingredients</value>
+  </data>
+  <data name="IngredientCategories" xml:space="preserve">
+    <value>Ingredient categories</value>
+  </data>
+  <data name="RecipeCategories" xml:space="preserve">
+    <value>Recipe categories</value>
+  </data>
+  <data name="ShoppingListCategories" xml:space="preserve">
+    <value>Shopping-list categories</value>
+  </data>
+  <data name="MealCategories" xml:space="preserve">
+    <value>Meal categories</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="LoggingOut" xml:space="preserve">
+    <value>Logging out...</value>
+  </data>
+  <data name="LogoutFailed" xml:space="preserve">
+    <value>We couldn't end your session. Please try again.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="AuthenticationDialogTitle" xml:space="preserve">
+    <value>Account access</value>
+  </data>
+  <data name="FooterText" xml:space="preserve">
+    <value>Recipe Manager 2027 All rights reserved</value>
+  </data>
+</root>
