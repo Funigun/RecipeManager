@@ -6,18 +6,28 @@ source: decisions.md
 # Shopping Lists
 
 ## Summary
-Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Expand preparation ingredients, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
+Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Shopping-list categories come from an admin-maintained global catalog, and users may order them independently. Expand preparation ingredients, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
 
 ## Users and permissions
 See the shared roles and permissions in the [domain redesign overview](../overview.md#users-and-permissions).
 
 ## Domain rules
 
+### Shopping-list categories
+
+- **R-04 — Shopping-list categories** *(Entities: Ingredient, shopping-list category; Source: D-04, D-25)*
+  - Shopping-list categories come from an admin-maintained global catalog.
+  - An ingredient without a preparation recipe must have an assigned shopping-list category.
+  - Each user may order the categories independently; users cannot create custom shopping-list categories.
+- **R-25 — Global category catalog ownership** *(Entities: Admin, user, shopping-list category; Source: D-25)*
+  - Admins create and maintain the global shopping-list category catalog.
+  - Regular users cannot modify the catalog.
+
 ### Shopping-list generation
 
 - **R-17 — Prepared-ingredient shopping behavior** *(Entities: Ingredient, preparation recipe, shopping list; Source: D-17)*
   - Shopping lists expand ingredients that have preparation recipes into those recipes' ingredients.
-  - Ingredients without preparation recipes remain shopping-list items and require a shopping-list category. See [Categories](../categories/prd.md#domain-rules) (R-04).
+  - Ingredients without preparation recipes remain shopping-list items and require a shopping-list category (R-04).
 - **R-18 — Plan-based shopping quantities** *(Entities: Meal-plan entry, Dish, Recipe, shopping list; Source: D-16, D-18)*
   - Each Dish entry in a day represents one serving.
   - For a planned Dish with a selected Recipe, a plan-based shopping list uses that Recipe's ingredients and scales saved quantities to planned servings divided by the Recipe's saved serving count.
@@ -42,6 +52,14 @@ Plan-based scaling uses the recipe's saved serving count as described in [Recipe
 
 ## User stories
 
+### US-05 — Personalize shopping-list category order
+As a user, I want to order shopping-list categories for myself so that lists reflect my preferences without changing another user's order.
+
+**Acceptance criteria**
+- **AC-04:** Given a user changes their ordering of shopping-list categories, when they view their ordering, then it reflects their preference without changing another user's ordering.
+
+**Related domain rules:** R-04
+
 ### US-11 — Generate a shopping list from a meal plan
 As a user, I want a shopping list based on planned Dishes so that ingredient quantities reflect the selected preparation and planned servings.
 
@@ -65,7 +83,7 @@ As a user, I want ingredients with preparation recipes expanded into their compo
 **Acceptance criteria**
 - **AC-20:** Given an ingredient has a preparation recipe, when it is included in a shopping list, then it is expanded into that recipe's ingredients with saved amounts scaled by the required prepared-ingredient amount divided by the preparation recipe's total output amount; an ingredient without a preparation recipe appears as a shopping-list item and requires a shopping-list category.
 
-**Related domain rules:** R-17, R-30, R-04 (Categories)
+**Related domain rules:** R-17, R-30, R-04
 
 ### US-14 — Normalize shopping-list quantities when conversions are available
 As a user, I want shopping-list quantities normalized when possible and explained so that I can understand the resulting totals.
@@ -83,6 +101,14 @@ As a user, I want shopping lists generated when requested so that lists reflect 
 - **AC-26:** Given a user generates a shopping list from a plan or directly selected recipes, when generation completes, then the list is derived on demand and is not persisted.
 
 **Related domain rules:** R-31
+
+### US-16 — Maintain the global shopping-list category catalog
+As an administrator, I want to maintain the global shopping-list category catalog so that users share consistent categories.
+
+**Acceptance criteria**
+- **AC-23 (shopping-list catalog):** Given an administrator adds a category to the global shopping-list catalog, when a regular user selects a shopping-list category, then the added category is available; regular users cannot add or modify entries in that catalog.
+
+**Related domain rules:** R-04, R-25
 
 ## Open questions
 - The detailed presentation of shopping-list conversion information remains deferred.

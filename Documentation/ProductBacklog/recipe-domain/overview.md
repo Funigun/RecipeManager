@@ -22,7 +22,6 @@ This redesign prepares the domain for shared and private ingredients, global cat
 ## Model contexts
 - [Ingredients](ingredients/prd.md)
 - [Units](units/prd.md)
-- [Categories](categories/prd.md)
 - [Dishes](dishes/prd.md)
 - [Recipes](recipes/prd.md)
 - [Meal planning](meal-planning/prd.md)
@@ -40,12 +39,12 @@ This redesign prepares the domain for shared and private ingredients, global cat
 - No changes to cookbook behavior were specified.
 
 ## Impact overview
-- Ingredient, unit, category, Dish, recipe, meal-planning, and shopping-list changes are detailed in their respective context PRDs.
+- Ingredient, unit, Dish, recipe, meal-planning, and shopping-list changes are detailed in their respective context PRDs.
 - The transition starts from a clean database; existing obsolete test data may be discarded without migration or manual recreation.
 
 ## Open questions
 - No additional cross-context product questions are recorded here. See the relevant context PRD for model-specific questions.
 
 ## Documentation targets
-- Update the relevant `wiki/domain` documents for Ingredients, Units, Recipes, categories, MealPlan, and shopping-list quantity rules.
+- Update the relevant `wiki/domain` documents for Ingredients, Units, Recipes, MealPlan, and shopping-list quantity rules.
 - Create or update `wiki/adr` records for significant domain choices after deferred and open questions are resolved.

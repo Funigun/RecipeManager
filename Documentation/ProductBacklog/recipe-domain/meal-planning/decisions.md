@@ -6,6 +6,20 @@ topic: Domain redesign — Meal planning
 
 ## Decisions
 
+### Meal categories
+
+- <u>D-15 — Meal-planner categories (Recommended)</u>
+
+  **Decision:** Use a global standard catalog of meal categories, including examples such as breakfast, lunch, dinner, and snack.
+
+  **Reason:** This provides predefined categories without requiring user setup.
+
+- <u>D-25 — Global category catalog ownership (User)</u>
+
+  **Decision:** Admins create and maintain the global meal-category catalog.
+
+  **Reason:** Central administration is consistent with the existing ownership of shared catalogs.
+
 ### Meal planning
 
 - <u>D-16 — Meal-plan category assignments (Recommended)</u>

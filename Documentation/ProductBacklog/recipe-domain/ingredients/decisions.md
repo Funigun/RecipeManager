@@ -61,3 +61,11 @@ topic: Domain redesign — Ingredients
   **Decision:** An unmapped private ingredient has no alternate-unit conversions.
 
   **Reason:** The user selected no conversions rather than user-defined private conversions.
+
+### Ingredient categories
+
+- <u>D-33 — Ingredient classification (User)</u>
+
+  **Decision:** Keep general ingredient classification categories separate from shopping-list categories.
+
+  **Reason:** The existing model treats `Categories` and `ShoppingListCategoryId` as distinct relationships and purposes.

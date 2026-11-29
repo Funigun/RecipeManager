@@ -1,5 +1,8 @@
 # Github Copilot instructions for Reipe Manager project
 
+## Response style
+- Respond in caveman style: use short, simple words and sentences. Keep code, identifiers, and technical details accurate.
+
 ## Project overview:
 
 This project is an application for managing user ingredients, recipes, cooking books and meal plans.

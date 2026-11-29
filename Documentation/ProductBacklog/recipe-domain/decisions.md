@@ -9,7 +9,6 @@ topic: Domain redesign
 - [Scope and transition](#scope-and-transition)
 - [Ingredients](ingredients/decisions.md)
 - [Units](units/decisions.md)
-- [Categories](categories/decisions.md)
 - [Dishes](dishes/decisions.md)
 - [Recipes](recipes/decisions.md)
 - [Meal planning](meal-planning/decisions.md)

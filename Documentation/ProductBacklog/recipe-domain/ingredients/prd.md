@@ -6,7 +6,7 @@ source: decisions.md
 # Ingredients
 
 ## Summary
-Provide a shared global ingredient catalog alongside user-owned private ingredients. A private ingredient may map to a global ingredient to reuse its identity and conversion information.
+Provide a shared global ingredient catalog alongside user-owned private ingredients. A private ingredient may map to a global ingredient to reuse its identity and conversion information. Ingredient classification categories remain separate from shopping-list categories.
 
 ## Users and permissions
 See the shared roles and permissions in the [domain redesign overview](../overview.md#users-and-permissions).
@@ -41,6 +41,11 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - Archived ingredients remain available to existing recipe references but cannot be added to new recipe ingredient entries.
   - Permanent deletion is allowed once no recipe ingredient entries reference the ingredient.
 
+### Ingredient categories
+
+- **R-33 — Ingredient classification categories** *(Entities: Ingredient, classification category, shopping-list category; Source: D-33)*
+  - Ingredient classification categories and shopping-list categories are separate concepts and catalogs.
+
 ## User stories
 
 ### US-01 — Maintain the global ingredient catalog
@@ -69,6 +74,22 @@ As a user, I want to map a private ingredient to a global ingredient so that it 
 
 **Related domain rules:** R-03, R-05, R-37
 
+### US-04 — Categorize ingredients for shopping lists
+As a user, I want ingredients without preparation recipes to have a shopping-list category so that they can be included in shopping lists.
+
+**Acceptance criteria**
+- **AC-03:** Given an ingredient has no preparation recipe, when it is used for a shopping list, then it has an assigned category from the global shopping-list catalog.
+
+**Related domain rules:** R-04 (Shopping Lists), R-17 (Shopping Lists)
+
+### US-06 — Keep ingredient classification separate from shopping-list categories
+As a user, I want ingredient classification and shopping-list grouping to remain separate so that each serves its distinct purpose.
+
+**Acceptance criteria**
+- **AC-28:** Given an ingredient has classification categories and a shopping-list category, when it is classified and grouped on a shopping list, then the classification categories and shopping-list category remain separate and neither substitutes for the other.
+
+**Related domain rules:** R-33
+
 ### US-07 — Archive or delete ingredients according to their recipe use
 As a user, I want to remove unused ingredients and archive ingredients still used by recipes so that existing recipes remain valid.
 
@@ -86,7 +107,7 @@ As an administrator, I want to maintain global ingredient conversions so that qu
 **Related domain rules:** R-05, R-07, R-26 (Units)
 
 ## Impact on existing system
-The current `Ingredient` model includes nutritional values, a base unit, an optional shopping-list category, package information, ingredient-level unit conversions, classification categories, and recipe links. The target introduces global and private catalog ownership, optional private-to-global mapping, global ingredient conversions, and a required shopping-list category for ingredients without preparation recipes. Package information and ingredient-level nutrition are removed; each ingredient has a primary unit, and a mapped private ingredient uses its global ingredient's primary unit and conversions. Ingredients referenced by recipes are archived rather than permanently deleted, preserving existing recipe references while preventing new references. See [Categories](../categories/prd.md) for category behavior and [Recipes](../recipes/prd.md) for recipe-owned nutrition.
+The current `Ingredient` model includes nutritional values, a base unit, an optional shopping-list category, package information, ingredient-level unit conversions, classification categories, and recipe links. The target introduces global and private catalog ownership, optional private-to-global mapping, global ingredient conversions, and a required shopping-list category for ingredients without preparation recipes. Ingredient classification categories remain distinct from shopping-list categories. Package information and ingredient-level nutrition are removed; each ingredient has a primary unit, and a mapped private ingredient uses its global ingredient's primary unit and conversions. Ingredients referenced by recipes are archived rather than permanently deleted, preserving existing recipe references while preventing new references. See [Shopping Lists](../shopping-lists/prd.md#domain-rules) for shopping-list categories and [Recipes](../recipes/prd.md) for recipe-owned nutrition.
 
 ## Documentation targets
 - Update the Ingredients explanation in `wiki/domain`.

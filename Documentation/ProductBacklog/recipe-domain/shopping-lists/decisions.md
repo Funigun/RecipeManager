@@ -6,6 +6,20 @@ topic: Domain redesign — Shopping lists
 
 ## Decisions
 
+### Shopping-list categories
+
+- <u>D-04 — Shopping-list categories (User)</u>
+
+  **Decision:** Use a global shopping-list category catalog. An ingredient without a preparation recipe must have an assigned category. Users may order categories independently but cannot create custom shopping-list categories for now.
+
+  **Reason:** This gives users a consistent category set while allowing personal ordering.
+
+- <u>D-25 — Global category catalog ownership (User)</u>
+
+  **Decision:** Admins create and maintain the global shopping-list category catalog.
+
+  **Reason:** Central administration is consistent with the existing ownership of shared catalogs.
+
 ### Shopping-list generation
 
 - <u>D-16 — Meal-plan shopping lists use the selected preparation (User)</u>
