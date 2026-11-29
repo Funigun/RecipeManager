@@ -66,6 +66,12 @@ This project enforces strict quality gates:
 
 ---
 
+## Initial administrator
+
+The Identity API creates the initial administrator during startup when all three configuration values are supplied: `AdminUser:UserName`, `AdminUser:Email`, and `AdminUser:Password`. Supply them through environment variables (for example, `AdminUser__UserName`, `AdminUser__Email`, and `AdminUser__Password`) or another secret configuration provider. Do not commit the password. Seeding is idempotent; if no values are supplied, startup logs that admin seeding was skipped.
+
+---
+
 ## Project History & Key Points
 This project was created as part of a "WEB API Masters" course from Szkola Dotneta platform.
 

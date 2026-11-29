@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
 @inject IStringLocalizer<MainLayout> Localizer
 @inject IDialogService DialogService
 
@@ -16,32 +17,42 @@
         @if (IsAppArea)
         {
             <MudSpacer />
-            <nav class="rm-primary-nav" aria-label="Main navigation">
-                <NavLink class="rm-nav-link" href="dishes">Dishes</NavLink>
-                <NavLink class="rm-nav-link" href="recipes">Recipes</NavLink>
-                <NavLink class="rm-nav-link" href="cookbooks">Cookbooks</NavLink>
-                <NavLink class="rm-nav-link" href="meal-plans">Meal plans</NavLink>
-                <NavLink class="rm-nav-link" href="profile">Profile</NavLink>
+            <nav class="rm-primary-nav" aria-label="@Localizer["MainNavigation"]">
+                <NavLink class="rm-nav-link" href="@UiRoutes.Dishes">@Localizer["Dishes"]</NavLink>
+                <NavLink class="rm-nav-link" href="@UiRoutes.Recipes">@Localizer["Recipes"]</NavLink>
+                <span class="rm-nav-link rm-nav-link-disabled" aria-disabled="true">@Localizer["Ingredients"]</span>
+                <NavLink class="rm-nav-link" href="@UiRoutes.Cookbooks">@Localizer["Cookbooks"]</NavLink>
+                <NavLink class="rm-nav-link" href="@UiRoutes.MealPlanner">@Localizer["MealPlanner"]</NavLink>
+                @if (IsAdministrator)
+                {
+                    <NavLink class="rm-nav-link" href="@UiRoutes.Admin">@Localizer["AdminPanel"]</NavLink>
+                }
             </nav>
             <MudMenu Class="rm-mobile-nav">
                 <ActivatorContent>
                     <MudIconButton Icon="@Icons.Material.Filled.Menu"
                                    Color="Color.Inherit"
-                                   aria-label="Open main navigation" />
+                                   aria-label="@Localizer["OpenMainNavigation"]" />
                 </ActivatorContent>
                 <ChildContent>
-                    <MudMenuItem Href="dishes">Dishes</MudMenuItem>
-                    <MudMenuItem Href="recipes">Recipes</MudMenuItem>
-                    <MudMenuItem Href="cookbooks">Cookbooks</MudMenuItem>
-                    <MudMenuItem Href="meal-plans">Meal plans</MudMenuItem>
-                    <MudMenuItem Href="profile">Profile</MudMenuItem>
+                    <MudMenuItem Href="@UiRoutes.Dishes">@Localizer["Dishes"]</MudMenuItem>
+                    <MudMenuItem Href="@UiRoutes.Recipes">@Localizer["Recipes"]</MudMenuItem>
+                    <MudMenuItem Disabled="true">@Localizer["Ingredients"]</MudMenuItem>
+                    <MudMenuItem Href="@UiRoutes.Cookbooks">@Localizer["Cookbooks"]</MudMenuItem>
+                    <MudMenuItem Href="@UiRoutes.MealPlanner">@Localizer["MealPlanner"]</MudMenuItem>
+                    @if (IsAdministrator)
+                    {
+                        <MudMenuItem Href="@UiRoutes.Admin">@Localizer["AdminPanel"]</MudMenuItem>
+                    }
+                    <MudDivider />
+                    <LogoutView IsMenuItem="true" />
                 </ChildContent>
             </MudMenu>
         }
         else
         {
             <div class="rm-public-spacer" aria-hidden="true"></div>
-            <nav class="rm-public-nav" aria-label="Main navigation">
+            <nav class="rm-public-nav" aria-label="@Localizer["MainNavigation"]">
                 <NavLink class="rm-nav-link" href="./" Match="NavLinkMatch.All">@Localizer["Home"]</NavLink>
                 <a class="rm-nav-link" href="./#features">@Localizer["Features"]</a>
             </nav>
@@ -49,7 +60,7 @@
                 <ActivatorContent>
                     <MudIconButton Icon="@Icons.Material.Filled.Menu"
                                    Color="Color.Inherit"
-                                   aria-label="Open main navigation" />
+                                   aria-label="@Localizer["OpenMainNavigation"]" />
                 </ActivatorContent>
                 <ChildContent>
                     <MudMenuItem Href="./">@Localizer["Home"]</MudMenuItem>
@@ -59,7 +70,18 @@
         }
 
         <div class="@(IsAppArea ? "rm-header-actions" : "rm-header-actions rm-public-header-actions")">
-            @if (!IsAppArea)
+            @if (IsAppArea)
+            {
+                <MudTooltip Text="@Localizer["Profile"]">
+                    <MudIconButton Class="rm-profile-button"
+                                   Href="@UiRoutes.Profile"
+                                   Icon="@Icons.Material.Filled.AccountCircle"
+                                   Color="Color.Inherit"
+                                   aria-label="@Localizer["Profile"]" />
+                </MudTooltip>
+                <LogoutView />
+            }
+            else
             {
                 <div class="rm-public-account-actions">
                     <MudButton Class="rm-public-auth-button"
@@ -81,10 +103,10 @@
 
             <MudMenu Class="rm-theme-menu">
                 <ActivatorContent>
-                    <MudTooltip Text="Theme">
+                    <MudTooltip Text="@Localizer["Theme"]">
                         <MudIconButton Icon="@Icons.Material.Filled.Palette"
                                        Color="Color.Inherit"
-                                       aria-label="Theme" />
+                                       aria-label="@Localizer["Theme"]" />
                     </MudTooltip>
                 </ActivatorContent>
                 <ChildContent>
@@ -101,16 +123,16 @@
         <div class="rm-shell">
             @if (IsAdminArea)
             {
-                <aside class="rm-admin-sidebar" aria-label="Admin navigation">
-                    <MudText Typo="Typo.overline" Class="rm-admin-nav-label">Admin catalogs</MudText>
+                <aside class="rm-admin-sidebar" aria-label="@Localizer["AdminNavigation"]">
+                    <MudText Typo="Typo.overline" Class="rm-admin-nav-label">@Localizer["AdminCatalogs"]</MudText>
                     <MudNavMenu Class="rm-admin-nav">
-                        <MudNavLink Href="admin" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Overview</MudNavLink>
-                        <MudNavLink Href="admin/units" Icon="@Icons.Material.Filled.Straighten">Units</MudNavLink>
-                        <MudNavLink Href="admin/ingredients" Icon="@Icons.Material.Filled.Restaurant">Global ingredients</MudNavLink>
-                        <MudNavLink Href="admin/ingredient-categories" Icon="@Icons.Material.Filled.Category">Ingredient categories</MudNavLink>
-                        <MudNavLink Href="admin/recipe-categories" Icon="@Icons.Material.Filled.RestaurantMenu">Recipe categories</MudNavLink>
-                        <MudNavLink Href="admin/shopping-list-categories" Icon="@Icons.Material.Filled.ShoppingBasket">Shopping-list categories</MudNavLink>
-                        <MudNavLink Href="admin/meal-categories" Icon="@Icons.Material.Filled.Restaurant">Meal categories</MudNavLink>
+                        <MudNavLink Href="@UiRoutes.Admin" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">@Localizer["Overview"]</MudNavLink>
+                        <MudNavLink Href="admin/units" Icon="@Icons.Material.Filled.Straighten">@Localizer["Units"]</MudNavLink>
+                        <MudNavLink Href="admin/ingredients" Icon="@Icons.Material.Filled.Restaurant">@Localizer["GlobalIngredients"]</MudNavLink>
+                        <MudNavLink Href="admin/ingredient-categories" Icon="@Icons.Material.Filled.Category">@Localizer["IngredientCategories"]</MudNavLink>
+                        <MudNavLink Href="admin/recipe-categories" Icon="@Icons.Material.Filled.RestaurantMenu">@Localizer["RecipeCategories"]</MudNavLink>
+                        <MudNavLink Href="admin/shopping-list-categories" Icon="@Icons.Material.Filled.ShoppingBasket">@Localizer["ShoppingListCategories"]</MudNavLink>
+                        <MudNavLink Href="admin/meal-categories" Icon="@Icons.Material.Filled.Restaurant">@Localizer["MealCategories"]</MudNavLink>
                     </MudNavMenu>
                 </aside>
             }
@@ -136,6 +158,13 @@
     [Inject]
     private NavigationManager Navigation { get; set; } = null!;
 
+    [Inject]
+    private UiAuthenticationStateProvider AuthenticationState { get; set; } = null!;
+
+    private bool IsAuthenticated { get; set; }
+
+    private bool IsAdministrator { get; set; }
+
     private string CurrentRoute
     {
         get
@@ -145,15 +174,42 @@
             return (queryOrFragmentIndex >= 0 ? route[..queryOrFragmentIndex] : route).Trim('/');
         }
     }
-    private string HomeHref => IsAppArea ? "kitchen" : "./";
+    private string HomeHref => IsAppArea ? UiRoutes.Kitchen : UiRoutes.Home;
 
     private bool IsAdminArea =>
-        CurrentRoute.Equals("admin", StringComparison.OrdinalIgnoreCase) ||
-        CurrentRoute.StartsWith("admin/", StringComparison.OrdinalIgnoreCase);
+        IsAdministrator &&
+        (CurrentRoute.Equals("admin", StringComparison.OrdinalIgnoreCase) ||
+         CurrentRoute.StartsWith("admin/", StringComparison.OrdinalIgnoreCase));
 
-    private bool IsAppArea =>
-        IsAdminArea ||
-        CurrentRoute is "kitchen" or "dishes" or "recipes" or "cookbooks" or "meal-plans" or "profile";
+    private bool IsAppArea => IsAuthenticated;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthenticationState.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        await UpdateAuthenticationStateAsync(AuthenticationState.GetAuthenticationStateAsync());
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await UpdateAuthenticationStateAsync(authenticationStateTask);
+            StateHasChanged();
+        });
+    }
+
+    private async Task UpdateAuthenticationStateAsync(Task<AuthenticationState> authenticationStateTask)
+    {
+        AuthenticationState authenticationState = await authenticationStateTask;
+        IsAuthenticated = authenticationState.User.Identity?.IsAuthenticated == true;
+        IsAdministrator = authenticationState.User.IsInRole("Admin");
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        AuthenticationState.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        return ValueTask.CompletedTask;
+    }
 
     private Task OnThemeSelectionChanged(string themeId)
     {

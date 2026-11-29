@@ -143,6 +143,12 @@ button {
     gap: var(--rm-space-xs);
 }
 
+.rm-primary-nav {
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+}
+
 .rm-public-nav {
     left: 50%;
     position: absolute;
@@ -203,6 +209,15 @@ button {
 .rm-nav-link.active {
     background: var(--rm-herb-soft);
     color: var(--rm-herb-dark);
+}
+
+.rm-nav-link-disabled {
+    color: var(--rm-muted);
+    cursor: default;
+}
+
+.rm-desktop-logout {
+    white-space: nowrap;
 }
 
 .rm-mobile-nav {
@@ -360,9 +375,22 @@ button {
     }
 }
 
+@media (max-width: 1099.98px) {
+    .rm-primary-nav {
+        display: none;
+    }
+
+    .rm-mobile-nav {
+        display: inline-flex;
+    }
+}
+
 @media (max-width: 767.98px) {
-    .rm-primary-nav,
     .rm-public-nav {
+        display: none;
+    }
+
+    .rm-desktop-logout {
         display: none;
     }
 

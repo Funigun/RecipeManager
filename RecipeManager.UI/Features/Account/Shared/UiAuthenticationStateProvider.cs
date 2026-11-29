@@ -16,6 +16,8 @@ public sealed class UiAuthenticationStateProvider : AuthenticationStateProvider
 
     public DateTime? ExpirationDate { get; private set; }
 
+    public bool IsAuthenticated => _currentUser.Identity?.IsAuthenticated == true;
+
     public bool IsAdministrator => _currentUser.IsInRole("Admin");
 
     public override Task<AuthenticationState> GetAuthenticationStateAsync()
@@ -63,5 +65,14 @@ public sealed class UiAuthenticationStateProvider : AuthenticationStateProvider
         _currentUser = principal;
         NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
         return true;
+    }
+
+    public void ClearSession()
+    {
+        AccessToken = null;
+        RefreshToken = null;
+        ExpirationDate = null;
+        _currentUser = new ClaimsPrincipal(new ClaimsIdentity());
+        NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
     }
 }
