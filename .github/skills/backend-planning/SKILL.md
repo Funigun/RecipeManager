@@ -1,6 +1,6 @@
 ---
 name: backend-planning
-description: Plan the backend part of a User Story in RecipeManager.API and write `.work/<id>/plan-backend.md`. Use when the user asks to plan a backend feature or slice. Read-only; never writes application code.
+description: Plan the backend part of a User Story in RecipeManager.API and write a companion plan beside the Story. Use when the user asks to plan a backend feature or slice. Read-only; never writes application code.
 ---
 
 # Backend planning
@@ -10,20 +10,21 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 ## Before writing
 
 1. Locate the target Story. Read every Story in `depends_on`, and read other Stories in the same Feature when the target lacks information required for this slice.
-2. If `.work/<id>/contract.md` exists, it must be `status: approved`; otherwise stop and suggest `contract-design`. Do not redefine anything the contract settles.
-3. If there is no contract (backend-only), define the endpoint shape inside the plan under `Endpoints`.
-4. Read `wiki/domain` and `wiki/adr` for affected aggregates and decisions, `.github/copilot-instructions.md`, and a reference feature in `RecipeManager.API/Features` (see `backend-feature-slice`).
-5. Inspect existing code to decide what is new vs reused. Do not plan what already exists.
+2. Look for `<story-slug>-contract.md` in the target Story's ProductBacklog context `Contracts/` directory. 
+3. If a contract exists for the Story, it must be `status: approved`; otherwise stop and suggest `contract-design`. Do not redefine anything the contract settles.
+4. If there is no contract (backend-only), define the endpoint shape inside the plan under `Endpoints`.
+5. Read `wiki/domain` and `wiki/adr` for affected aggregates and decisions, `.github/copilot-instructions.md`, and a reference feature in `RecipeManager.API/Features` (see `backend-feature-slice`).
+6. Inspect existing code to decide what is new vs reused. Do not plan what already exists.
 
 ## Plan format
 
-Write the plan with this structure:
+Write `<story-slug>-backend-plan.md` beside the target Story. Use this structure:
 
 ```markdown
 ---
 status: draft
 story: <repo-relative path of target Story>
-depends_on: [contract.md]   # omit when there is no contract
+depends_on: [<repo-relative path to contract>]   # omit when there is no contract
 ---
 # Backend plan: <Story title>
 

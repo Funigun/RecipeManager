@@ -24,13 +24,15 @@ You orchestrate planning skills. You contain no project architecture knowledge; 
 
 | Scope | Flow |
 |---|---|
-| backend | `backend-planning` -> `plan.md` |
+| backend | `backend-planning` -> `<story-slug>-backend-plan.md` beside the Story |
 | ui | resolve backend per `ui-planning` -> `<story-slug>-ui-plan.md` beside the Story |
-| fullstack | `contract-design` -> approval gate -> `backend-planning` and `ui-planning` -> backend plan in `.work/<id>/`, UI plan beside the Story |
+| fullstack | `contract-design` -> approval gate -> `backend-planning` and `ui-planning` -> contract in the context's `Contracts/`, plans beside the Story |
 
-- For fullstack, do not start the layer plans until `contract.md` is `status: approved`.
+- For fullstack, do not start the layer plans until `<story-slug>-contract.md` is `status: approved`.
 - In UI mode, if `ui-planning` reports a backend gap, stop and recommend a backend or fullstack run for the missing part.
-- UI plan files must be colocated with their target Story under `User stories/`. Backend and contract plans remain under `.work/<id>/`.
+- Contract files belong under the target PRD context's `Contracts/` directory.
+- Backend and UI plan files must be colocated with their target Story under `User stories/`, as `<story-slug>-backend-plan.md` and `<story-slug>-ui-plan.md`.
+- Read approved requirements, contracts, and plans only from `Documentation/ProductBacklog/`.
 - Each file has `status` front matter: `draft` until the user approves it. The file is the source of truth; chat approval is a shortcut and you write it back to the file. If chat and file conflict, ask.
 
 ## 4. Finish

@@ -1,17 +1,21 @@
 ---
 name: create-prd
-description: Turn an approved `.work/<id>/decisions.md` (from grill-me) into `.work/<id>/prd.md`. Use when the user says "create PRD" or after grill-me is approved. Writes requirements only; never plans or writes code. Refuses to run on a non-approved decisions file.
+description: Promote an approved `.work/<id>/decisions.md` (from grill-me) into a ProductBacklog context with `decisions.md` and `prd.md`. Use when the user says "create PRD" or after grill-me is approved. Writes requirements only; never plans or writes code. Refuses to run on a non-approved decisions file.
 ---
 
 # Create PRD
 
-Convert resolved decisions into a testable product requirements document. The PRD says **what and why**, never **how**. `domain-designer` uses it to update `wiki/domain`; planning skills consume it later.
+Convert resolved decisions into a testable product requirements document and promote the approved requirements into `Documentation/ProductBacklog`. The PRD says **what and why**, never **how**. `domain-designer` uses it to update `wiki/domain`; planning skills consume it later.
 
 ## Before writing
 
 1. Locate `.work/<id>/decisions.md` (ask for `<id>` if unknown). If missing or `status` is not `approved`, stop and suggest `grill-me`.
-2. Read `.github\copilot-instructions.md`, and relevant code to align terminology and to fill the "Impact on existing system" section.
-3. If `.work/<id>/prd.md` exists, update it instead of overwriting; keep IDs stable.
+2. Determine the ProductBacklog destination:
+   - Existing related context: update `Documentation/ProductBacklog/<Domain>/<Context>/` or `Documentation/ProductBacklog/<Context>/`.
+   - New context: ask for the domain and context paths; do not create a domain or context hierarchy silently.
+3. Copy the approved decisions file to `<context>/decisions.md`. Keep its IDs and approval status unchanged.
+4. Read `.github\copilot-instructions.md`, and relevant code to align terminology and to fill the "Impact on existing system" section.
+5. If `<context>/prd.md` exists, update it instead of overwriting; keep IDs stable.
 
 ## Rules
 
@@ -30,7 +34,9 @@ Convert resolved decisions into a testable product requirements document. The PR
 - No implementation detail: no class names, endpoints, table schemas or task breakdowns.
 - Use the glossary from `decisions.md` and the existing domain terms.
 
-## Output: `.work/<id>/prd.md`
+## Output: `Documentation/ProductBacklog/.../<Context>/`
+
+The promoted context contains the canonical `decisions.md` and `prd.md`. `.work/<id>/` is only the raw interview source and is not read by later skills.
 
 ```markdown
 ---

@@ -1,6 +1,6 @@
 ---
 name: contract-design
-description: Design the API contract between backend and UI for a User Story slice and write `.work/<id>/contract.md`. Use when planning a fullstack feature, or when the user says "design the contract" or "define the API". Plans only; never writes application code.
+description: Design the API contract between backend and UI for a User Story and write it in its ProductBacklog context. Use when planning a fullstack feature, or when the user says "design the contract" or "define the API". Plans only; never writes application code.
 ---
 
 # Contract design
@@ -16,7 +16,7 @@ Settle the backend/UI contract before either side is planned. The output is the 
 
 ## Contract content
 
-Write `.work/<id>/contract.md` with front matter and these sections:
+Write `<Context>/Contracts/<story-slug>-contract.md`, where `<Context>` is the directory containing the target Story's PRD. Use the same repository-relative front matter and these sections:
 
 ```markdown
 ---

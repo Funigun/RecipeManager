@@ -1,6 +1,6 @@
 ---
 name: domain-designer
-description: Prepare or update the domain model shape in `wiki/domain` from an approved `.work/<id>/prd.md`, or from a direct user description. Use when the user says "design the domain", "update domain model" or after create-prd is approved. Writes domain documentation only; never writes application code or plans.
+description: Prepare or update the domain model shape in `wiki/domain` from an approved ProductBacklog PRD, or from a direct user description. Use when the user says "design the domain", "update domain model" or after create-prd is approved. Writes domain documentation only; never writes application code or plans.
 ---
 
 # Domain designer
@@ -10,7 +10,7 @@ Describe the domain shape (entities, value objects, relationships, invariants, l
 ## Before writing
 
 1. Determine input:
-   - With `<id>`: read `.work/<id>/prd.md`. If missing or `status` is not `approved`, stop and suggest `create-prd`.
+   - With a ProductBacklog context: read `Documentation/ProductBacklog/.../prd.md`. If missing or `status` is not `approved`, stop and suggest `create-prd`.
    - Standalone: use the user's description; ask only for what is needed to avoid guessing.
 2. Read existing `wiki/domain` files, `.github\copilot-instructions.md` and the relevant entities in `RecipeManager.API/Features` so terminology and structure match. Create `wiki/domain` if missing.
 3. If a domain file for the feature exists, update it in place; do not duplicate or rewrite unrelated parts.
