@@ -44,7 +44,7 @@ topic: logged-in-user-layouts
 
 ## Assumptions
 
-- The base layout retains public Home and Features navigation. Sign in and Register are available from the landing-page actions, which open the shared authentication dialog defined in the login-registration context.
+- The base layout retains public Home and Features navigation. Sign in and Register are available as public-header actions, which open the shared authentication dialog defined in the login-registration context.
 
 ## Out of scope
 

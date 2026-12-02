@@ -16,6 +16,6 @@ topic: Domain redesign — Units
 
 - <u>D-26 — Unit conversion scope and model (User)</u>
 
-  **Decision:** Each unit group has one reference unit, and within-group conversions are defined relative to it. Cross-group conversions are defined per global ingredient and map an alternate unit to that ingredient's primary unit.
+  **Decision:** Each unit group has one reference unit with conversion factor `1`. Factors are decimals with at most 2 decimal places. Every other unit defines how many reference-unit amounts equal one amount of the current unit, so conversion to the reference unit multiplies by the factor. For example, when gram is the reference, kilogram has factor `1000`. Cross-group conversions are defined per global ingredient and map an alternate unit to that ingredient's primary unit.
 
-  **Reason:** One reference unit keeps within-group conversions simple for admins; ingredient-specific cross-group mappings avoid assuming a universal relationship such as cup-to-gram.
+  **Reason:** One reference unit, a fixed reference factor, and one conversion direction keep within-group conversions unambiguous; ingredient-specific cross-group mappings avoid assuming a universal relationship such as cup-to-gram.

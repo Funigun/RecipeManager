@@ -9,14 +9,14 @@ As a visitor, I want to understand what Recipe Manager offers and find account e
 
 ## Behavior
 
-- The `/` page presents the Recipe Manager hero message and Sign in and Register actions with the hero; the public header has no authentication links.
+- The `/` page presents the Recipe Manager hero message, while the public header presents Sign in and Register actions.
 - Sign in and Register open the shared authentication dialog in the corresponding form mode; they do not navigate to separate `/login` or `/register` pages.
 - The page shows labeled sections for Dishes, Recipes, Cookbooks, Meal Plan, and shared units and categories, with placeholder content.
 - The Features navigation takes visitors to the feature sections.
 
 ## Acceptance criteria
 
-- **AC-01:** Given a visitor opens `/`, the page presents the Recipe Manager hero message and Sign in and Register actions with the hero; the public header has no authentication links.
+- **AC-01:** Given a visitor opens `/`, the page presents the Recipe Manager hero message and the public header presents Sign in and Register actions.
 - **AC-02:** Selecting Sign in or Register opens the shared authentication dialog in the corresponding form mode.
 - **AC-03:** The page shows labeled sections for Dishes, Recipes, Cookbooks, Meal Plan, and shared units and categories, with placeholder content rather than defined component designs.
 - **AC-04:** The Features navigation takes visitors to the feature sections.

@@ -20,6 +20,9 @@ This register records decisions and proposals that shape the MVP. The Specificat
   - [D-13: Standalone Dishes have complete per-serving nutrition](#d-13-standalone-dishes-have-complete-per-serving-nutrition)
   - [D-14: Nutrition follows the planned preparation](#d-14-nutrition-follows-the-planned-preparation)
   - [D-15: Meal plans refactor to use Dishes](#d-15-meal-plans-refactor-to-use-dishes)
+  - [D-17: Dish identity and image](#d-17-dish-identity-and-image)
+  - [D-18: Retain the optional Recipe main image](#d-18-retain-the-optional-recipe-main-image)
+  - [D-19: Missing nutrition does not count as zero](#d-19-missing-nutrition-does-not-count-as-zero)
 - [Shopping Lists](#shopping-lists)
   - [D-07: Derive shopping lists on demand](#d-07-derive-shopping-lists-on-demand)
   - [D-16: Meal-plan shopping lists use the selected preparation](#d-16-meal-plan-shopping-lists-use-the-selected-preparation)
@@ -74,6 +77,48 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Related:** [MVP Specification](Specification.md); [Identity domain](../../wiki/domain/identity.md).
 
+### D-02A: Shared email infrastructure
+
+**Type:** Technical / Cross-cutting
+
+**Status:** Approved
+
+**Context:** Identity features need account-related emails, but the application is not expected to have enough email traffic to justify a separate messaging platform or editable template system at first.
+
+**Decision:** Email delivery is a shared infrastructure capability. Account features declare the semantic email need, recipient, template, variables, and outcome; they do not decide the queue, worker, persistence, provider, or retry implementation. Delivery must be reliable, asynchronous from the account action, observable, and retry transient failures. Initial templates are code-owned.
+
+**Reason:** This keeps concrete features independent from email-delivery technology while providing a reusable mechanism and avoiding an unnecessarily complex template administration system.
+
+**Related:** [MVP Specification](Specification.md); [Identity domain](../../wiki/domain/identity.md).
+
+### D-02B: Password recovery UI
+
+**Type:** Product / UI
+
+**Status:** Approved
+
+**Context:** A locked-out user needs a recovery entry point that fits the existing shared authentication dialog.
+
+**Decision:** The shared authentication dialog provides a password-recovery action from sign-in or registration. The user enters an email address. A valid recovery email contains a dedicated, time-limited link to a set-password form. The recovery result uses the same non-enumerating user message for known and unknown email addresses.
+
+**Reason:** This provides a focused email-only recovery flow without adding a complete account/profile screen to the initial UI shell.
+
+**Related:** [MVP Specification](Specification.md); [MVP UI Specification](UI-Specification.md).
+
+### D-02C: Account profile UI
+
+**Type:** Product / UI
+
+**Status:** Approved
+
+**Context:** Signed-in account holders need one clear place to review their identity details and maintain email and password access.
+
+**Decision:** The Profile view displays the account holder's username and active sign-in email. Password change and sign-in email change are sections or inline workflows on that same view; neither receives a separate route or page. A pending email-change request is shown with its verification status. Password recovery remains a separate unauthenticated flow through the authentication dialog and recovery link.
+
+**Reason:** One Profile view keeps account security actions focused without duplicating navigation or creating unnecessary standalone pages.
+
+**Related:** [MVP Specification](Specification.md); [MVP UI Specification](UI-Specification.md); [Identity domain](../../wiki/domain/identity.md).
+
 ## Catalog and Ingredients
 
 ### D-03: Global and private ingredient catalogs
@@ -84,9 +129,9 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** Users need shared ingredients while retaining the ability to represent ingredients that are not in the shared catalog.
 
-**Decision:** Admins maintain global ingredients and shared catalogs. Users may create private ingredients and optionally map them to global ingredients. Ingredient classification categories remain distinct from global shopping-list categories; users may order the shared shopping-list categories independently.
+**Decision:** Admins maintain global ingredients and shared catalogs. Category capabilities remain inside their owning domain features: ingredient categories under Ingredients, recipe categories under Recipes, and shopping-list categories under Shopping Lists. Users may create private ingredients and optionally map them to global ingredients. Admins define the default shopping-list category order; users may choose default, alphabetical, or item-count ordering for the current generated view without persisting the choice.
 
-**Reason:** Shared catalogs provide consistency without preventing users from maintaining personal ingredients and preferences.
+**Reason:** Shared catalogs provide consistency while keeping category capabilities grouped with their consuming domain and view sorting separate from persisted preferences.
 
 **Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
@@ -98,9 +143,9 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** Shopping-list quantities need consistent normalization without assuming every unit-group relationship applies to every ingredient.
 
-**Decision:** Units are global. Each unit group has one reference unit, and within-group conversion factors are relative to it. Conversions across groups are specific to a global ingredient and map an alternate unit directly to its primary unit. A mapped private ingredient uses its global ingredient's primary unit and conversions; an unmapped private ingredient has no alternate-unit conversions.
+**Decision:** Units are global. Each unit group has one reference unit whose conversion factor is exactly `1`. Conversion factors are decimals with at most 2 decimal places. A non-reference factor means `1 current unit = ConversionFactor reference units`; conversion to the reference unit multiplies the amount by the factor. For example, kilogram has factor `1000` when gram is the reference. Conversions across groups are specific to a global ingredient and map an alternate unit directly to its primary unit. A mapped private ingredient uses its global ingredient's primary unit and conversions; an unmapped private ingredient has no alternate-unit conversions.
 
-**Reason:** Group-relative factors support conversions within a measurement group, while ingredient-specific conversions avoid assuming universal conversions across groups.
+**Reason:** A single direction and fixed reference factor remove ambiguity while ingredient-specific conversions avoid assuming universal conversions across groups.
 
 **Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md); [Units domain](../../wiki/domain/units.md); [Ingredients domain](../../wiki/domain/ingredients.md).
 
@@ -228,7 +273,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** Users need to identify and display their personal meal-planning items.
 
-**Decision:** Each Dish has a required name and image URL. The maximum name length and image URL constraints are not specified.
+**Decision:** Each Dish has a required name with a maximum of 250 characters and a required valid image URL with a maximum of 2,000 characters.
 
 **Reason:** A Dish needs a clear identity and its own image, separate from any preparation Recipe.
 
@@ -256,7 +301,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** Daily nutrition totals must not imply that missing nutritional information represents zero calories or macros.
 
-**Decision:** If nutrition is unavailable for a planned item, mark the daily nutrition total incomplete rather than treating missing values as zero.
+**Decision:** If nutrition is unavailable because planned data is incomplete or invalid, mark the daily nutrition total incomplete rather than treating missing values as zero. Valid Recipes and standalone Dishes require complete nutrition, so this is defensive behavior rather than a normal valid state.
 
 **Reason:** An incomplete total is more accurate than a total that silently treats unknown values as zero.
 
@@ -286,7 +331,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** A planned Dish may have a selected preparation Recipe, or may have no selected Recipe.
 
-**Decision:** For a planned Dish with a selected Recipe, use that Recipe's ingredients and scale quantities by planned servings divided by the Recipe's saved serving count. Each Dish entry represents one serving. If no Recipe is selected, list the Dish under the dedicated "Dishes" category. Admins cannot manage this category.
+**Decision:** For a planned Dish with a selected Recipe, use that Recipe's ingredients and scale quantities by planned servings divided by the Recipe's saved serving count. Each Dish entry represents one serving. If no Recipe is selected, list the Dish under the dedicated "Dishes" category. This category is a fixed, code-defined constant rather than an admin-manageable catalog entry, and it is not shown on the admin shopping-list category UI.
 
 **Reason:** Shopping lists reflect the chosen preparation while keeping Dishes without a selected Recipe visible.
 

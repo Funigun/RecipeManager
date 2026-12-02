@@ -10,13 +10,13 @@ topic: Domain redesign — Shopping lists
 
 - <u>D-04 — Shopping-list categories (User)</u>
 
-  **Decision:** Use a global shopping-list category catalog. An ingredient without a preparation recipe must have an assigned category. Users may order categories independently but cannot create custom shopping-list categories for now.
+  **Decision:** Use a global shopping-list category catalog. An ingredient without a preparation recipe must have an assigned category. Admins define the default category positions. Users cannot create custom categories, but may order the current generated view by admin default, alphabetically, or by the number of items in each category. This view choice is not persisted.
 
-  **Reason:** This gives users a consistent category set while allowing personal ordering.
+  **Reason:** This gives users a consistent admin-managed category set and flexible view presentation without adding user-preference persistence.
 
 - <u>D-25 — Global category catalog ownership (User)</u>
 
-  **Decision:** Admins create and maintain the global shopping-list category catalog.
+  **Decision:** Admins create and maintain the global shopping-list category catalog and its default display order.
 
   **Reason:** Central administration is consistent with the existing ownership of shared catalogs.
 

@@ -10,17 +10,17 @@ topic: Login and registration dialog
 
 ### Authentication entry
 
-- <u>D-01 — Landing-page dialog entry (User)</u>
+- <u>D-01 — Public-header dialog entry (User)</u>
 
-  **Decision:** The landing page's login and registration buttons open the same dialog, with the corresponding form selected. Remove the separate login and registration pages.
+  **Decision:** The public header's Sign in and Register actions open the same dialog, with the corresponding form selected. Remove the separate login and registration pages.
 
-  **Reason:** The user wants one shared dialog instead of dedicated pages for each form.
+  **Reason:** The user wants one shared dialog instead of dedicated pages for each form, with account entry consistently available in the public header.
 
 - <u>D-02 — Public navigation entry points (User)</u>
 
-  **Decision:** Remove the public header's Sign in and Register links. The landing-page buttons are the only entry points for the authentication dialog.
+  **Decision:** Keep Sign in and Register actions in the public header. These actions are the entry points for the authentication dialog; the hero does not duplicate them.
 
-  **Reason:** The user chose to keep the authentication dialog entry on the landing page only.
+  **Reason:** The accepted UI moved these actions from the hero to the public header after the original PRD. This placement supersedes the earlier hero-action decision.
 
 - <u>D-03 — Registration success (Recommended)</u>
 
@@ -36,15 +36,15 @@ topic: Login and registration dialog
 
 - <u>D-05 — Password recovery scope (Recommended)</u>
 
-  **Decision:** Password recovery is out of scope for this login and registration UI.
+  **Decision:** Password recovery is out of scope for this initial login and registration UI slice, but remains in overall MVP scope.
 
-  **Reason:** The current API has no password-reset flow, and the user chose to keep the work focused on login and registration.
+  **Reason:** The initial UI work is limited to sign-in and registration. Recovery requires a separate API and UI slice.
 
 - <u>D-06 — Existing authentication routes (Recommended)</u>
 
-  **Decision:** Remove the `/login` and `/register` routes. Direct visits to those URLs are no longer supported; the landing-page buttons are the only way to open the dialog.
+  **Decision:** Remove the `/login` and `/register` routes. Direct visits to those URLs are no longer supported; the public-header actions open the dialog.
 
-  **Reason:** The user chose to remove the pages and keep authentication entry on the landing page.
+  **Reason:** The user chose to remove the separate pages and keep authentication entry in the public header.
 
 - <u>D-07 — Role-specific post-sign-in destinations (Derived from approved layouts)</u>
 

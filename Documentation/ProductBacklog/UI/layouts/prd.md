@@ -18,7 +18,7 @@ Recipe Manager needs distinct navigation experiences for visitors, regular signe
 
 | Role | Can | Cannot |
 |------|-----|--------|
-| Visitor | Use Home and Features navigation, and open sign-in or registration from the landing-page actions. | Not specified in this PRD. |
+| Visitor | Use Home and Features navigation, and open sign-in or registration from the public-header actions. | Not specified in this PRD. |
 | Regular user | Navigate to Dishes, Recipes, Ingredients, Cookbooks, Meal Planner, and Profile; end the signed-in session. | Not specified in this PRD. |
 | Admin user | Use regular-user destinations, open Admin Panel, navigate admin pages, and end the signed-in session. | Not specified in this PRD. |
 
@@ -36,16 +36,16 @@ Recipe Manager needs distinct navigation experiences for visitors, regular signe
   - Admin Panel opens the admin overview and is the default view after an administrator logs in.
   - The existing admin sidebar remains available for navigating administration pages.
 - **R-04 — Public navigation** *(Assumption; Entities: Visitor; Source: decisions.md Assumptions)*
-  - The base layout provides Home and Features navigation. Sign in and Register are available from the landing-page actions, which open the shared authentication dialog; the public header does not include separate authentication links.
+  - The base layout provides Home and Features navigation. Sign in and Register are available as public-header actions and open the shared authentication dialog.
 
 ## 5. User stories
 
 ### US-01 — Navigate public pages
 
-As a visitor, I want to use the public navigation and landing-page account actions so that I can explore the landing page or open sign-in and registration.
+As a visitor, I want to use the public navigation and public-header account actions so that I can explore the landing page or open sign-in and registration.
 
 **Acceptance criteria**
-- **AC-01:** The base layout presents Home and Features navigation; the landing page's Sign in and Register actions open the shared authentication dialog in the corresponding form mode.
+- **AC-01:** The base layout presents Home and Features navigation plus Sign in and Register actions. The account actions open the shared authentication dialog in the corresponding form mode.
 
 **Related domain rules:** R-01, R-04
 
@@ -84,7 +84,7 @@ As a signed-in user, I want a Logout button so that I can end my session.
 
 ## 6. UI and UX needs
 
-The base layout serves the public landing experience with Home and Features navigation. Its Sign in and Register actions open the shared authentication dialog. Signed-in regular users receive the feature navigation and Profile; administrators receive the same navigation plus Admin Panel and retain the administration sidebar. Both signed-in layouts include Logout. See AC-01 through AC-06 for observable behavior.
+The base layout serves the public landing experience with Home and Features navigation. Its public-header Sign in and Register actions open the shared authentication dialog. Signed-in regular users receive the feature navigation and Profile; administrators receive the same navigation plus Admin Panel and retain the administration sidebar. Both signed-in layouts include Logout. The Profile link is shell navigation only; the complete account/profile capability is separate work. See AC-01 through AC-06 for observable behavior.
 
 ## 7. Non-functional requirements
 
@@ -96,7 +96,7 @@ The current UI uses one route-sensitive layout to switch between public and sign
 
 ## 9. Open questions and assumptions
 
-- **Assumption:** The base layout retains Home and Features navigation. Sign in and Register remain landing-page actions that open the shared authentication dialog, as defined in the login-registration context.
+- **Assumption:** The base layout retains Home and Features navigation. Sign in and Register are public-header actions that open the shared authentication dialog, as defined in the login-registration context.
 - No open questions remain from the approved decisions.
 
 ## 10. Documentation targets

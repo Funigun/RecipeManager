@@ -16,8 +16,8 @@ This redesign prepares the domain for shared and private ingredients, global cat
 ## Users and permissions
 | Role | Can | Cannot |
 |------|-----|--------|
-| Regular user | <ul><li>Manage private ingredients, recipes, and Dishes.</li><li>Optionally map a private ingredient to a global ingredient.</li><li>Use global units, conversions, and categories.</li><li>Order global shopping-list categories for themselves.</li><li>Plan Dishes and generate shopping lists.</li></ul> | <ul><li>Create or maintain global ingredients, units, unit conversions, ingredient conversions, shopping-list categories, or meal categories.</li><li>Create custom units or shopping-list categories.</li><li>Manage recipe visibility, sharing, permissions, or copies as part of this redesign.</li></ul> |
-| Admin | <ul><li>Do everything a regular user can.</li><li>Create and maintain global ingredients, units and unit conversions, global ingredient conversions, shopping-list categories, and meal categories.</li></ul> | <ul><li>No additional restriction was decided.</li></ul> |
+| Regular user | <ul><li>Manage private ingredients, recipes, and Dishes.</li><li>Optionally map a private ingredient to a global ingredient.</li><li>Use global units, conversions, and categories.</li><li>Choose non-persisted shopping-list category view ordering.</li><li>Plan Dishes and generate shopping lists.</li></ul> | <ul><li>Create or maintain global ingredients, units, unit conversions, ingredient conversions, shopping-list categories, or meal categories.</li><li>Create custom units or shopping-list categories.</li><li>Manage recipe visibility, sharing, permissions, or copies as part of this redesign.</li></ul> |
+| Admin | <ul><li>Do everything a regular user can.</li><li>Create and maintain global ingredients, units and unit conversions, global ingredient conversions, shopping-list categories and their default order, and meal categories.</li></ul> | <ul><li>No additional restriction was decided.</li></ul> |
 
 ## Model contexts
 - [Ingredients](ingredients/prd.md)

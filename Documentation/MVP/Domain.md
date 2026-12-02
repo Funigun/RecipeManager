@@ -10,7 +10,7 @@
   - [Shopping-List Category](#shopping-list-category)
   - [Recipe](#recipe-aggregate)
   - [Dishes](#dishes-aggregate)
-  - [Recipe Category](#recipe-category-aggregate)
+  - [Recipe Category](#recipe-category)
   - [Cookbook](#cookbook-aggregate)
   - [Meal Plan](#meal-plan-aggregate)
   - [Meal Category](#meal-category-aggregate)
@@ -36,7 +36,7 @@ A globally available, admin-maintained measurement unit.
 | `PluralShortName` | Optional plural abbreviation | No | Maximum 30 characters |
 | `Group` | Unit's group | Yes | Classification: `Weight`, `Volume`, or `Quantity`; not a separate entity |
 | `IsReferenceUnit` | Indicates that this is the reference unit for its group | Yes | Boolean |
-| `ConversionFactor` | Factor expressing this unit relative to its group's reference unit | Yes | Numeric representation and exact semantics are open questions |
+| `ConversionFactor` | Number of reference-unit amounts represented by one amount of this unit | Yes | Decimal; greater than 0; maximum 2 decimal places |
 
 ### Relationships
 
@@ -48,7 +48,8 @@ A globally available, admin-maintained measurement unit.
 
 - Units are global and maintained by admins.
 - The Unit catalog does not define conversions between different groups.
-- Within-group conversion factors are expressed relative to the group's reference Unit. Their numeric representation and exact direction remain open questions.
+- A within-group factor means `1 current unit = factor reference units`. To convert an amount to the reference Unit, multiply the amount by `ConversionFactor`; for example, `1 kg = 1000 g` when gram is the reference.
+- The reference Unit's `ConversionFactor` is always `1`.
 
 ## Aggregates
 
@@ -145,7 +146,7 @@ An ingredient owned by one user for their private catalog.
 
 ### Ingredient Classification Category
 
-#### Ingredient Classification Category (Catalog Entity)
+#### Ingredient Classification Category (Ingredient-Domain Catalog Entity)
 
 ##### Purpose
 
@@ -165,6 +166,7 @@ A category used to classify ingredients independently of their shopping-list gro
 ##### Rules
 
 - Ingredient classification categories are maintained by admins.
+- Ingredient-category management belongs to the Ingredients feature context; it is not a separate product domain.
 - Classification categories and shopping-list categories are separate concepts.
 
 ### Shopping-List Category
@@ -181,40 +183,43 @@ A global category used to group ingredients on shopping lists.
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
 | `Name` | Category name | Yes | Maximum length not specified |
+| `Position` | Admin-defined default display order | Yes | Integer |
 
 ##### Relationships
 
 - May be assigned to multiple Global or Private Ingredients.
-- May have a position in a user's personal ordering of the global categories.
+- Has an admin-defined display position.
 
 ##### Rules
 
 - Shopping-list categories are maintained by admins; users cannot create custom categories.
 - An ingredient without a preparation recipe must have a shopping-list category.
-- Each user's category ordering is independent of other users' ordering.
+- Admin-defined position is the default category order.
 - Shopping-list categories are distinct from ingredient classification categories.
+- The "Dishes" category used for planned Dishes without a selected Recipe (see [Shopping-list derivation](#shopping-list-derivation)) is a fixed, code-defined constant, not a catalog row admins create or edit. It is not listed or manageable on the admin shopping-list category UI.
 
-#### Shopping-List Category Order (User Preference)
+#### Shopping-List View Ordering
 
 ##### Purpose
 
-The order in which one user prefers the global shopping-list categories to appear.
+Non-persisted presentation choice for ordering categories in the current generated list.
 
 ##### Fields
 
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
-| `User` | User whose preference this represents | Yes | References one User |
-| `ShoppingListCategory` | Category being ordered | Yes | References one global Shopping-List Category |
-| `Position` | Category's position in that user's ordering | Yes | Ordering value; exact representation not specified |
+| `Mode` | Current category ordering choice | Yes | `Default`, `Alphabetical`, or `ItemCount` |
 
 ##### Relationships
 
-- Belongs to one User and references one Shopping-List Category.
+- Applies to a generated shopping-list view.
 
 ##### Rules
 
-- A user's ordering does not change another user's ordering.
+- Default uses admin-defined category positions.
+- Alphabetical sorts category names.
+- ItemCount sorts categories by the number of shopping-list items in each category.
+- The selected mode is not persisted.
 
 ### Recipe Aggregate
 
@@ -229,12 +234,12 @@ A user-owned recipe with instructions and ingredient amounts, a stated serving y
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the recipe | Yes | Unique |
-| `Title` | Recipe name | Yes | Maximum 150 characters |
-| `Description` | Additional recipe description | No | Maximum 1,500 characters |
-| `ImageUrl` | Recipe image location | No | Maximum length not specified |
-| `VideoUrl` | Recipe video location | No | Maximum length not specified |
+| `Title` | Recipe name | Yes | Maximum 100 characters |
+| `Description` | Additional recipe description | No | Maximum 500 characters |
+| `ImageUrl` | Recipe image location | No | Maximum 2,000 characters |
+| `VideoUrl` | Recipe video location | No | Maximum 2,000 characters |
 | `Difficulty` | Recipe difficulty | Yes | `Easy`, `Medium`, `Advanced`, or `Expert` |
-| `NumberOfServings` | Serving yield of the recipe | Yes | At least 1 |
+| `NumberOfServings` | Serving yield of the recipe | Yes | 1-255 |
 | `OutputAmount` | Total physical amount produced, with its Unit | Yes | Amount is greater than 0 |
 | `Nutrition` | Nutritional values for a stated amount and Unit | Yes | See Recipe Nutrition |
 
@@ -245,11 +250,15 @@ A user-owned recipe with instructions and ingredient amounts, a stated serving y
 - References Recipe Category aggregates.
 - A Recipe Section contains ordered Recipe Steps.
 - May be referenced as the preparation recipe by an Ingredient aggregate.
+- May be associated with at most one Dish as one of that Dish's alternative preparations.
 
 ##### Rules
 
 - Saved ingredient amounts make the recipe's stated number of servings.
+- `OutputAmount` is the physical amount produced by the saved ingredients for all `NumberOfServings`; one serving therefore represents `OutputAmount / NumberOfServings`.
+- Recipe nutrition is mandatory and complete.
 - Preparation-recipe quantities scale by required ingredient amount divided by the preparation recipe's output amount.
+- When a Recipe is associated with an Ingredient as its preparation recipe, `OutputAmount.Unit` must be convertible to the Ingredient's primary unit.
 - Recipe visibility, sharing, permissions, and independent copies are not part of this model.
 
 #### Recipe Ingredient (Child Entity)
@@ -265,7 +274,7 @@ An ingredient line in a recipe.
 | `Id` | Stable identity of the recipe ingredient entry | Yes | Unique |
 | `Ingredient` | Global or private ingredient used | Yes | References one ingredient |
 | `Unit` | Unit used for the amount | Yes | References one Unit |
-| `Amount` | Quantity of the ingredient | Yes | Numeric; range not specified |
+| `Amount` | Quantity of the ingredient | Yes | Numeric; greater than 0 |
 
 ##### Relationships
 
@@ -275,6 +284,9 @@ An ingredient line in a recipe.
 ##### Rules
 
 - Archived ingredients remain valid in existing recipe entries but cannot be added to new entries.
+- A Recipe has at least one ingredient entry.
+- Ingredient entries are unique by Ingredient.
+- A Recipe that prepares an Ingredient cannot also include that Ingredient in its own ingredient entries.
 
 #### Recipe Section (Value Object)
 
@@ -295,7 +307,9 @@ A typed group of steps within a Recipe.
 
 ##### Rules
 
-- Steps in a section have an order.
+- Steps in a section have unique consecutive order starting from 1, and each section has at least one step.
+- Section types are unique within a Recipe.
+- A Recipe must contain at least the `IngredientsPreparation` and `Cooking` sections.
 
 #### Recipe Step (Value Object)
 
@@ -308,8 +322,8 @@ An ordered instruction within a Recipe Section.
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Order` | Position of the step within its section | Yes | Integer |
-| `Description` | Instruction text | Yes | Maximum 500 characters |
-| `ImageUrl` | Optional image for the step | No | Maximum length not specified |
+| `Description` | Instruction text | Yes | Maximum 1,000 characters |
+| `ImageUrl` | Optional image for the step | No | Maximum 2,000 characters |
 
 ##### Relationships
 
@@ -331,7 +345,7 @@ Nutritional values owned by a Recipe.
 | `Carbohydrates` | Carbohydrate value | Yes | Numeric |
 | `Fats` | Fat value | Yes | Numeric |
 | `Proteins` | Protein value | Yes | Numeric |
-| `BasisAmount` | Amount for which the values are given | Yes | Integer |
+| `BasisAmount` | Amount for which the values are given | Yes | Greater than 0 |
 | `BasisUnit` | Unit for the basis amount | Yes | References one Unit |
 
 ##### Relationships
@@ -341,6 +355,9 @@ Nutritional values owned by a Recipe.
 ##### Rules
 
 - Nutritional values belong to Recipes, not Ingredients.
+- Calories and macronutrient values are non-negative.
+- Recipe nutrition is complete and mandatory. Its basis amount and unit are used to calculate the nutrition for one planned serving.
+- The nutrition basis unit must be convertible to `OutputAmount.Unit`. One-serving nutrition is calculated from the complete Recipe nutrition in proportion to `OutputAmount / NumberOfServings` relative to the converted basis amount.
 
 ### Dishes Aggregate
 
@@ -355,8 +372,8 @@ A user-owned item that can be planned independently of a Recipe, with optional a
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the Dish | Yes | Unique |
-| `Name` | Display name of the Dish | Yes | Maximum length not specified |
-| `ImageUrl` | Image for the Dish | Yes | URL constraints not specified |
+| `Name` | Display name of the Dish | Yes | Maximum 250 characters |
+| `ImageUrl` | Image for the Dish | Yes | Valid URL; maximum 2,000 characters |
 | `Nutrition` | Nutritional values for one serving | Conditional | Optional when the Dish has associated Recipes; required and complete for a standalone Dish |
 
 ##### Relationships
@@ -372,7 +389,7 @@ A user-owned item that can be planned independently of a Recipe, with optional a
 - A Dish with no associated Recipes must have nutrition values for calories, protein, fat, and carbohydrates.
 - A Meal-Plan Entry for a Dish contributes one serving.
 - When a planned Dish has associated Recipes, the user must select exactly one Recipe being prepared, and that Recipe's nutrition is used for the day's calculation. When it has no associated Recipes, the Dish's nutrition is used.
-- If nutrition is unavailable for a planned item, mark daily nutrition totals incomplete rather than treating missing values as zero.
+- If nutrition is unavailable because planned data is incomplete or invalid, mark daily nutrition totals incomplete rather than treating missing values as zero. A valid planned Recipe is required to have complete nutrition, so this is an error/defensive state rather than normal Recipe behavior.
 
 #### Dish Nutrition (Value Object)
 
@@ -393,9 +410,9 @@ The nutritional values for one serving of a Dish.
 
 - Owned by one Dish aggregate.
 
-### Recipe Category Aggregate
+### Recipe Category
 
-#### Recipe Category (Aggregate Root)
+#### Recipe Category (Recipe-Domain Catalog Entity)
 
 ##### Purpose
 
@@ -416,6 +433,7 @@ A category used to classify recipes.
 ##### Rules
 
 - Recipe categories are maintained by admins.
+- Recipe-category management belongs to the Recipes feature context; it is not a separate product domain.
 
 ### Cookbook Aggregate
 
@@ -440,6 +458,7 @@ A user's collection of recipes organized into categories.
 - Contains zero or more Cookbook Category entities.
 
 ##### Rules
+- Cookbook Category nesting has a maximum depth of 5 levels, including the root-level category.
 
 #### Cookbook Category (Child Entity)
 
@@ -540,7 +559,7 @@ A shared category for meal-plan entries, such as breakfast, lunch, dinner, or sn
 A shopping list is a derived result generated on demand; it is not a persisted aggregate.
 
 - A planned Dish with a selected Recipe contributes that Recipe's ingredients, scaled by planned servings divided by the Recipe's saved serving count. Each Dish entry represents one serving.
-- If no Recipe is selected for a planned Dish, list the Dish under a dedicated "Dishes" category. Admins cannot manage this category.
+- If no Recipe is selected for a planned Dish, list the Dish under a dedicated "Dishes" category. This category is a fixed, code-defined constant rather than an admin-managed catalog entry, and it is not shown on the admin shopping-list category UI.
 - A list generated from directly selected Recipes uses their saved ingredient amounts without scaling.
 - An ingredient with a preparation recipe is expanded into that recipe's ingredients. The amounts scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount; expansion may continue through nested preparation recipes.
 - When an applicable conversion is available, amounts normalize to the global ingredient's primary unit and the result includes information about the conversions used.
@@ -548,25 +567,20 @@ A shopping list is a derived result generated on demand; it is not a persisted a
 
 ## Identity domain
 
-The identity account model and its email/password lifecycle are described in [wiki/domain/identity.md](../../wiki/domain/identity.md). This document references `User` as the owner of private ingredients, recipes, Dishes, cookbooks, meal plans, and category-order preferences; it does not redefine the identity model.
+The identity account model and its email/password lifecycle are described in [wiki/domain/identity.md](../../wiki/domain/identity.md). This document references `User` as the owner of private ingredients, recipes, Dishes, cookbooks, and meal plans; it does not redefine the identity model.
 
 ## Cross-aggregate references
 
 Aggregate members reference other aggregate roots by identity; they do not contain those aggregates.
 
 - Global and Private Ingredients reference Units, ingredient classification categories, and shopping-list categories. Private Ingredients may also reference a Global Ingredient; a preparation recipe is a Recipe reference.
-- Shopping-list category ordering is a User preference referencing global Shopping-List Categories.
+- Shopping-list categories have admin-defined display positions and support non-persisted user view ordering. The "Dishes" category is a code-defined constant outside the managed catalog.
 - Recipe Ingredients reference a Global or Private Ingredient and a Unit. Recipes reference their owner and Recipe Categories.
 - Cookbook Categories reference Recipes.
-- Dishes reference their owner and may reference alternative Recipes. A Dish has a required name and image URL.
+- Dishes reference their owner and may reference zero or more alternative Recipes. Each associated Recipe belongs to at most one Dish. A Dish has a required name and image URL.
 - Meal Plans reference their owner; Meal-Plan Entries reference a Dish, exactly one selected Recipe when that Dish has associated Recipes, and a Meal Category.
 - User and Unit group classifications are references rather than aggregates defined in this document. The catalog-entity boundaries for ingredient classification and shopping-list categories are not further specified.
 
 ## Open questions
 
-- What are the maximum Dish name length and image URL constraints?
-- Can one Recipe be associated with multiple Dishes?
-- What numeric type, precision, and direction should `ConversionFactor` use?
-- Should the reference unit's factor be explicitly fixed to `1`?
-- What should happen when an admin attempts to delete a unit that is used by ingredients or recipes?
-- What is the maximum nesting depth for Cookbook Categories?
+- No additional domain questions are currently recorded in this document.

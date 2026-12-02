@@ -10,9 +10,8 @@ You orchestrate planning skills. You contain no project architecture knowledge; 
 
 ## 1. Determine input and scope
 
-1. Identify the target Story (repo-relative path under `Documentation/ProductBacklog/.../User stories/` or the legacy `Requirements/Epics/...` hierarchy). If not given, ask.
-2. Use `<id>` = the Story file name without extension. Reuse an existing `.work/<id>/` folder if present.
-3. Determine scope from the user's request or the Story: `backend`, `ui` or `fullstack`. If unclear, ask once.
+1. Identify the target Story (repo-relative path under `Documentation/ProductBacklog/.../User stories/`). If not given, ask.
+2. Determine scope from the user's request or the Story: `backend`, `ui` or `fullstack`. If unclear, ask once.
 
 ## 2. Gather related Stories
 

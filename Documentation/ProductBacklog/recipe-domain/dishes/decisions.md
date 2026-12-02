@@ -22,7 +22,7 @@ topic: Domain redesign — Dishes
 
 - <u>D-12 — Associated Recipes are alternative preparations (User)</u>
 
-  **Decision:** Recipes associated with a Dish are alternative ways to prepare it, not components combined into the Dish.
+  **Decision:** A Dish may have multiple Recipes as alternative ways to prepare it, not components combined into the Dish. Each Recipe belongs to at most one Dish. The different Recipes may provide different nutrition results; planning selects one alternative.
 
   **Reason:** The Dish remains independently plannable, including when it represents a meal without a Recipe.
 
@@ -46,9 +46,9 @@ topic: Domain redesign — Dishes
 
 - <u>D-17 — Dish identity and image (User)</u>
 
-  **Decision:** Each Dish has a required name and image URL. The maximum name length and image URL constraints are not specified.
+  **Decision:** Each Dish has a required name with a maximum of 250 characters and a required valid image URL with a maximum of 2,000 characters.
 
-  **Reason:** A Dish needs a clear identity and its own image, separate from any preparation Recipe.
+  **Reason:** A Dish needs a clear bounded identity and its own image, separate from any preparation Recipe.
 
 - <u>D-18 — Retain the optional Recipe main image (User)</u>
 
@@ -58,7 +58,7 @@ topic: Domain redesign — Dishes
 
 - <u>D-19 — Missing nutrition does not count as zero (User)</u>
 
-  **Decision:** If nutrition is unavailable for a planned item, mark the daily nutrition total incomplete rather than treating missing values as zero.
+  **Decision:** If nutrition is unavailable because planned data is incomplete or invalid, mark the daily nutrition total incomplete rather than treating missing values as zero. This is defensive behavior: valid associated Recipes and valid standalone Dishes have complete nutrition.
 
   **Reason:** An incomplete total is more accurate than a total that silently treats unknown values as zero.
 

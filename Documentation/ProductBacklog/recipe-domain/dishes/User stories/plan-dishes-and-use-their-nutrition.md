@@ -14,7 +14,7 @@ As a user, I want to plan Dishes and select their preparation when available so 
 
 ## Calculation and aggregation rules
 - Use the selected Recipe's nutrition for a planned Dish with an associated Recipe; otherwise use the Dish's nutrition.
-- If nutrition is unavailable for a planned item, mark the daily nutrition total incomplete rather than treating missing values as zero.
+- If nutrition is unavailable because planned data is incomplete or invalid, mark the daily nutrition total incomplete rather than treating missing values as zero. Valid Recipes and standalone Dishes must have complete nutrition.
 
 ## Acceptance criteria
 - **AC-36:** When a user saves a Dish to a Meal Plan, the entry represents one serving.

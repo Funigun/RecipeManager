@@ -20,6 +20,8 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 - **R-40 — Alternative preparation Recipes** *(Entities: Dish, Recipe; Source: D-10, D-12)*
   - A Dish may have zero or more associated Recipes.
   - Associated Recipes are alternative preparations, not components combined into the Dish.
+  - Each Recipe may be associated with at most one Dish.
+  - Multiple alternative Recipes allow the same Dish to be planned with different preparation-specific nutrition.
 
 ### Dish nutrition and meal planning
 
@@ -33,11 +35,13 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - When a planned Dish has no associated Recipes, its manually specified nutrition is used for the day's calculation.
 - **R-46 — Dish identity and image** *(Entities: Dish; Source: D-17)*
   - Every Dish has a required name and image URL.
-  - Name length and image URL constraints are not specified.
+  - Name is at most 250 characters.
+  - Image URL is valid and at most 2,000 characters.
 - **R-47 — Recipe main image** *(Entities: Recipe, Dish; Source: D-18)*
   - Recipe.ImageUrl remains optional and separate from the required Dish image. Recipe-step images remain supported.
 - **R-48 — Missing nutrition in daily totals** *(Entities: meal-plan entry, nutrition total; Source: D-19)*
-  - If nutrition is unavailable for a planned item, mark the daily nutrition total incomplete rather than treating missing values as zero.
+  - If nutrition is unavailable because planned data is incomplete or invalid, mark the daily nutrition total incomplete rather than treating missing values as zero.
+  - Valid associated Recipes and valid standalone Dishes must have complete nutrition, so this is a defensive state rather than normal valid behavior.
 
 ## User stories
 
@@ -48,7 +52,7 @@ As a user, I want to create and manage my own Dishes so that I can plan meals th
 - **AC-33:** Given a user creates a Dish, when it is saved, then it is owned and managed by that user.
 - **AC-34:** Given a user manages a Dish, when they associate Recipes with it, then those Recipes are alternative preparations and may be absent.
 - **AC-35:** Given a Dish has no associated Recipes, when it is saved, then it has nutrition values for calories, protein, fat, and carbohydrates, expressed per serving.
-- **AC-40:** Given a user creates a Dish, when it is saved, then it has a name and an image URL.
+- **AC-40:** Given a user creates a Dish, when it is saved, then it has a name of at most 250 characters and a valid image URL of at most 2,000 characters.
 
 **Related domain rules:** R-39, R-40, R-41, R-42, R-46
 

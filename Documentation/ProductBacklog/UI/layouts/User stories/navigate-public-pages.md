@@ -5,17 +5,16 @@ depends_on:
 ---
 # Navigate public pages
 
-As a visitor, I want to use public navigation and the landing-page account actions so that I can explore Recipe Manager or open sign-in and registration.
+As a visitor, I want to use public navigation and the public-header account actions so that I can explore Recipe Manager or open sign-in and registration.
 
 ## Behavior
 
 - The base layout presents Home and Features navigation.
-- The landing page's Sign in and Register actions open the shared authentication dialog in the corresponding form mode.
-- The public header has no separate authentication links.
+- The public header's Sign in and Register actions open the shared authentication dialog in the corresponding form mode.
 
 ## Acceptance criteria
 
-- **AC-01:** The base layout presents Home and Features navigation; the landing page's Sign in and Register actions open the shared authentication dialog in the corresponding form mode.
+- **AC-01:** The base layout presents Home and Features navigation plus Sign in and Register actions. The account actions open the shared authentication dialog in the corresponding form mode.
 
 ## Traceability
 

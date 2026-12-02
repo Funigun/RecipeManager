@@ -8,6 +8,42 @@ This document describes the visual and interaction guidance for the MVP. Product
 - Use a bright, warm kitchen aesthetic with botanical colors, natural accents, food photography, and restrained shadows.
 - Prioritize touch-friendly controls and legibility at arm's length.
 
+## Approved application shell
+
+The initial UI setup is implemented and applies these navigation rules:
+
+- The public layout provides Home and Features navigation.
+- Sign in and Register are public-header actions. Both open one shared authentication dialog in the selected mode; `/login` and `/register` are not supported.
+- The landing page presents the product hero and labeled placeholder sections for Dishes, Recipes, Cookbooks, Meal Plan, and shared units and categories. Detailed feature content and component designs are separate work.
+- Signed-in regular users can navigate to Dishes, Recipes, Ingredients, Cookbooks, Meal Planner, and Profile. Dishes is the default post-sign-in destination.
+- Administrators receive the regular-user navigation plus Admin Panel. The Admin Panel is their default post-sign-in destination and retains the administration sidebar.
+- Both signed-in layouts provide Logout.
+- The Profile navigation entry belongs to the application shell. The Profile feature itself is separate from initial UI setup.
+
+## Profile and authenticated account UI
+
+The Profile feature uses one view:
+
+- Display the signed-in account holder's username and active sign-in email.
+- Change password within a Profile section or inline workflow; do not add a separate password-change page.
+- Change sign-in email within a Profile section or inline workflow; do not add a separate email-change page.
+- While a replacement email is awaiting verification, show the pending address and verification status.
+- Keep the current sign-in email displayed as active until the replacement is verified.
+- Password recovery remains an unauthenticated flow and is not part of Profile.
+
+## Password recovery UI
+
+Password recovery is a separate feature slice that extends the shared authentication dialog:
+
+- Sign-in and registration modes provide a password-recovery action.
+- Recovery mode asks for the account email address only.
+- Submitting recovery always shows the same neutral completion message for known and unknown email addresses.
+- The recovery email contains a dedicated, time-limited link.
+- That link opens a dedicated set-password form outside the shared authentication dialog.
+- A successful reset confirms completion and provides a route back to sign-in.
+- Expired, invalid, or already-used links show a failure state and allow a new recovery request.
+- This flow does not require the complete Profile/account-management view.
+
 ## Responsive layout
 
 - **Mobile (< 768px):** Use a four-column layout, 1rem margins and gutters, edge-to-edge ingredient rows, and bottom-positioned primary actions.
@@ -45,3 +81,5 @@ These interactions are design-reference proposals; confirm their MVP product sco
 - Resolve differences between the design reference's token values and its prose descriptions before treating either as canonical.
 - Define screen-level flows, loading, empty, and error states.
 - Specify accessibility requirements, including keyboard and assistive-technology behavior.
+
+The Profile feature and detailed designs for the landing-page feature sections remain separate UI work. Password recovery is in MVP scope and is defined above as a separate slice that extends the authentication dialog.

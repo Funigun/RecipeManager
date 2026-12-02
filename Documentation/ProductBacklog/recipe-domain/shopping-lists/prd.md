@@ -6,7 +6,7 @@ source: decisions.md
 # Shopping Lists
 
 ## Summary
-Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Shopping-list categories come from an admin-maintained global catalog, and users may order them independently. Expand preparation ingredients, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
+Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Shopping-list categories come from an admin-maintained global catalog with an admin-defined default order. Users may sort the current generated view without persisting a preference. Expand preparation ingredients, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
 
 ## Users and permissions
 See the shared roles and permissions in the [domain redesign overview](../overview.md#users-and-permissions).
@@ -18,9 +18,11 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 - **R-04 — Shopping-list categories** *(Entities: Ingredient, shopping-list category; Source: D-04, D-25)*
   - Shopping-list categories come from an admin-maintained global catalog.
   - An ingredient without a preparation recipe must have an assigned shopping-list category.
-  - Each user may order the categories independently; users cannot create custom shopping-list categories.
+  - Admins define the default category positions.
+  - Users may choose default, alphabetical, or item-count ordering for the current generated view; the choice is not persisted.
+  - Users cannot create custom shopping-list categories.
 - **R-25 — Global category catalog ownership** *(Entities: Admin, user, shopping-list category; Source: D-25)*
-  - Admins create and maintain the global shopping-list category catalog.
+  - Admins create and maintain the global shopping-list category catalog and its default display order.
   - Regular users cannot modify the catalog.
 
 ### Shopping-list generation
@@ -46,17 +48,18 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - It is not aggregated with amounts in another unit.
 - **R-45 — Planned Dish without a selected Recipe** *(Entities: Meal-plan entry, Dish, shopping list; Source: D-16)*
   - If a planned Dish has no selected Recipe, the shopping list includes the Dish under the dedicated "Dishes" category.
+  - In valid plan data, no selected Recipe means the Dish has no associated Recipes; associated Recipes require exactly one selection.
   - Admins cannot manage this category.
 
 Plan-based scaling uses the recipe's saved serving count as described in [Recipes](../recipes/prd.md#domain-rules) (R-27).
 
 ## User stories
 
-### US-05 — Personalize shopping-list category order
-As a user, I want to order shopping-list categories for myself so that lists reflect my preferences without changing another user's order.
+### US-05 — Choose shopping-list category view order
+As a user, I want to choose how categories are ordered in the generated list so that the current view is useful for shopping.
 
 **Acceptance criteria**
-- **AC-04:** Given a user changes their ordering of shopping-list categories, when they view their ordering, then it reflects their preference without changing another user's ordering.
+- **AC-04:** Given a generated shopping list, the user can choose admin default, alphabetical, or item-count category ordering for the current view. The choice is not persisted and does not change another user's view.
 
 **Related domain rules:** R-04
 

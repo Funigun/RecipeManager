@@ -38,7 +38,7 @@ As a visitor, I want to understand what Recipe Manager offers and find account e
 
 **Acceptance criteria**
 
-- **AC-01:** Given a visitor opens `/`, the page presents the Recipe Manager hero message and Sign in and Register actions with the hero; the public header has no authentication links.
+- **AC-01:** Given a visitor opens `/`, the page presents the Recipe Manager hero message. The public header presents Sign in and Register actions.
 - **AC-02:** Selecting Sign in or Register opens the shared authentication dialog in the corresponding form mode; it does not navigate to a separate `/login` or `/register` page.
 - **AC-03:** The page shows labeled sections for Dishes, Recipes, Cookbooks, Meal Plan, and shared units and categories, with placeholder content rather than defined component designs.
 - **AC-04:** The Features navigation takes visitors to the feature sections.
@@ -52,7 +52,7 @@ As a visitor, I want to understand what Recipe Manager offers and find account e
 
 ## 6. UI and UX needs
 
-The `/` landing page keeps its hero message, account actions, and Features navigation. The navigation leads to the named feature sections, which use placeholders while detailed component designs are deferred. Sign in and Register open the shared authentication dialog in the corresponding form mode. The About us link is omitted.
+The `/` landing page keeps its hero message and Features navigation. Its Sign in and Register actions are in the public header and open the shared authentication dialog in the corresponding form mode. The navigation leads to the named feature sections, which use placeholders while detailed component designs are deferred. The About us link is omitted.
 
 ## 7. Non-functional requirements
 

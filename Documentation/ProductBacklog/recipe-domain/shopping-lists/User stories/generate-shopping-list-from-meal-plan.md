@@ -11,6 +11,7 @@ As a user, I want a shopping list based on planned Dishes so that ingredient qua
 ## Inputs and selection modes
 - For a planned Dish with a selected Recipe, use that Recipe's saved ingredients.
 - For a planned Dish with no selected Recipe, include the Dish under the dedicated "Dishes" category, which admins cannot manage.
+- In valid plan data, this means the Dish has no associated Recipes; when associated Recipes exist, exactly one must be selected.
 
 ## Calculation and aggregation rules
 - Scale a selected Recipe's saved ingredient amounts by planned servings divided by the Recipe's saved serving count.

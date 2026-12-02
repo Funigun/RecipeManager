@@ -20,8 +20,8 @@ Use the prototype as a visual starting point only. The approved decisions in thi
 Update the `/` page using the approved decisions:
 
 - Keep the Recipe Manager brand and Features navigation; omit About us and public-header authentication links.
-- Keep the hero message and account actions.
-- Place labeled Sign in and Register actions with the hero; both open the shared authentication dialog in the corresponding form mode.
+- Keep the hero message and provide account entry actions in the public header.
+- Place labeled Sign in and Register actions in the public header; both open the shared authentication dialog in the corresponding form mode.
 - Retain the prototype's section labels for Dishes, Recipes, Cookbooks, Meal Plan, and shared units and categories. Use placeholders for section content; detailed component shapes are not defined yet.
 
 ## Scope boundary

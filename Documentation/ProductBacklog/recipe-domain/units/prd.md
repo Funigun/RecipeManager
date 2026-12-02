@@ -19,7 +19,10 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - Units and unit conversions are global; users cannot define their own units.
 - **R-26 — Unit groups and conversion scope** *(Entities: Unit, unit group, global ingredient conversion; Source: D-26)*
   - Each unit group has one reference unit.
-  - Within-group conversions are expressed relative to that reference unit; conversion between different groups is ingredient-specific.
+  - The reference unit has conversion factor `1`.
+  - Conversion factors have at most 2 decimal places.
+  - For another unit, the factor is the number of reference-unit amounts in one current-unit amount. Conversion to the reference unit multiplies by the factor.
+  - Conversion between different groups is ingredient-specific.
 
 ## User stories
 
@@ -35,7 +38,7 @@ As a user, I want to use the global unit catalog so that I can use consistent un
 As an administrator, I want to maintain global unit groups and their reference units so that within-group conversions are consistent.
 
 **Acceptance criteria**
-- **AC-24:** Given units belong to the same group, when their conversions are defined, then exactly one unit in the group is its reference and every other unit's conversion is expressed relative to it; the unit catalog does not define conversions between different groups.
+- **AC-24:** Given units belong to the same group, when their conversions are defined, then exactly one unit in the group is its reference with factor `1`; every factor has at most 2 decimal places; for every other unit, `1 current unit = factor reference units`, and conversion to the reference multiplies by the factor; the unit catalog does not define conversions between different groups.
 
 **Related domain rules:** R-06, R-26
 

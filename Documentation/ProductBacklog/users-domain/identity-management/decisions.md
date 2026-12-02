@@ -77,19 +77,38 @@ topic: Identity management
 
   **Reason:** The user selected inclusion after being informed the current handler is a placeholder.
 
+- <u>D-11 — Shared email infrastructure (User)</u>
+
+  **Decision:** Account features use a shared, reliable email-delivery capability. Concrete features define the event, recipient, template, variables, and expected outcome, while infrastructure owns delivery technology, retry, and provider integration. Initial templates are code-owned.
+
+  **Reason:** This keeps password recovery and email-change requirements independent from the email provider and avoids unnecessary template-administration scope.
+
+- <u>D-12 — Password-recovery interaction (User)</u>
+
+  **Decision:** Recovery starts from an action in the shared authentication dialog and asks for an email address only. A recoverable address receives a dedicated, time-limited, single-use link to a set-password form. Known and unknown addresses receive the same user-facing request response.
+
+  **Reason:** The flow can be added without building the complete Profile/account-management view and does not disclose account existence.
+
+- <u>D-13 — Profile account-management layout (User)</u>
+
+  **Decision:** Profile displays username and active sign-in email. Password change and sign-in email change are inline sections or workflows on the same Profile view, with no dedicated pages. While an email change is pending, Profile shows the pending address and verification status.
+
+  **Reason:** One focused view contains the account's identity details and security actions without unnecessary routes or separate screens.
+
 ## Open questions
 
 ## Assumptions
 - Self-service endpoints operate on the authenticated user's own account.
 - Existing registration behavior remains in place; password-change scope is defined by Decision 10.
-- Email delivery, token lifecycle, and security details will be specified during PRD and implementation design.
+- Email provider, recovery/verification token lifetime, retry limits, retention, and detailed security details will be specified during implementation design.
 
 ## Out of scope
 - Admin panel for user account, role, or permission management.
 - Changes to the existing Regular/Admin role model.
 - Cooking and meal-planning preferences.
 - Self-service account closure and personal-data deletion.
-- Blazor UI design and implementation; handled later as part of the UI refactor.
+- Complete Profile/account-management UI is separate from initial UI setup. Its password and email workflows stay within Profile under D-13. The focused password-recovery UI is defined by D-12.
+- Admin-managed or user-editable email templates.
 
 ## Glossary
 - **Sign-in email**: The email address associated with the user's account and used for sign-in and recovery.
