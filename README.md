@@ -61,8 +61,8 @@ This project enforces strict quality gates:
 
 ## Documentation
 
-*   **ADR**: Architectural Decision Records are located in `wiki/adr`.
-*   **Domain Models**: Detailed explanations of the domain are in `wiki/domain`.
+*   **ADR**: Architectural Decision Records are located in `Documentation/ADR`.
+*   **Domain Models**: The approved MVP target domain is in `Documentation/MVP/Domain.md`.
 
 ---
 

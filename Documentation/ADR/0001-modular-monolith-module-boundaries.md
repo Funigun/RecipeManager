@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-11-18
-- Related: `.work/domain-redesign/prd.md`, `wiki/domain/*`
+- Related: `Documentation/MVP/Domain.md`
 
 ## Context
 The domain redesign (global/private ingredients, global units, categorized meal plans, on-demand shopping lists) touches most Recipe API features. We want clearer boundaries to reduce coupling, but the domain is interconnected:

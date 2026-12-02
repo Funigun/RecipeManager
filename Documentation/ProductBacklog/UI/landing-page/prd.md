@@ -68,4 +68,4 @@ The existing welcome experience at `/` is replaced. Sign-in and registration act
 
 ## 10. Documentation targets
 
-No `wiki/domain` or `wiki/adr` updates are identified; this change adds no domain model or architectural decision.
+No target-domain document or `Documentation/ADR` updates are identified; this change adds no domain model or architectural decision.

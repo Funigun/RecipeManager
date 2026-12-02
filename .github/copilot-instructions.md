@@ -57,5 +57,5 @@ Project uses xUnit for unit, integration and architecture tests.
 - Architecture Tests: enforce architectural rules using NetArchRules
 
 ## Documentation
-Project uses ADR (Architecture Decision Records) to document important architectural decisions. These are stored in the `wiki/adr` folder.
-Project includes also domain model explanations in `wiki/domain` folder.
+Project uses ADR (Architecture Decision Records) to document important architectural decisions. These are stored in the `Documentation/ADR` folder.
+Target domain explanations for the MVP are in `Documentation/MVP/Domain.md`.

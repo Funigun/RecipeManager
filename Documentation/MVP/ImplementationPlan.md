@@ -108,7 +108,7 @@ Do not combine a schema refactor with shopping-list calculations in the same ses
 
 ### Domain refactor readiness
 
-The Specification, Domain, Decisions, wiki domain documents, and existing implementation baseline now define enough domain behavior to begin D-01 through D-05. Recipe CRUD, Identity, shopping-list presentation evidence, and feature UI stories remain later delivery work; they do not gate domain and EF shape.
+The Specification, Domain, Decisions, and existing implementation baseline now define enough domain behavior to begin D-01 through D-05. Recipe CRUD, Identity, shopping-list presentation evidence, and feature UI stories remain later delivery work; they do not gate domain and EF shape.
 
 ### D-00 — Resolve feature-delivery gates
 
@@ -124,7 +124,7 @@ The Specification, Domain, Decisions, wiki domain documents, and existing implem
 ### D-01 — Baseline and migration strategy
 
 - Sessions: 1
-- Invoke: `domain-designer` only if `wiki/domain` needs correction; otherwise no domain-doc writing.
+- Invoke: `domain-designer` only if `Documentation/MVP/Domain.md` needs correction; otherwise no domain-doc writing.
 - Tasks:
   - Reconfirm baseline build and focused tests.
   - Add a new clean-baseline migration only after the final target EF model is available; do not delete history piecemeal.

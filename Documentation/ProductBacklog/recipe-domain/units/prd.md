@@ -46,4 +46,4 @@ As an administrator, I want to maintain global unit groups and their reference u
 The current `Unit` model has a unit group, base-unit flag, primary-unit reference, and conversion factor. Units become global. Each group has one reference unit, and within-group conversion factors are relative to it. Cross-group conversions are specific to a global ingredient and map an alternate unit to its primary unit; see [Ingredients](../ingredients/prd.md#domain-rules).
 
 ## Documentation targets
-- Update the Units explanation in `wiki/domain`.
+- Update the Units section in `Documentation/MVP/Domain.md`.

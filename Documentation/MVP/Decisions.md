@@ -75,7 +75,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** Prioritize the account holder's essential access and security needs while deferring broader account administration and data-lifecycle decisions.
 
-**Related:** [MVP Specification](Specification.md); [Identity domain](../../wiki/domain/identity.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ### D-02A: Shared email infrastructure
 
@@ -89,7 +89,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** This keeps concrete features independent from email-delivery technology while providing a reusable mechanism and avoiding an unnecessarily complex template administration system.
 
-**Related:** [MVP Specification](Specification.md); [Identity domain](../../wiki/domain/identity.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ### D-02B: Password recovery UI
 
@@ -117,7 +117,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** One Profile view keeps account security actions focused without duplicating navigation or creating unnecessary standalone pages.
 
-**Related:** [MVP Specification](Specification.md); [MVP UI Specification](UI-Specification.md); [Identity domain](../../wiki/domain/identity.md).
+**Related:** [MVP Specification](Specification.md); [MVP UI Specification](UI-Specification.md); [MVP Domain](Domain.md).
 
 ## Catalog and Ingredients
 
@@ -147,7 +147,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** A single direction and fixed reference factor remove ambiguity while ingredient-specific conversions avoid assuming universal conversions across groups.
 
-**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md); [Units domain](../../wiki/domain/units.md); [Ingredients domain](../../wiki/domain/ingredients.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ### D-05: Archive ingredients referenced by recipes
 
@@ -161,7 +161,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** Preserve existing recipe meaning while allowing unused ingredients to be removed permanently.
 
-**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md); [Ingredients domain](../../wiki/domain/ingredients.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ## Meal Planning
 
@@ -177,7 +177,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** A day-level plan keeps planning simple while allowing a meal to contain multiple entries in one category.
 
-**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md); [Meal Planner domain](../../wiki/domain/meal-planner.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ## Dishes
 
@@ -291,7 +291,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** Recipe imagery remains useful for representing a particular preparation independently of the Dish.
 
-**Related:** [MVP Domain](Domain.md); [Recipes domain](../../wiki/domain/recipes.md).
+**Related:** [MVP Domain](Domain.md).
 
 ### D-19: Missing nutrition does not count as zero
 
@@ -305,7 +305,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** An incomplete total is more accurate than a total that silently treats unknown values as zero.
 
-**Related:** [MVP Domain](Domain.md); [Meal Planner domain](../../wiki/domain/meal-planner.md).
+**Related:** [MVP Domain](Domain.md).
 
 ## Shopping Lists
 
@@ -321,7 +321,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Reason:** Keep lists derived and avoid stored-list ownership, history, and stale-data concerns.
 
-**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md); [Recipes domain](../../wiki/domain/recipes.md); [Meal Planner domain](../../wiki/domain/meal-planner.md).
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 
 ### D-16: Meal-plan shopping lists use the selected preparation
 
@@ -369,4 +369,4 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Consequences:** Module ownership, contracts, dependency direction, and enforcement details remain as described in the ADR. This proposal is not an approved implementation decision.
 
-**Related:** [ADR 0001: Modular monolith module boundaries](../../wiki/adr/0001-modular-monolith-module-boundaries.md).
+**Related:** [ADR 0001: Modular monolith module boundaries](../ADR/0001-modular-monolith-module-boundaries.md).

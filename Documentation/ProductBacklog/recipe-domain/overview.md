@@ -46,5 +46,5 @@ This redesign prepares the domain for shared and private ingredients, global cat
 - No additional cross-context product questions are recorded here. See the relevant context PRD for model-specific questions.
 
 ## Documentation targets
-- Update the relevant `wiki/domain` documents for Ingredients, Units, Recipes, MealPlan, and shopping-list quantity rules.
-- Create or update `wiki/adr` records for significant domain choices after deferred and open questions are resolved.
+- Update the relevant sections of `Documentation/MVP/Domain.md` for Ingredients, Units, Recipes, MealPlan, and shopping-list quantity rules.
+- Create or update `Documentation/ADR` records for significant domain choices after deferred and open questions are resolved.

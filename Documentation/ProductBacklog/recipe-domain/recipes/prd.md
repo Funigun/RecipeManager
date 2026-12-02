@@ -70,5 +70,5 @@ These rules document the existing Recipe implementation and remain in force unle
 The current `Recipe` model already includes the retained identity/media fields, difficulty, serving count, ingredient entries, nutrition, recipe categories, sections, steps, and an optional Ingredient prepared by the Recipe. The redesign preserves these structures and their current constraints while making total output and complete nutrition explicit for serving calculations. Recipe visibility, sharing, permissions, and copies remain deferred.
 
 ## Documentation targets
-- Update the Recipes explanation in `wiki/domain`.
-- Create or update `wiki/adr` records for significant recipe-domain choices after deferred and open questions are resolved.
+- Update the Recipe sections in `Documentation/MVP/Domain.md`.
+- Create or update `Documentation/ADR` records for significant recipe-domain choices after deferred and open questions are resolved.

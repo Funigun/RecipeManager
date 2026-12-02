@@ -57,5 +57,5 @@ As an administrator, I want to maintain the global meal-category catalog so that
 The current `MealPlan` stores a timestamp and Recipe references without meal categories. The target uses one date-only plan per user per day, containing any number of Dish entries, each assigned to one global meal category and representing one serving. A Dish with associated Recipes identifies the selected preparation; nutrition behavior is defined in the [Dishes PRD](../dishes/prd.md).
 
 ## Documentation targets
-- Update the MealPlan explanation in `wiki/domain` for categories, entries, and dates.
-- Create or update `wiki/adr` records for significant meal-planning choices after deferred and open questions are resolved.
+- Update the MealPlan section in `Documentation/MVP/Domain.md` for categories, entries, and dates.
+- Create or update `Documentation/ADR` records for significant meal-planning choices after deferred and open questions are resolved.

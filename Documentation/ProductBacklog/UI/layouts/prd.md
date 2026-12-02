@@ -101,4 +101,4 @@ The current UI uses one route-sensitive layout to switch between public and sign
 
 ## 10. Documentation targets
 
-No `wiki/domain` or `wiki/adr` updates are identified; the approved decisions concern UI navigation and layouts and introduce no domain-model change or architectural decision.
+No target-domain document or `Documentation/ADR` updates are identified; the approved decisions concern UI navigation and layouts and introduce no domain-model change or architectural decision.

@@ -567,7 +567,7 @@ A shopping list is a derived result generated on demand; it is not a persisted a
 
 ## Identity domain
 
-The identity account model and its email/password lifecycle are described in [wiki/domain/identity.md](../../wiki/domain/identity.md). This document references `User` as the owner of private ingredients, recipes, Dishes, cookbooks, and meal plans; it does not redefine the identity model.
+The identity account model and its email/password lifecycle are defined by the approved identity-management PRD under `Documentation/ProductBacklog/users-domain/identity-management/`. This document references `User` as the owner of private ingredients, recipes, Dishes, cookbooks, and meal plans.
 
 ## Cross-aggregate references
 

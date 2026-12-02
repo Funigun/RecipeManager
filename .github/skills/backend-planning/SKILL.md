@@ -13,7 +13,7 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 2. Look for `<story-slug>-contract.md` in the target Story's ProductBacklog context `Contracts/` directory. 
 3. If a contract exists for the Story, it must be `status: approved`; otherwise stop and suggest `contract-design`. Do not redefine anything the contract settles.
 4. If there is no contract (backend-only), define the endpoint shape inside the plan under `Endpoints`.
-5. Read `wiki/domain` and `wiki/adr` for affected aggregates and decisions, `.github/copilot-instructions.md`, and a reference feature in `RecipeManager.API/Features` (see `backend-feature-slice`).
+5. Read the domain document named by the Story's owning PRD, `Documentation/ADR`, `.github/copilot-instructions.md`, and a reference feature in `RecipeManager.API/Features` (see `backend-feature-slice`).
 6. Inspect existing code to decide what is new vs reused. Do not plan what already exists.
 
 ## Plan format

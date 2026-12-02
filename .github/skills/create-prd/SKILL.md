@@ -5,7 +5,7 @@ description: Promote an approved `.work/<id>/decisions.md` (from grill-me) into 
 
 # Create PRD
 
-Convert resolved decisions into a testable product requirements document and promote the approved requirements into `Documentation/ProductBacklog`. The PRD says **what and why**, never **how**. `domain-designer` uses it to update `wiki/domain`; planning skills consume it later.
+Convert resolved decisions into a testable product requirements document and promote the approved requirements into `Documentation/ProductBacklog`. The PRD says **what and why**, never **how**. `domain-designer` may use it to update an explicitly named target-domain document; planning skills consume it later.
 
 ## Before writing
 
@@ -92,14 +92,14 @@ As a <role>, I want <capability> so that <value>.
 ## 9. Open questions and assumptions
 
 ## 10. Documentation targets
-<wiki/domain and wiki/adr files to create or update, and what changes.>
+<Existing release/context domain and Documentation/ADR files to update, and what changes. Name the exact path; do not propose a new parallel documentation hierarchy.>
 ```
 
 ## Finishing
 
 1. Show a short summary: counts of rules, stories, criteria, product constraints, plus open questions.
 2. Ask for approval. On approval set `status: approved`; requested changes are applied and re-shown.
-3. Suggest the next step: `domain-designer` (domain shape in `wiki/domain`), then `prd-to-items`.
+3. When the PRD names a domain-document update, suggest `domain-designer`; otherwise suggest `prd-to-items` directly. If it names ADR updates, handle those separately from domain design.
 
 ## Do not
 

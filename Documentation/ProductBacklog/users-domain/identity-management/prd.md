@@ -126,5 +126,5 @@ The Identity API already supports registration and sign-in. Its password-change 
 - No migration or breaking-change requirement has been decided.
 
 ## 10. Documentation targets
-- Create `wiki/domain/identity.md` to document the account, sign-in email, and password-recovery domain concepts and their agreed rules.
+- Update `Documentation/MVP/Domain.md` with the account, sign-in email, and password-recovery concepts and their agreed rules.
 - Update or create an ADR only if implementation design introduces an architectural decision that warrants one.

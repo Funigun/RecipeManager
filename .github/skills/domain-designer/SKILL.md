@@ -1,30 +1,33 @@
 ---
 name: domain-designer
-description: Prepare or update the domain model shape in `wiki/domain` from an approved ProductBacklog PRD, or from a direct user description. Use when the user says "design the domain", "update domain model" or after create-prd is approved. Writes domain documentation only; never writes application code or plans.
+description: Prepare or update the approved target-domain document named by a ProductBacklog PRD, or from a direct user description. Use when the user says "design the domain", "update domain model" or after create-prd is approved. Writes domain documentation only; never writes application code or plans.
 ---
 
 # Domain designer
 
-Describe the domain shape (entities, value objects, relationships, invariants, lifecycle) in `wiki/domain`. Runs between `create-prd` and `prd-to-items`, and can also be used on its own.
+Describe the domain shape (entities, value objects, relationships, invariants, lifecycle) in the approved release or context domain document. Runs between `create-prd` and `prd-to-items`, and can also be used on its own.
 
 ## Before writing
 
 1. Determine input:
    - With a ProductBacklog context: read `Documentation/ProductBacklog/.../prd.md`. If missing or `status` is not `approved`, stop and suggest `create-prd`.
    - Standalone: use the user's description; ask only for what is needed to avoid guessing.
-2. Read existing `wiki/domain` files, `.github\copilot-instructions.md` and the relevant entities in `RecipeManager.API/Features` so terminology and structure match. Create `wiki/domain` if missing.
-3. If a domain file for the feature exists, update it in place; do not duplicate or rewrite unrelated parts.
+2. Read the PRD's **Documentation targets**. If it names no target-domain document, stop and ask for the intended path; do not create a wiki or parallel domain hierarchy.
+3. Read the target document, `.github\copilot-instructions.md`, and the relevant entities in `RecipeManager.API/Features` so terminology and structure match.
+4. Update the affected section in place; do not duplicate it in another file or rewrite unrelated parts.
 
 ## Rules
 
 - Source of truth is the PRD (`R-` rules, glossary, "Documentation targets") or the user's statement. Invent nothing; unresolved gaps go to **Open questions** (material ones: send the user to `grill-me`).
-- Keep it simple: one Markdown file per feature/domain area (e.g. `wiki/domain/<feature>.md`), matching existing file naming.
+- Keep one approved target-domain document per release or domain context. For the current MVP, use `Documentation/MVP/Domain.md`.
 - Model the business shape only: no DB schema, endpoints, DTOs, class code or task breakdowns.
 - Every PRD `R-` rule that concerns the domain must be traceable to an invariant or relationship; cite the ID.
 - Show changes to existing entities explicitly (added/changed/removed) so the diff is reviewable.
 - Use existing domain terms; flag renames.
 
-## Output: `wiki/domain/<feature>.md`
+## Output
+
+The exact existing path named by the PRD's **Documentation targets**. For a standalone request, ask for and confirm the documentation target before writing.
 
 ```markdown
 # <Feature> domain

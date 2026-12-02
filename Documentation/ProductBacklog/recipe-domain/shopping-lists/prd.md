@@ -120,5 +120,5 @@ As an administrator, I want to maintain the global shopping-list category catalo
 Existing generation expands preparation-recipe ingredients and normalizes amounts. The target distinguishes plan-based Dish entries from direct Recipe selection, uses a planned Dish's selected preparation when present, lists a Dish without a selected Recipe under the system-managed "Dishes" category, scales preparation recipes by required output amount, uses available global ingredient conversions, preserves unconverted amounts separately, and provides conversion explanations. Lists are generated on demand and not persisted.
 
 ## Documentation targets
-- Update the shopping-list quantity rules in `wiki/domain`.
-- Create or update `wiki/adr` records for significant shopping-list choices after deferred and open questions are resolved.
+- Update the shopping-list quantity rules in `Documentation/MVP/Domain.md`.
+- Create or update `Documentation/ADR` records for significant shopping-list choices after deferred and open questions are resolved.
