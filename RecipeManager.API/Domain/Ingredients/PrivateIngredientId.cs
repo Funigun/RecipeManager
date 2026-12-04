@@ -2,7 +2,7 @@ using RecipeManager.Api.Domain.Common.Abstractions;
 
 namespace RecipeManager.Api.Domain.Ingredients;
 
-public sealed record PrivateIngredientId(Guid Value) : IEntityId
+public readonly record struct PrivateIngredientId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(PrivateIngredientId id) => id.Value;
 

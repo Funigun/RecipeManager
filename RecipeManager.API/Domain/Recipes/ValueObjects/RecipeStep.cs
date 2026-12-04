@@ -6,7 +6,7 @@ public sealed record RecipeStep
 
     public string Description { get; set; } = default!;
 
-    public string ImageUrl { get; set; } = default!;
+    public string? ImageUrl { get; set; }
 
     private RecipeStep()
     {
@@ -18,7 +18,7 @@ public sealed record RecipeStep
         {
             Order = order,
             Description = description,
-            ImageUrl = imageUrl ?? string.Empty
+            ImageUrl = imageUrl
         };
     }
 }

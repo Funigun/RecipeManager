@@ -32,13 +32,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<IngredientCategory> IngredientCategories { get; set; }
 
-    public DbSet<Ingredient> Ingredients { get; set; }
+    public DbSet<GlobalIngredient> GlobalIngredients { get; set; }
+
+    public DbSet<PrivateIngredient> PrivateIngredients { get; set; }
+
+    public DbSet<ShoppingListCategory> ShoppingListCategories { get; set; }
 
     public DbSet<CookbookCategory> CookbookCategories { get; set; }
 
     public DbSet<Cookbook> Cookbooks { get; set; }
 
     public DbSet<MealPlan> MealPlans { get; set; }
+
+    public DbSet<MealCategory> MealCategories { get; set; }
+
+    public DbSet<Dish> Dishes { get; set; }
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser) : this(options)
     {
@@ -80,7 +88,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         configurationBuilder.Properties<UnitId>().HaveConversion<UnitIdConverter>();
 
         configurationBuilder.Properties<IngredientCategoryId>().HaveConversion<IngredientCategoryIdConverter>();
-        configurationBuilder.Properties<IngredientId>().HaveConversion<IngredientIdConverter>();
         configurationBuilder.Properties<GlobalIngredientId>().HaveConversion<GlobalIngredientIdConverter>();
         configurationBuilder.Properties<PrivateIngredientId>().HaveConversion<PrivateIngredientIdConverter>();
         configurationBuilder.Properties<ShoppingListCategoryId>().HaveConversion<ShoppingListCategoryIdConverter>();

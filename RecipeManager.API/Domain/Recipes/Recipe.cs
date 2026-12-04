@@ -1,4 +1,5 @@
-﻿using RecipeManager.Api.Domain.Common.Abstractions;
+using RecipeManager.Api.Domain.Common.Abstractions;
+using RecipeManager.Api.Domain.Dishes;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Recipes.Enums;
 using RecipeManager.Api.Domain.Recipes.ValueObjects;
@@ -7,129 +8,97 @@ namespace RecipeManager.Api.Domain.Recipes;
 
 public sealed class Recipe : AuditableEntity, IEntity<RecipeId>
 {
-    private List<RecipeCategoryId> _categories = [];
+    private readonly List<RecipeIngredient> _ingredients = [];
+    private readonly List<RecipeSection> _sections = [];
+    private readonly List<RecipeCategory> _categories = [];
+    private readonly List<GlobalIngredient> _preparedGlobalIngredients = [];
+    private readonly List<PrivateIngredient> _preparedPrivateIngredients = [];
 
-    public RecipeId Id { get; set; } = default!;
+    public RecipeId Id { get; set; }
+
+    public string OwnerId { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
 
     public string? Description { get; set; }
 
-    public string? ImageURL { get; set; }
+    public string? ImageUrl { get; set; }
 
-    public string? VideoURL { get; set; }
-
-    public RecipeAmount Amount { get; set; } = default!;
-
-    public byte NumberOfServings { get; set; }
+    public string? VideoUrl { get; set; }
 
     public RecipeDifficulty Difficulty { get; set; }
 
-    public RecipeNutrition NutritionalValue { get; set; }
+    public byte NumberOfServings { get; set; }
 
-    public IngredientId? IngredientId { get; set; }
+    public RecipeAmount OutputAmount { get; set; } = default!;
 
-    public ICollection<RecipeIngredient> Ingredients { get; set; } = [];
+    public RecipeNutrition Nutrition { get; set; } = default!;
 
-    public ICollection<RecipeSection> Sections { get; set; } = [];
+    public Dish? Dish { get; set; }
 
-    public IReadOnlyList<RecipeCategoryId> Categories => _categories.ToList();
+    public IReadOnlyList<RecipeIngredient> Ingredients => _ingredients;
+
+    public IReadOnlyList<RecipeSection> Sections => _sections;
+
+    public IReadOnlyList<RecipeCategory> Categories => _categories;
+
+    public IReadOnlyList<GlobalIngredient> PreparedGlobalIngredients => _preparedGlobalIngredients;
+
+    public IReadOnlyList<PrivateIngredient> PreparedPrivateIngredients => _preparedPrivateIngredients;
 
     private Recipe()
     {
     }
 
-    public static Recipe Create(string title, RecipeAmount amount, byte numberOfServings, RecipeDifficulty difficulty, RecipeNutrition nutritionalValue, IEnumerable<RecipeIngredient> ingredients, IEnumerable<RecipeSection> sections, IEnumerable<RecipeCategoryId> categories, IngredientId ingredientId, string? description = null, string? imageUrl = null, string? videoUrl = null)
+    public static Recipe Create(
+        string ownerId,
+        string title,
+        RecipeAmount outputAmount,
+        byte numberOfServings,
+        RecipeDifficulty difficulty,
+        RecipeNutrition nutrition,
+        string? description = null,
+        string? imageUrl = null,
+        string? videoUrl = null)
     {
         return new()
         {
+            OwnerId = ownerId,
             Title = title,
-            Amount = amount,
+            OutputAmount = outputAmount,
             NumberOfServings = numberOfServings,
             Difficulty = difficulty,
-            NutritionalValue = nutritionalValue,
-            IngredientId = ingredientId,
-            Ingredients = ingredients.ToList(),
-            Sections = sections.ToList(),
-            _categories = categories.ToList(),
+            Nutrition = nutrition,
             Description = description,
-            ImageURL = imageUrl,
-            VideoURL = videoUrl
+            ImageUrl = imageUrl,
+            VideoUrl = videoUrl
         };
     }
 
-    public IEnumerable<IngredientId> GetIngredientIds()
+    public void AddIngredient(RecipeIngredient ingredient)
     {
-        List<IngredientId> results = Ingredients.Select(ri => ri.IngredientId).ToList();
-
-        if (IngredientId is not null)
+        if ((ingredient.GlobalIngredient is null) == (ingredient.PrivateIngredient is null))
         {
-            results.Add(IngredientId);
+            throw new InvalidOperationException("A new recipe ingredient requires one loaded global or private ingredient.");
         }
 
-        return results;
-    }
-
-    public void UpdateCategories(IEnumerable<RecipeCategoryId> categoryIds)
-    {
-        _categories = categoryIds.ToList();
-    }
-
-    public void UpdateIngredients(IEnumerable<RecipeIngredient> ingredients)
-    {
-        IEnumerable<RecipeIngredient> ingredientsToRemove = Ingredients.Where(ingredient => !ingredients.Any(i => i.Id == ingredient.Id));
-        Ingredients = Ingredients.Except(ingredientsToRemove).ToList();
-
-        foreach (RecipeIngredient ingredient in ingredients)
+        if (ingredient.GlobalIngredient?.Status == IngredientStatus.Archived ||
+            ingredient.PrivateIngredient?.Status == IngredientStatus.Archived)
         {
-            RecipeIngredient? existingIngredient = Ingredients.FirstOrDefault(ingr => ingr.Id == ingredient.Id);
-
-            if (existingIngredient is not null)
-            {
-                existingIngredient.UnitId = ingredient.UnitId;
-                existingIngredient.Amount = ingredient.Amount;
-            }
-            else
-            {
-                Ingredients.Add(ingredient);
-            }
+            throw new InvalidOperationException("Archived ingredients cannot be added to recipes.");
         }
-    }
 
-    public void UpdateSections(IEnumerable<RecipeSection> sections)
-    {
-        foreach (RecipeSection updatedSection in sections)
+        if (ingredient.PrivateIngredient is not null &&
+            !string.Equals(OwnerId, ingredient.PrivateIngredient.OwnerId, StringComparison.Ordinal))
         {
-            RecipeSection? existingSection = Sections.FirstOrDefault(section => section.Type == updatedSection.Type);
-
-            if (existingSection is not null)
-            {
-                existingSection.UpdateSection(updatedSection);
-            }
-            else
-            {
-                Sections.Add(updatedSection);
-            }
+            throw new InvalidOperationException("A recipe can only use its owner's private ingredients.");
         }
+
+        ingredient.Recipe = this;
+        _ingredients.Add(ingredient);
     }
 
-    public int CalculateCaloriesForSingleServing()
-    {
-        return (int)Math.Round((decimal)(NutritionalValue.Calories / NumberOfServings), 0);
-    }
+    public void AddSection(RecipeSection section) => _sections.Add(section);
 
-    public double CalculateProteinsForSingleServing()
-    {
-        return Math.Round(NutritionalValue.Proteins / NumberOfServings, 2);
-    }
-
-    public double CalculateFatsForSingleServing()
-    {
-        return Math.Round(NutritionalValue.Fats / NumberOfServings, 2);
-    }
-
-    public double CalculateCarbohydratesForSingleServing()
-    {
-        return Math.Round(NutritionalValue.Carbohydrates / NumberOfServings, 2);
-    }
+    public void AddCategory(RecipeCategory category) => _categories.Add(category);
 }

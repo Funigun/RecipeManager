@@ -13,8 +13,11 @@ public sealed class IngredientCategoryConfiguration : IEntityTypeConfiguration<I
         builder.Property(category => category.Id)
                .ValueGeneratedOnAdd();
 
-        builder.Property(builder => builder.Name)
+        builder.Property(category => category.Name)
                .HasMaxLength(IngredientCategoryDomainValidator.CategoryNameMaxLength)
                .IsRequired(true);
+
+        builder.HasIndex(category => category.Name)
+               .IsUnique();
     }
 }

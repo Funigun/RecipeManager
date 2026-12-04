@@ -48,6 +48,13 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             Message = "You are not authorized to perform this action",
         },
 
+        DomainValidationException e => new ResponseBody
+        {
+            StatusCode = (int)HttpStatusCode.BadRequest,
+            Message = e.Message,
+            Errors = [e.Message],
+        },
+
         ValidationException e => new ResponseBody
         {
             StatusCode = (int)HttpStatusCode.BadRequest,

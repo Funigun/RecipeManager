@@ -4,9 +4,9 @@ public sealed class DishNutrition
 {
     public int Calories { get; set; }
 
-    public double Carbohydrates { get; set; }
+    public decimal Carbohydrates { get; set; }
 
-    public double Fats { get; set; }
+    public decimal Fats { get; set; }
 
-    public double Proteins { get; set; }
+    public decimal Proteins { get; set; }
 }

@@ -5,34 +5,34 @@ namespace RecipeManager.Api.Domain.Cookbooks;
 
 public sealed class CookbookCategory : AuditableEntity, IEntity<CookbookCategoryId>
 {
-    private List<CookbookCategory> _subcategories = [];
+    private readonly List<CookbookCategory> _subcategories = [];
+    private readonly List<Recipe> _recipes = [];
 
-    private List<RecipeId> _recipes = [];
-
-    public CookbookCategoryId Id { get; set; } = default!;
+    public CookbookCategoryId Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
     public Cookbook Cookbook { get; set; } = default!;
 
-    public CookbookCategoryId? ParentId { get; set; }
+    public CookbookCategory? Parent { get; set; }
 
-    public IReadOnlyList<CookbookCategory> Subcategories => _subcategories.ToList();
+    public IReadOnlyList<CookbookCategory> Subcategories => _subcategories;
 
-    public IReadOnlyList<RecipeId> Recipes => _recipes.ToList();
+    public IReadOnlyList<Recipe> Recipes => _recipes;
 
     private CookbookCategory()
     {
     }
 
-    public static CookbookCategory Create(string name, Cookbook cookbook, IEnumerable<CookbookCategory> subcategories, IEnumerable<RecipeId> recipes)
+    public static CookbookCategory Create(string name, Cookbook cookbook, IEnumerable<CookbookCategory> subcategories, IEnumerable<Recipe> recipes)
     {
-        return new()
+        CookbookCategory category = new()
         {
             Name = name,
-            Cookbook = cookbook,
-            _subcategories = subcategories.ToList(),
-            _recipes = recipes.ToList()
+            Cookbook = cookbook
         };
+        category._subcategories.AddRange(subcategories);
+        category._recipes.AddRange(recipes);
+        return category;
     }
 }

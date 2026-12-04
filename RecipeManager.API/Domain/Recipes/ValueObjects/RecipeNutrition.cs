@@ -6,13 +6,13 @@ public sealed class RecipeNutrition
 {
     public int Calories { get; set; }
 
-    public double Carbohydrates { get; set; }
+    public decimal Carbohydrates { get; set; }
 
-    public double Fats { get; set; }
+    public decimal Fats { get; set; }
 
-    public double Proteins { get; set; }
+    public decimal Proteins { get; set; }
 
-    public int BasisAmount { get; set; }
+    public decimal BasisAmount { get; set; }
 
-    public UnitId BasisUnit { get; set; } = default!;
+    public Unit BasisUnit { get; set; } = default!;
 }

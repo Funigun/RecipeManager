@@ -1,4 +1,4 @@
-﻿using RecipeManager.Api.Domain.Ingredients;
+using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Units;
 
 namespace RecipeManager.Api.Domain.Recipes;
@@ -7,24 +7,36 @@ public sealed class RecipeIngredient
 {
     public int Id { get; set; }
 
-    public RecipeId RecipeId { get; set; } = default!;
+    public Recipe Recipe { get; set; } = default!;
 
-    public IngredientId IngredientId { get; set; } = default!;
+    public GlobalIngredient? GlobalIngredient { get; set; }
 
-    public UnitId UnitId { get; set; } = default!;
+    public PrivateIngredient? PrivateIngredient { get; set; }
 
-    public double Amount { get; set; }
+    public Unit Unit { get; set; } = default!;
+
+    public decimal Amount { get; set; }
 
     private RecipeIngredient()
     {
     }
 
-    public static RecipeIngredient Create(IngredientId ingredientId, UnitId unitId, double amount)
+    public static RecipeIngredient ForGlobal(GlobalIngredient ingredient, Unit unit, decimal amount)
     {
         return new()
         {
-            IngredientId = ingredientId,
-            UnitId = unitId,
+            GlobalIngredient = ingredient,
+            Unit = unit,
+            Amount = amount
+        };
+    }
+
+    public static RecipeIngredient ForPrivate(PrivateIngredient ingredient, Unit unit, decimal amount)
+    {
+        return new()
+        {
+            PrivateIngredient = ingredient,
+            Unit = unit,
             Amount = amount
         };
     }

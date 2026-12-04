@@ -1,6 +1,8 @@
-﻿namespace RecipeManager.Api.Domain.MealPlan;
+﻿using RecipeManager.Api.Domain.Common.Abstractions;
 
-public record MealPlanId(Guid Value)
+namespace RecipeManager.Api.Domain.MealPlan;
+
+public readonly record struct MealPlanId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(MealPlanId id) => id.Value;
 

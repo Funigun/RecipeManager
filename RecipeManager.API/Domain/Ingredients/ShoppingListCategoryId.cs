@@ -2,7 +2,7 @@ using RecipeManager.Api.Domain.Common.Abstractions;
 
 namespace RecipeManager.Api.Domain.Ingredients;
 
-public sealed record ShoppingListCategoryId(Guid Value) : IEntityId
+public readonly record struct ShoppingListCategoryId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(ShoppingListCategoryId id) => id.Value;
 
