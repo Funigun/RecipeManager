@@ -15,15 +15,15 @@ internal static class DatabaseSeeder
     {
         IEnumerable<Unit> units =
         [
-            Unit.Create("Duplicated Name", "TU", "Duplicated Name", "TUs", UnitGroup.Weight, false, null, 1),
-            Unit.Create("Test", "Duplicated Short Name", "Test", "Duplicated Short Name", UnitGroup.Weight, false, null, 1),
-            Unit.Create("To Update", null, "To Update", null, UnitGroup.Weight, false, null, 1),
-            Unit.Create("To Delete", null, "To Delete", null, UnitGroup.Weight, false, null, 1),
-            Unit.Create("Existing Unit", "EU", "Existing Unit", "EU", UnitGroup.Weight, false, null, 1),
+            Unit.Create("Duplicated Name", "TU", "Duplicated Name", "TUs", UnitGroup.Weight, false, 1),
+            Unit.Create("Test", "Duplicated Short Name", "Test", "Duplicated Short Name", UnitGroup.Weight, false, 1),
+            Unit.Create("To Update", null, "To Update", null, UnitGroup.Weight, false, 1),
+            Unit.Create("To Delete", null, "To Delete", null, UnitGroup.Weight, false, 1),
+            Unit.Create("Existing Unit", "EU", "Existing Unit", "EU", UnitGroup.Weight, false, 1),
 
-            Unit.Create("Gram", "g,", "Grams", "g", UnitGroup.Weight, true, null, 1),
-            Unit.Create("Mililiter", "ml,", "Mililiters", "ml", UnitGroup.Volume, true, null, 1),
-            Unit.Create("Can", "can,", "Cans", "cans", UnitGroup.Quantity, true, null, 1)
+            Unit.Create("Gram", "g,", "Grams", "g", UnitGroup.Weight, true, 1),
+            Unit.Create("Mililiter", "ml,", "Mililiters", "ml", UnitGroup.Volume, true, 1),
+            Unit.Create("Can", "can,", "Cans", "cans", UnitGroup.Quantity, true, 1)
         ];
 
         IEnumerable<RecipeCategory> recipeCategories =
@@ -51,11 +51,11 @@ internal static class DatabaseSeeder
 
         IEnumerable<Unit> subUnits =
         [
-            Unit.Create("Kilogram", "kg", "Kilograms", "kgs", UnitGroup.Weight, false, units.First(unit => unit.Name == "Gram").Id, 1000),
-            Unit.Create("Teaspoon", "tsp", "Teaspoons", "tsps", UnitGroup.Volume, false, units.First(unit => unit.Name == "Mililiter").Id, 5),
-            Unit.Create("Tablespoon", "tbsp", "Tablepoons", "tbsps", UnitGroup.Volume, false, units.First(unit => unit.Name == "Mililiter").Id, 15),
-            Unit.Create("Liter", "l", "Liters", "l", UnitGroup.Volume, false, units.First(unit => unit.Name == "Mililiter").Id, 1000),
-            Unit.Create("Cup", "cup", "Cups", "cups", UnitGroup.Volume, false, units.First(unit => unit.Name == "Mililiter").Id, 250)
+            Unit.Create("Kilogram", "kg", "Kilograms", "kgs", UnitGroup.Weight, false, 1000),
+            Unit.Create("Teaspoon", "tsp", "Teaspoons", "tsps", UnitGroup.Volume, false, 5),
+            Unit.Create("Tablespoon", "tbsp", "Tablepoons", "tbsps", UnitGroup.Volume, false, 15),
+            Unit.Create("Liter", "l", "Liters", "l", UnitGroup.Volume, false, 1000),
+            Unit.Create("Cup", "cup", "Cups", "cups", UnitGroup.Volume, false, 250)
         ];
 
         dbContext.Units.AddRange(subUnits);
@@ -91,7 +91,7 @@ internal static class DatabaseSeeder
                 RecipeAmount.Create(10d, units.First().Id.Value),
                 2,
                 RecipeDifficulty.Easy,
-                new() { IngredientUnit = unitId },
+                new() { BasisUnit = unitId },
                 [
                     RecipeIngredient.Create(ingredients.First().Id.Value, units.First().Id.Value, 10d)
                 ],
@@ -108,7 +108,7 @@ internal static class DatabaseSeeder
                 RecipeAmount.Create(10d, units.First().Id.Value),
                 2,
                 RecipeDifficulty.Easy,
-                new() { IngredientUnit = unitId },
+                new() { BasisUnit = unitId },
                 [
                     RecipeIngredient.Create(ingredients.First().Id.Value, units.First().Id.Value, 10d)
                 ],
@@ -125,7 +125,7 @@ internal static class DatabaseSeeder
                 RecipeAmount.Create(10d, units.First().Id.Value),
                 2,
                 RecipeDifficulty.Easy,
-                new() { IngredientUnit = unitId },
+                new() { BasisUnit = unitId },
                 [
                     RecipeIngredient.Create(ingredients.First().Id.Value, units.First().Id.Value, 10d)
                 ],
@@ -187,7 +187,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(1.5d, literId.Value), // 1.5 L
             5, // servings
             RecipeDifficulty.Easy,
-            new() { IngredientUnit = mililiterId },
+            new() { BasisUnit = mililiterId },
             [
                 RecipeIngredient.Create(wholeChicken.Id.Value, kilogramId.Value, 1d),
                 RecipeIngredient.Create(carrot.Id.Value, gramId.Value, 100d),
@@ -209,7 +209,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(1d, canId.Value),
             2,
             RecipeDifficulty.Easy,
-            new() { IngredientUnit = canId },
+            new() { BasisUnit = canId },
             [
                 RecipeIngredient.Create(cannedTomatoes.Id.Value, canId.Value, 1d),
                 RecipeIngredient.Create(salt.Id.Value, gramId.Value, 5d)
@@ -226,7 +226,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(1d, canId.Value),
             2,
             RecipeDifficulty.Easy,
-            new() { IngredientUnit = canId },
+            new() { BasisUnit = canId },
             [
                 RecipeIngredient.Create(cannedTomatoes.Id.Value, canId.Value, 1.5d),
                 RecipeIngredient.Create(salt.Id.Value, gramId.Value, 5d),
@@ -244,7 +244,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(1d, unitId.Value),
             2,
             RecipeDifficulty.Medium,
-            new() { IngredientUnit = unitId },
+            new() { BasisUnit = unitId },
             [
                 RecipeIngredient.Create(flour.Id.Value, gramId.Value, 300d),
                 RecipeIngredient.Create(water.Id.Value, mililiterId.Value, 200d),
@@ -262,7 +262,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(1d, unitId.Value),
             4,
             RecipeDifficulty.Medium,
-            new() { IngredientUnit = unitId },
+            new() { BasisUnit = unitId },
             [
                 RecipeIngredient.Create(flour.Id.Value, cupId.Value, 4),
                 RecipeIngredient.Create(water.Id.Value, mililiterId.Value, 250d),
@@ -297,7 +297,7 @@ internal static class DatabaseSeeder
             RecipeAmount.Create(4d, literId.Value),
             4,
             RecipeDifficulty.Medium,
-            new() { IngredientUnit = literId },
+            new() { BasisUnit = literId },
             [
                 RecipeIngredient.Create(chickenBrothIngredient.Id.Value, literId.Value, 1.5d),
                 RecipeIngredient.Create(cannedTomatoes.Id.Value, canId.Value, 2d),

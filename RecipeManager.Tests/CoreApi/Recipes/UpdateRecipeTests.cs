@@ -40,7 +40,7 @@ public sealed class UpdateRecipeTests : BaseIntegrationTest
             new UpdateRecipeAmountDto(500d, new(recipe.Amount.UnitId.Value)),
             5,
             (int)recipe.Difficulty,
-            new(1, 2, 1, 1, 1, recipe.NutritionalValue.IngredientUnit),
+            new(1, 2, 1, 1, 1, recipe.NutritionalValue.BasisUnit),
             recipe.Ingredients.Select(ingredient => new UpdateRecipeIngredientDto(new(ingredient.IngredientId, null), new(ingredient.UnitId), ingredient.Amount)).ToList(),
             recipe.Sections.Select(section => new UpdateRecipeSectionDto((int)section.Type, section.Steps.Select(step => new UpdateRecipeStepDto(step.Order, step.Description, null)).ToList())).ToList(),
             [],

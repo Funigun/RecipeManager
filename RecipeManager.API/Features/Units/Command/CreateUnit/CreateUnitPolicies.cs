@@ -1,5 +1,7 @@
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application.Abstractions;
+using RecipeManager.Api.Domain.Units;
 using RecipeManager.Api.Domain.Units.Enums;
 using RecipeManager.Api.Features.Validation;
 using RecipeManager.Api.Shared.Contracts.Authorization;
@@ -39,21 +41,38 @@ public sealed class CreateUnitValidationPolicy : BaseValidator<CreateUnitRequest
         });
 
         RuleFor(x => x.IsBaseUnit)
-            .ValidateUnitIsBaseUnit();
+            .ValidateUnitIsReferenceUnit()
+            .MustBeOnlyReferenceUnitInGroup(
+                dbContext,
+                request => (UnitGroup)request.Group,
+                _ => null,
+                "Group already has a reference unit");
 
         RuleFor(x => x.Group)
             .Must(group => group.IsUnitGroup())
             .WithMessage("Invalid unit group")
             .WithName("Unit Group");
 
+        RuleFor(x => x.Group)
+            .MustAsync(async (request, group, cancellationToken) =>
+                request.IsBaseUnit || await dbContext.Units.AnyAsync(
+                    unit => unit.Group == (UnitGroup)group && unit.IsReferenceUnit,
+                    cancellationToken))
+            .WithMessage("The unit group must have a reference unit");
+
         When(x => x.PrimaryUnit is not null, () =>
         {
             RuleFor(x => x.PrimaryUnit)
-                .MustReferenceExistingUnit(dbContext, "Primary Unit must reference an existing unit");
-
-            RuleFor(x => x.ConversionFactor)
-                .GreaterThan(1)
-                .WithMessage("Conversion Factor must be greater than 1 when Primary Unit is specified");
+                .MustAsync(async (request, id, cancellationToken) =>
+                    id is null || await dbContext.Units.AnyAsync(
+                        unit => unit.Id == new UnitId(id.Value)
+                            && unit.Group == (UnitGroup)request.Group
+                            && unit.IsReferenceUnit,
+                        cancellationToken))
+                .WithMessage("Primary Unit must reference a reference unit in the same group");
         });
+
+        RuleFor(x => x.ConversionFactor)
+            .ValidateUnitConversionFactor(request => request.IsBaseUnit);
     }
 }

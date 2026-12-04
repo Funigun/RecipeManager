@@ -2,6 +2,7 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Features.Units;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
 using RecipeManager.Integration.Tests.Common.Users;
@@ -24,7 +25,7 @@ public sealed class CreateUnitTests : BaseIntegrationTest
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedUser()));
 
         CreateUnitRequest createUnitRequest = new(
-            "Valid Unit", "VA", "Valid Units", "VAs", 0, true, null, 1
+            "Valid Unit", "VA", "Valid Units", "VAs", 0, true, null, 1.25m
         );
         using StringContent content = new(JsonSerializer.Serialize(createUnitRequest), Encoding.UTF8, "application/json");
 
@@ -65,8 +66,12 @@ public sealed class CreateUnitTests : BaseIntegrationTest
         // Arrange
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
 
+        Guid referenceUnitId = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Name == "Gram")
+            .Select(unit => unit.Id.Value)
+            .SingleAsync(TestContext.Current.CancellationToken);
         CreateUnitRequest createUnitRequest = new(
-            "Valid Unit", "VA", "Valid Units", "VAs", 0, true, null, 1
+            "Valid Unit", "VA", "Valid Units", "VAs", 0, false, referenceUnitId, 0.5m
         );
         using StringContent content = new(JsonSerializer.Serialize(createUnitRequest), Encoding.UTF8, "application/json");
 
@@ -83,6 +88,51 @@ public sealed class CreateUnitTests : BaseIntegrationTest
         Assert.Contains(UnitsGroup.UnitById(unitId.Id), response.Headers.Location!.ToString(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal("Valid Units", unitId.PluralName);
         Assert.Equal("VAs", unitId.PluralShortName);
-        Assert.True(unitId.IsBaseUnit);
+        Assert.False(unitId.IsBaseUnit);
+        Assert.Equal(referenceUnitId, unitId.PrimaryUnit);
+        Assert.Equal(0.5m, unitId.ConversionFactor);
+    }
+
+    [Fact]
+    public async Task CreateUnit_ShouldReject_SecondReferenceUnitInGroup()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
+
+        CreateUnitRequest request = new("Second Gram", null, "Second Grams", null, 0, true, null, 1m);
+        using StringContent content = new(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await HttpClient.PostAsync(UnitsGroup.Route, content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateUnit_ShouldReject_ReferenceFactorOtherThanOne()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
+
+        CreateUnitRequest request = new("Invalid Reference", null, "Invalid References", null, 2, true, null, 1.25m);
+        using StringContent content = new(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await HttpClient.PostAsync(UnitsGroup.Route, content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateUnit_ShouldReject_FactorWithMoreThanTwoDecimalPlaces()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
+
+        Guid referenceUnitId = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Name == "Gram")
+            .Select(unit => unit.Id.Value)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        CreateUnitRequest request = new("Fractional Unit", null, "Fractional Units", null, 0, false, referenceUnitId, 0.123m);
+        using StringContent content = new(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await HttpClient.PostAsync(UnitsGroup.Route, content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

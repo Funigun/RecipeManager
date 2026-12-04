@@ -6,6 +6,7 @@ using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Recipes;
 using RecipeManager.Api.Domain.Units;
+using RecipeManager.Api.Domain.Units.Enums;
 using RecipeManager.Api.Features.Validation;
 
 namespace RecipeManager.Api.Features.Ingredients.Command.GenerateShoppingList;
@@ -24,7 +25,9 @@ public sealed class GenerateShoppingListCommandHandler(
     IAppDbContext dbContext,
     IValidator<GenerateShoppingListRequest> validator)
 {
-    private sealed record UnitData(UnitId Id, UnitId? PrimaryUnit, int ConversionFactor, string Name, string? ShortName);
+    private sealed record UnitData(UnitId Id, UnitId? PrimaryUnit, decimal ConversionFactor, string Name, string? ShortName);
+
+    private sealed record UnitProjection(UnitId Id, UnitGroup Group, bool IsReferenceUnit, decimal ConversionFactor, string Name, string? ShortName);
 
     private sealed class RecipeDao
     {
@@ -90,7 +93,7 @@ public sealed class GenerateShoppingListCommandHandler(
             recipeIngredient.Amount = recipeIngredient.UnitId == ingredient.BaseUnit.Value
                 ? recipeIngredient.Amount
                 : recipeIngredientUnit.PrimaryUnit == ingredient.BaseUnit
-                    ? recipeIngredient.Amount * recipeIngredientUnit.ConversionFactor
+                    ? recipeIngredient.Amount * (double)recipeIngredientUnit.ConversionFactor
                     : recipeIngredient.Amount * ingredient.IngredientUnitConvertions.First(
                         conversion => conversion.UnitToConvertId.Value == recipeIngredient.UnitId).Ratio;
         }
@@ -120,7 +123,7 @@ public sealed class GenerateShoppingListCommandHandler(
             recipeIngredient.Amount = ingredient.IngredientPackage.PackageSizeUnitId == ingredient.BaseUnit
                 ? recipeIngredient.Amount
                 : ingredientPackageSizeUnit.PrimaryUnit == ingredient.BaseUnit
-                    ? recipeIngredient.Amount / ingredientPackageSizeUnit.ConversionFactor
+                    ? recipeIngredient.Amount / (double)ingredientPackageSizeUnit.ConversionFactor
                     : recipeIngredient.Amount * ingredient.IngredientUnitConvertions.First(
                         conversion => conversion.UnitToConvertId == ingredient.IngredientPackage.PackageSizeUnitId).Ratio;
 
@@ -189,9 +192,22 @@ public sealed class GenerateShoppingListCommandHandler(
         IAppDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Units.AsNoTracking()
-            .Select(unit => new UnitData(unit.Id, unit.PrimaryUnit, unit.ConversionFactor, unit.Name, unit.ShortName))
-            .ToDictionaryAsync(unit => unit.Id, cancellationToken);
+        List<UnitProjection> units = await dbContext.Units.AsNoTracking()
+            .Select(unit => new UnitProjection(unit.Id, unit.Group, unit.IsReferenceUnit, unit.ConversionFactor, unit.Name, unit.ShortName))
+            .ToListAsync(cancellationToken);
+
+        Dictionary<UnitGroup, UnitId> referenceUnits = units
+            .Where(unit => unit.IsReferenceUnit)
+            .ToDictionary(unit => unit.Group, unit => unit.Id);
+
+        return units.ToDictionary(
+            unit => unit.Id,
+            unit => new UnitData(
+                unit.Id,
+                unit.IsReferenceUnit || !referenceUnits.TryGetValue(unit.Group, out UnitId referenceUnit) ? null : referenceUnit,
+                unit.ConversionFactor,
+                unit.Name,
+                unit.ShortName));
     }
 
     private static async Task<IEnumerable<Ingredient>> GetIngredients(

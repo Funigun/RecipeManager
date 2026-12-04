@@ -1,7 +1,6 @@
 using FluentValidation;
 using RecipeManager.Api.Application;
 using RecipeManager.Api.Application.Abstractions;
-using RecipeManager.Api.Domain.Common;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Recipes;
 using RecipeManager.Api.Domain.Recipes.Enums;
@@ -83,13 +82,13 @@ internal static class CreateRecipeMappings
             request.ImageUrl,
             request.VideoUrl);
 
-    private static NutritionalValue ToDomain(this CreateRecipeNutritionalValueDto dto) => new()
+    private static RecipeNutrition ToDomain(this CreateRecipeNutritionalValueDto dto) => new()
     {
         Calories = dto.Calories,
         Proteins = dto.Proteins,
         Fats = dto.Fats,
         Carbohydrates = dto.Carbohydrates,
-        IngredientAmount = dto.IngredientAmount,
-        IngredientUnit = new UnitId(dto.IngredientUnitId)
+        BasisAmount = dto.IngredientAmount,
+        BasisUnit = new UnitId(dto.IngredientUnitId)
     };
 }

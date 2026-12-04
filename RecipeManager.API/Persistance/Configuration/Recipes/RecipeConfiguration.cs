@@ -49,10 +49,12 @@ public sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
             nutritionalValue.Property(c => c.Proteins)
                             .IsRequired(true);
 
-            nutritionalValue.Property(c => c.IngredientAmount)
+            nutritionalValue.Property(c => c.BasisAmount)
+                            .HasJsonPropertyName("IngredientAmount")
                             .IsRequired(true);
 
-            nutritionalValue.Property(c => c.IngredientUnit)
+            nutritionalValue.Property(c => c.BasisUnit)
+                            .HasJsonPropertyName("IngredientUnit")
                             .IsRequired(true);
 
             nutritionalValue.ToJson();

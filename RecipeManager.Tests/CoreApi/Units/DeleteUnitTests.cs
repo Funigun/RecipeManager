@@ -55,4 +55,20 @@ public sealed class DeleteUnitTests : BaseIntegrationTest
         // Assert
         Assert.Equal(System.Net.HttpStatusCode.NoContent, deleteResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task DeleteUnit_ShouldReject_DeletingReferenceUnit()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
+
+        Guid referenceUnitId = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Name == "Gram")
+            .Select(unit => unit.Id.Value)
+            .SingleAsync(TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response = await HttpClient.DeleteAsync(UnitsGroup.UnitById(referenceUnitId), TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(await DbContext.Units.AnyAsync(unit => unit.Id.Value == referenceUnitId, TestContext.Current.CancellationToken));
+    }
 }

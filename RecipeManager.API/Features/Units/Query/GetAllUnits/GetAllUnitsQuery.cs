@@ -13,11 +13,10 @@ internal sealed record GetAllUnitsProjection(
     string PluralName,
     string? PluralShortName,
     UnitGroup Group,
-    bool IsBaseUnit,
-    Guid? PrimaryUnit,
-    int ConversionFactor);
+    bool IsReferenceUnit,
+    decimal ConversionFactor);
 
-public sealed record GetAllUnitsPrimaryUnitDto(Guid Id, string Name, int ConversionFactor);
+public sealed record GetAllUnitsPrimaryUnitDto(Guid Id, string Name, decimal ConversionFactor);
 
 public sealed record GetAllUnitsResponse(
     Guid UnitId,
@@ -31,9 +30,9 @@ public sealed record GetAllUnitsResponse(
     ItemActionDto Actions
 )
 {
-    internal static GetAllUnitsResponse FromProjection(GetAllUnitsProjection unit, IReadOnlyDictionary<Guid, GetAllUnitsProjection> units, bool canEdit)
+    internal static GetAllUnitsResponse FromProjection(GetAllUnitsProjection unit, IReadOnlyDictionary<UnitGroup, GetAllUnitsProjection> units, bool canEdit)
     {
-        GetAllUnitsProjection? primaryUnit = unit.PrimaryUnit is Guid primaryUnitId ? units[primaryUnitId] : null;
+        GetAllUnitsProjection? primaryUnit = unit.IsReferenceUnit ? null : units.GetValueOrDefault(unit.Group);
 
         return new GetAllUnitsResponse
         (
@@ -43,8 +42,8 @@ public sealed record GetAllUnitsResponse(
             unit.PluralName,
             unit.PluralShortName,
             unit.Group.ToFriendlyString(),
-            unit.IsBaseUnit,
-            primaryUnit is not null ? new GetAllUnitsPrimaryUnitDto(primaryUnit.Id, primaryUnit.Name, unit.ConversionFactor) : null,
+            unit.IsReferenceUnit,
+            primaryUnit is not null ? new GetAllUnitsPrimaryUnitDto(primaryUnit.Id, primaryUnit.Name, Math.Round(unit.ConversionFactor, 2)) : null,
             new ItemActionDto(true, canEdit, canEdit)
         );
     }
@@ -65,15 +64,16 @@ public sealed class GetAllUnitsQueryHandler(IAppDbContext dbContext, ICurrentUse
                                                                      unit.PluralName,
                                                                      unit.PluralShortName,
                                                                      unit.Group,
-                                                                     unit.IsBaseUnit,
-                                                                     unit.PrimaryUnit == null ? null : unit.PrimaryUnit.Value,
+                                                                     unit.IsReferenceUnit,
                                                                      unit.ConversionFactor))
                                                                  .ToListAsync(cancellationToken);
 
-        Dictionary<Guid, GetAllUnitsProjection> unitsById = units.ToDictionary(unit => unit.Id);
+        Dictionary<UnitGroup, GetAllUnitsProjection> referenceUnits = units
+            .Where(unit => unit.IsReferenceUnit)
+            .ToDictionary(unit => unit.Group);
 
         bool canEdit = currentUser.HasRole(UserRoles.Admin);
-        IEnumerable<GetAllUnitsResponse> responses = units.Select(unit => GetAllUnitsResponse.FromProjection(unit, unitsById, canEdit));
+        IEnumerable<GetAllUnitsResponse> responses = units.Select(unit => GetAllUnitsResponse.FromProjection(unit, referenceUnits, canEdit));
 
         return new GetAllUnitsCollectionResponse(new CollectionActionDto(canEdit), responses);
     }

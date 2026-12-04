@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Units;
 using RecipeManager.Api.Domain.Units.Enums;
@@ -46,21 +47,63 @@ public sealed class UpdateUnitValidationPolicy : BaseValidator<UpdateUnitRequest
         });
 
         RuleFor(x => x.IsBaseUnit)
-            .ValidateUnitIsBaseUnit();
+            .ValidateUnitIsReferenceUnit()
+            .MustBeOnlyReferenceUnitInGroup(
+                dbContext,
+                request => (UnitGroup)request.Group,
+                _ => GetExcludedId(),
+                "Group already has a reference unit");
 
         RuleFor(x => x.Group)
             .Must(group => group.IsUnitGroup())
             .WithMessage("Invalid unit group")
             .WithName("Unit Group");
 
+        RuleFor(x => x.Group)
+            .MustAsync(async (request, group, cancellationToken) =>
+                request.IsBaseUnit || await dbContext.Units.AnyAsync(
+                    unit => unit.Group == (UnitGroup)group && unit.IsReferenceUnit,
+                    cancellationToken))
+            .WithMessage("The unit group must have a reference unit");
+
+        RuleFor(x => x.Group)
+            .MustAsync(async (_, group, cancellationToken) =>
+            {
+                UnitId excludedId = GetExcludedId();
+                return !await dbContext.Units.AnyAsync(
+                    unit => unit.Id == excludedId
+                        && unit.IsReferenceUnit
+                        && unit.Group != (UnitGroup)group,
+                    cancellationToken);
+            })
+            .WithMessage("A group's reference unit cannot change groups");
+
         When(x => x.PrimaryUnit is not null, () =>
         {
             RuleFor(x => x.PrimaryUnit)
-                .MustReferenceExistingUnit(dbContext, "Primary Unit must reference an existing unit");
+                .MustAsync(async (request, id, cancellationToken) =>
+                    id is null || await dbContext.Units.AnyAsync(
+                        unit => unit.Id == new UnitId(id.Value)
+                            && unit.Group == (UnitGroup)request.Group
+                            && unit.IsReferenceUnit,
+                        cancellationToken))
+                .WithMessage("Primary Unit must reference a reference unit in the same group");
+        });
 
-            RuleFor(x => x.ConversionFactor)
-                .GreaterThan(1)
-                .WithMessage("Conversion Factor must be greater than 1 when Primary Unit is specified");
+        RuleFor(x => x.ConversionFactor)
+            .ValidateUnitConversionFactor(request => request.IsBaseUnit);
+
+        When(request => !request.IsBaseUnit, () =>
+        {
+            RuleFor(x => x.IsBaseUnit)
+                .MustAsync(async (_, _, cancellationToken) =>
+                {
+                    UnitId excludedId = GetExcludedId();
+                    return !await dbContext.Units.AnyAsync(
+                        unit => unit.Id == excludedId && unit.IsReferenceUnit,
+                        cancellationToken);
+                })
+                .WithMessage("Use the replace-reference operation to change a group's reference unit");
         });
     }
 }

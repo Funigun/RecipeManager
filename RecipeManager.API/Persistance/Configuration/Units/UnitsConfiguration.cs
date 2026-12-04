@@ -29,12 +29,15 @@ public class UnitsConfiguration : IEntityTypeConfiguration<Unit>
                .HasMaxLength(UnitDomainValidator.UnitPluralShortNameMaxLength)
                .IsRequired(false);
 
-        builder.Property(unit => unit.IsBaseUnit)
+        builder.Property(unit => unit.IsReferenceUnit)
                .IsRequired(true);
 
-        builder.HasOne<Unit>()
-               .WithMany()
-               .HasForeignKey(unit => unit.PrimaryUnit)
-               .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(unit => unit.ConversionFactor)
+               .HasPrecision(18, 2)
+               .IsRequired();
+
+        builder.HasIndex(unit => unit.Group)
+               .IsUnique()
+               .HasFilter("[IsReferenceUnit] = 1");
     }
 }

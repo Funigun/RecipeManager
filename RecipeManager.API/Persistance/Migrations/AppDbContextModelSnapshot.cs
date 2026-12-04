@@ -410,8 +410,9 @@ namespace RecipeManager.Api.Persistance.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("ConversionFactor")
-                        .HasColumnType("int");
+                    b.Property<decimal>("ConversionFactor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -423,7 +424,7 @@ namespace RecipeManager.Api.Persistance.Migrations
                     b.Property<int>("Group")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsBaseUnit")
+                    b.Property<bool>("IsReferenceUnit")
                         .HasColumnType("bit");
 
                     b.Property<string>("ModifiedBy")
@@ -446,16 +447,15 @@ namespace RecipeManager.Api.Persistance.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<Guid?>("PrimaryUnit")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("ShortName")
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PrimaryUnit");
+                    b.HasIndex("Group")
+                        .IsUnique()
+                        .HasFilter("[IsReferenceUnit] = 1");
 
                     b.ToTable("Unit", (string)null);
                 });
@@ -765,14 +765,6 @@ namespace RecipeManager.Api.Persistance.Migrations
                         .HasForeignKey("UnitId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("RecipeManager.Api.Domain.Units.Unit", b =>
-                {
-                    b.HasOne("RecipeManager.Api.Domain.Units.Unit", null)
-                        .WithMany()
-                        .HasForeignKey("PrimaryUnit")
-                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("RecipeManager.Api.Domain.Cookbooks.Cookbook", b =>

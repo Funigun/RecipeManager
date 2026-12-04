@@ -1,5 +1,4 @@
-﻿using RecipeManager.Api.Domain.Common;
-using RecipeManager.Api.Domain.Common.Abstractions;
+﻿using RecipeManager.Api.Domain.Common.Abstractions;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Recipes.Enums;
 using RecipeManager.Api.Domain.Recipes.ValueObjects;
@@ -26,7 +25,7 @@ public sealed class Recipe : AuditableEntity, IEntity<RecipeId>
 
     public RecipeDifficulty Difficulty { get; set; }
 
-    public NutritionalValue NutritionalValue { get; set; }
+    public RecipeNutrition NutritionalValue { get; set; }
 
     public IngredientId? IngredientId { get; set; }
 
@@ -40,7 +39,7 @@ public sealed class Recipe : AuditableEntity, IEntity<RecipeId>
     {
     }
 
-    public static Recipe Create(string title, RecipeAmount amount, byte numberOfServings, RecipeDifficulty difficulty, NutritionalValue nutritionalValue, IEnumerable<RecipeIngredient> ingredients, IEnumerable<RecipeSection> sections, IEnumerable<RecipeCategoryId> categories, IngredientId ingredientId, string? description = null, string? imageUrl = null, string? videoUrl = null)
+    public static Recipe Create(string title, RecipeAmount amount, byte numberOfServings, RecipeDifficulty difficulty, RecipeNutrition nutritionalValue, IEnumerable<RecipeIngredient> ingredients, IEnumerable<RecipeSection> sections, IEnumerable<RecipeCategoryId> categories, IngredientId ingredientId, string? description = null, string? imageUrl = null, string? videoUrl = null)
     {
         return new()
         {

@@ -7,8 +7,8 @@ public static class UnitQueryExtensions
     extension(IQueryable<Unit> query)
     {
         public IOrderedQueryable<Unit> DefaultOrder() => query.OrderBy(unit => unit.Group)
-                                                              .ThenBy(unit => unit.PrimaryUnit == null ? 1 : 2)
-                                                              .ThenBy(unit => unit.PrimaryUnit != null ? unit.ConversionFactor : 1000)
+                                                              .ThenBy(unit => unit.IsReferenceUnit ? 0 : 1)
+                                                              .ThenBy(unit => unit.ConversionFactor)
                                                               .ThenBy(unit => unit.Name);
     }
 }

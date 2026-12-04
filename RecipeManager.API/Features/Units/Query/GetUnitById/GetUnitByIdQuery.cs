@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Units;
+using RecipeManager.Api.Domain.Units.Enums;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 
 namespace RecipeManager.Api.Features.Units.Query.GetUnitById;
@@ -14,10 +15,9 @@ internal sealed record GetUnitByIdProjection(
     string? ShortName,
     string PluralName,
     string? PluralShortName,
-    int Group,
-    bool IsBaseUnit,
-    Guid? PrimaryUnit,
-    int ConversionFactor);
+    UnitGroup Group,
+    bool IsReferenceUnit,
+    decimal ConversionFactor);
 
 public sealed record GetUnitByIdResponse(
     Guid UnitId,
@@ -28,11 +28,11 @@ public sealed record GetUnitByIdResponse(
     int Group,
     bool IsBaseUnit,
     Guid? PrimaryUnit,
-    int ConversionFactor,
+    decimal ConversionFactor,
     ItemActionDto Actions
 )
 {
-    internal static GetUnitByIdResponse FromProjection(GetUnitByIdProjection unit, bool canEdit)
+    internal static GetUnitByIdResponse FromProjection(GetUnitByIdProjection unit, Guid? primaryUnit, bool canEdit)
     {
         return new GetUnitByIdResponse
         (
@@ -41,9 +41,9 @@ public sealed record GetUnitByIdResponse(
             unit.ShortName,
             unit.PluralName,
             unit.PluralShortName,
-            unit.Group,
-            unit.IsBaseUnit,
-            unit.PrimaryUnit,
+            (int)unit.Group,
+            unit.IsReferenceUnit,
+            primaryUnit,
             unit.ConversionFactor,
             new ItemActionDto(true, canEdit, canEdit)
         );
@@ -63,9 +63,8 @@ public sealed class GetUnitByIdQueryHandler(IAppDbContext dbContext, ICurrentUse
                 unit.ShortName,
                 unit.PluralName,
                 unit.PluralShortName,
-                (int)unit.Group,
-                unit.IsBaseUnit,
-                unit.PrimaryUnit == null ? null : unit.PrimaryUnit.Value,
+                unit.Group,
+                unit.IsReferenceUnit,
                 unit.ConversionFactor))
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -74,7 +73,14 @@ public sealed class GetUnitByIdQueryHandler(IAppDbContext dbContext, ICurrentUse
             return new NotFoundError();
         }
 
+        Guid? primaryUnit = unit.IsReferenceUnit
+            ? null
+            : await dbContext.Units.AsNoTracking()
+                .Where(candidate => candidate.Group == unit.Group && candidate.IsReferenceUnit)
+                .Select(candidate => (Guid?)candidate.Id.Value)
+                .FirstOrDefaultAsync(cancellationToken);
+
         bool canEdit = currentUser.HasRole(UserRoles.Admin);
-        return GetUnitByIdResponse.FromProjection(unit, canEdit);
+        return GetUnitByIdResponse.FromProjection(unit, primaryUnit, canEdit);
     }
 }
