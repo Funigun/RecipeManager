@@ -39,8 +39,8 @@ story: <repo-relative path of target Story>
 ## Validators (Shared Contracts)
 <validators to add or change, with rules>
 
-## HATEOAS links
-<links returned per response and the conditions for them>
+## Action DTOs
+<collection-level and item-level action DTOs returned by each response, including each boolean field and the condition that makes it true>
 
 ## Error cases
 <NotFound, Authorization, Validation outcomes per endpoint and their ProblemDetails shape>
@@ -54,6 +54,8 @@ story: <repo-relative path of target Story>
 - Anything decided or inferred from a Story other than the target must appear in `Sources` with the Story path, the exact rule or criterion used, and why this slice needs it at this stage.
 - If sources conflict, do not choose silently: list the conflict under `Open questions`.
 - If a needed detail exists in no Story, add it to `Open questions`; do not invent it.
+- Describe UI action availability with response action DTOs, following existing patterns such as `CollectionActionDto` and `ItemActionDto` in `RecipeManager.API/Features/Units/ActionDtos.cs`. Specify each action flag and its condition. These flags guide the UI and do not replace backend authorization.
+- Do not add HATEOAS links to the contract.
 
 ## Finishing
 
