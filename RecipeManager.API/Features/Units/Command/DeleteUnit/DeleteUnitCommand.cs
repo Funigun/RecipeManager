@@ -24,6 +24,14 @@ public sealed class DeleteUnitCommandHandler(IAppDbContext dbContext, IAuthoriza
             return new NotFoundError();
         }
 
+        if (unit.IsReferenceUnit)
+        {
+            return new ValidationError(new Dictionary<string, string[]>
+            {
+                ["UnitId"] = ["Cannot delete a group's reference unit; replace it first"]
+            });
+        }
+
         dbContext.Units.Remove(unit);
         await dbContext.SaveChangesAsync(cancellationToken);
 

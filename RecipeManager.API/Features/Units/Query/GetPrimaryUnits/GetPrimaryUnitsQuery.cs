@@ -10,7 +10,7 @@ public sealed class GetPrimaryUnitsQueryHandler(IAppDbContext dbContext)
     public async Task<IEnumerable<GetPrimaryUnitsResponse>> Handle(CancellationToken cancellationToken)
     {
         return await dbContext.Units.AsNoTracking()
-                                    .Where(unit => unit.PrimaryUnit == null)
+                                    .Where(unit => unit.IsReferenceUnit)
                                     .Select(unit => new GetPrimaryUnitsResponse(unit.Id.Value, unit.Name))
                                     .ToListAsync(cancellationToken);
     }

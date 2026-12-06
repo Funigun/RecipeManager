@@ -123,18 +123,20 @@ The Specification, Domain, Decisions, and existing implementation baseline now d
 
 ### D-01 — Baseline and migration strategy
 
-- Sessions: 1
+- Sessions: 1 - complete
 - Invoke: `domain-designer` only if `Documentation/MVP/Domain.md` needs correction; otherwise no domain-doc writing.
 - Tasks:
   - Reconfirm baseline build and focused tests.
-  - Add a new clean-baseline migration only after the final target EF model is available; do not delete history piecemeal.
+  - Do not delete or regenerate migrations during incremental domain work.
+  - After the final target EF models are complete, remove each obsolete migration history and snapshot in `RecipeManager.API` and `RecipeManager.Identity.API`, then generate one clean initial migration per DbContext.
+  - Apply the regenerated baseline only to fresh databases. Do not attempt to upgrade databases created from the old migration chains.
   - Agree that D-08 permits a fresh database and obsolete test data loss.
-  - Preserve old migrations in source control unless database recreation and migration-chain removal are explicitly approved.
+  - Keep the old migration files until the final migration-regeneration step; approved database recreation permits their removal.
 - Verification: `dotnet build .\RecipeManager.slnx --no-restore --nologo`.
 
 ### D-02 — Core IDs and shared value objects
 
-- Sessions: 2
+- Sessions: 2 - complete
 - Invoke: `backend-feature-slice` for implementation discipline; `code-review` agent for ID/value conversion changes.
 - Tasks:
   - Add strongly typed IDs for new aggregate roots: ShoppingListCategory, MealCategory, Dish, and any separate global/private ingredient identity chosen by the approved contracts.

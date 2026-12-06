@@ -1,4 +1,5 @@
 ﻿using RecipeManager.Api.Domain.Common.Abstractions;
+using RecipeManager.Api.Shared.Contracts.Exceptions;
 
 namespace RecipeManager.Api.Domain.Ingredients;
 
@@ -8,6 +9,9 @@ public sealed class IngredientCategoryDomainValidator : IDomainModelValidator<In
 
     public void Validate(IngredientCategory entity)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(entity.Name) || entity.Name.Length > CategoryNameMaxLength)
+        {
+            throw new DomainValidationException("Ingredient category name is required and must not exceed 100 characters.");
+        }
     }
 }

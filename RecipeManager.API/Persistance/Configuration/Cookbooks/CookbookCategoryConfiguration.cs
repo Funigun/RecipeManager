@@ -18,13 +18,19 @@ public sealed class CookbookCategoryConfiguration : IEntityTypeConfiguration<Coo
                .IsRequired(true);
 
         builder.HasMany(category => category.Subcategories)
-               .WithOne()
-               .HasForeignKey(category => category.ParentId)
+               .WithOne(category => category.Parent)
+               .HasForeignKey("ParentId")
                .OnDelete(DeleteBehavior.NoAction);
 
-        builder.OwnsMany(category => category.Recipes, configuration =>
-        {
-            configuration.ToTable("CookbookCategoryToRecipe");
-        });
+        builder.HasMany(category => category.Recipes)
+               .WithMany()
+               .UsingEntity(join => join.ToTable("CookbookCategoryToRecipe"));
+
+        builder.Navigation(category => category.Subcategories)
+               .HasField("_subcategories")
+               .UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Navigation(category => category.Recipes)
+               .HasField("_recipes")
+               .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

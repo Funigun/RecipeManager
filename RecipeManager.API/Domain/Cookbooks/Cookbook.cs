@@ -6,7 +6,9 @@ public sealed class Cookbook : AuditableEntity, IEntity<CookbookId>
 {
     private List<CookbookCategory> _categories = [];
 
-    public CookbookId Id { get; set; } = default!;
+    public CookbookId Id { get; set; }
+
+    public string OwnerId { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
 
@@ -14,16 +16,17 @@ public sealed class Cookbook : AuditableEntity, IEntity<CookbookId>
 
     public string? CoverImageUrl { get; set; }
 
-    public IReadOnlyList<CookbookCategory> Categories => _categories.ToList();
+    public IReadOnlyList<CookbookCategory> Categories => _categories;
 
     private Cookbook()
     {
     }
 
-    public static Cookbook Create(string title, string description, string? coverImageUrl, IEnumerable<CookbookCategory> categories)
+    public static Cookbook Create(string ownerId, string title, string description, string? coverImageUrl, IEnumerable<CookbookCategory> categories)
     {
         return new()
         {
+            OwnerId = ownerId,
             Title = title,
             Description = description,
             CoverImageUrl = coverImageUrl,

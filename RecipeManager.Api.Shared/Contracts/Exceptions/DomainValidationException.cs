@@ -1,5 +1,8 @@
 ﻿namespace RecipeManager.Api.Shared.Contracts.Exceptions;
 
-public abstract class DomainValidationException : Exception
+public class DomainValidationException : Exception
 {
+    public DomainValidationException(string message) : base(message)
+    {
+    }
 }

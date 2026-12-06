@@ -2,7 +2,7 @@
 
 namespace RecipeManager.Api.Domain.Units;
 
-public record UnitId(Guid Value) : IEntityId
+public readonly record struct UnitId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(UnitId id) => id.Value;
 

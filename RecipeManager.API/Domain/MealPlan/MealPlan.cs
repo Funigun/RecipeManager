@@ -1,33 +1,32 @@
-﻿using RecipeManager.Api.Domain.Common.Abstractions;
-using RecipeManager.Api.Domain.Recipes;
+using RecipeManager.Api.Domain.Common.Abstractions;
+using RecipeManager.Api.Domain.Dishes;
 
 namespace RecipeManager.Api.Domain.MealPlan;
 
 public sealed class MealPlan : AuditableEntity, IEntity<MealPlanId>
 {
-    private List<RecipeId> _recipes = [];
+    private readonly List<MealPlanEntry> _entries = [];
 
-    public MealPlanId Id { get; set; } = default!;
+    public MealPlanId Id { get; set; }
 
-    public DateTimeOffset Date { get; set; }
+    public string OwnerId { get; set; } = string.Empty;
 
-    public IReadOnlyList<RecipeId> Recipes => _recipes.ToList();
+    public DateOnly Date { get; set; }
+
+    public IReadOnlyList<MealPlanEntry> Entries => _entries;
 
     private MealPlan()
     {
     }
 
-    public static MealPlan Create(DateTimeOffset day, List<RecipeId> recipes)
+    public static MealPlan Create(string ownerId, DateOnly date)
     {
         return new()
         {
-            Date = day,
-            _recipes = recipes,
+            OwnerId = ownerId,
+            Date = date
         };
     }
 
-    public void UpdateRecipes(List<RecipeId> recipes)
-    {
-        _recipes = recipes;
-    }
+    public void AddEntry(Dish dish, MealCategory mealCategory, Recipes.Recipe? recipe = null) => _entries.Add(MealPlanEntry.Create(this, dish, mealCategory, recipe));
 }

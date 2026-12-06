@@ -94,7 +94,8 @@ public sealed class UpdateUnitTests : BaseIntegrationTest
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
 
         Guid unitId = await DbContext.Units.AsNoTracking().Where(unit => unit.Name == "To Update").Select(unit => unit.Id.Value).FirstAsync(TestContext.Current.CancellationToken);
-        UpdateUnitRequest updateUnitRequest = new("Updated Unit", "UU", "Updated Units", "UUs", 0, true, null, 1);
+        Guid referenceUnitId = await DbContext.Units.AsNoTracking().Where(unit => unit.Name == "Gram").Select(unit => unit.Id.Value).SingleAsync(TestContext.Current.CancellationToken);
+        UpdateUnitRequest updateUnitRequest = new("Updated Unit", "UU", "Updated Units", "UUs", 0, false, referenceUnitId, 0.75m);
         using StringContent content = new(JsonSerializer.Serialize(updateUnitRequest), Encoding.UTF8, "application/json");
 
         // Act
@@ -102,6 +103,28 @@ public sealed class UpdateUnitTests : BaseIntegrationTest
 
         // Assert
         Assert.Equal(System.Net.HttpStatusCode.NoContent, response.StatusCode);
+        decimal conversionFactor = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Id.Value == unitId)
+            .Select(unit => unit.ConversionFactor)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0.75m, conversionFactor);
+    }
+
+    [Fact]
+    public async Task UpdateUnit_ShouldReject_DemotingCurrentReferenceUnit()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedAdmin()));
+
+        Guid referenceUnitId = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Name == "Gram")
+            .Select(unit => unit.Id.Value)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        UpdateUnitRequest request = new("Gram", "g,", "Grams", "g", 0, false, null, 1m);
+        using StringContent content = new(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await HttpClient.PutAsync(UnitsGroup.UnitById(referenceUnitId), content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

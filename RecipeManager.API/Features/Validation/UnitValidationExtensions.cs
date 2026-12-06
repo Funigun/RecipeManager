@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Units;
+using RecipeManager.Api.Domain.Units.Enums;
 
 namespace RecipeManager.Api.Features.Validation;
 
@@ -131,10 +132,44 @@ internal static class UnitValidationExtensions
                           .WithMessage("Plural short name must be at most 20 characters.");
     }
 
-    public static IRuleBuilderOptions<T, bool> ValidateUnitIsBaseUnit<T>(
+    public static IRuleBuilderOptions<T, bool> ValidateUnitIsReferenceUnit<T>(
         this IRuleBuilder<T, bool> ruleBuilder)
     {
         return ruleBuilder.NotNull()
-                          .WithMessage("IsBaseUnit is required.");
+                          .WithMessage("IsReferenceUnit is required.");
+    }
+
+    public static IRuleBuilderOptions<T, bool> MustBeOnlyReferenceUnitInGroup<T>(
+        this IRuleBuilder<T, bool> ruleBuilder,
+        IAppDbContext dbContext,
+        Func<T, UnitGroup> groupSelector,
+        Func<T, UnitId?> excludedIdSelector,
+        string message)
+    {
+        return ruleBuilder.MustAsync(async (request, isReferenceUnit, cancellationToken) =>
+        {
+            if (!isReferenceUnit)
+            {
+                return true;
+            }
+
+            UnitId? excludedId = excludedIdSelector(request);
+            return !await dbContext.Units.AnyAsync(
+                unit => unit.Group == groupSelector(request)
+                    && unit.IsReferenceUnit
+                    && (excludedId == null || unit.Id != excludedId),
+                cancellationToken);
+        }).WithMessage(message);
+    }
+
+    public static IRuleBuilderOptions<T, decimal> ValidateUnitConversionFactor<T>(
+        this IRuleBuilder<T, decimal> ruleBuilder,
+        Func<T, bool> isReferenceUnitSelector)
+    {
+        return ruleBuilder.Must((request, conversionFactor) =>
+                conversionFactor > 0
+                && decimal.Round(conversionFactor, 2) == conversionFactor
+                && (!isReferenceUnitSelector(request) || conversionFactor == 1m))
+            .WithMessage("Conversion Factor must be positive, have at most 2 decimal places, and equal 1 for the reference unit.");
     }
 }

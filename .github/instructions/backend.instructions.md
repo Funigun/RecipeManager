@@ -1,6 +1,6 @@
 ---
 description: 'Instructions for the RecipeManager backend API feature architecture'
-applyTo: '**/RecipeManager.API/Features/**/*.cs'
+applyTo: '**/RecipeManager.API/**/*.cs'
 ---
 
 # Backend API Instructions
@@ -71,3 +71,27 @@ Features/
 - Confirm route, HTTP verb, request/response contract, authorization, status codes, and documented problem responses.
 - Confirm handlers pass cancellation tokens, enforce authorization/ownership and validation before writes, and use the domain model and `IAppDbContext`.
 - Build the API and run the narrowest relevant backend tests for the changed feature.
+
+## 8) Domain model
+
+- Treat `Documentation/MVP/Domain.md` as the source of truth for domain fields, ownership, relationships, and invariants.
+- Keep business rules in domain methods and `IDomainModelValidator<T>` implementations; do not leave validators as placeholders or move domain rules into endpoint code.
+- Reference other aggregates through navigations, not public foreign-key properties. Use EF shadow foreign keys in persistence configuration where a relationship needs an explicit FK name.
+- Expose aggregate collections as `IReadOnlyList<T>` backed by private fields. Configure EF to use those fields.
+- Use the existing strongly typed ID and entity conventions when adding domain entities.
+- Keep ownership checks explicit in domain behavior and query filters. Identity users are not EF navigations across the separate identity store.
+
+## 9) Persistence configuration
+
+- Add an `IEntityTypeConfiguration<T>` for each persisted domain type under `Persistance/Configuration`; `AppDbContext` discovers configurations from the API assembly.
+- Make requiredness, lengths, precision, enum values, uniqueness, check constraints, relationship cardinality, and delete behavior match `Documentation/MVP/Domain.md`.
+- Put database-enforceable invariants in EF configuration as well as validating them in domain behavior where needed. Be explicit when an invariant can only be guaranteed by application logic.
+- Map value objects with owned types and child collections with the established field-access pattern. Keep cross-aggregate references as relationships, not embedded aggregate objects.
+- Generate migrations from the current `AppDbContext` model. Keep the model snapshot in sync; do not hand-edit generated migrations or snapshots.
+
+## 10) Domain-refactor exit gate
+
+- Build the API and architecture tests.
+- Confirm current features compile against the target EF model and that a clean database can be created from migrations.
+- Confirm the Units → Ingredients → Recipes/Dishes → MealPlan dependency direction is represented in contracts and persistence configuration.
+- Confirm endpoints do not expose obsolete package data, ingredient-level nutrition, or old recipe-list meal-plan fields.

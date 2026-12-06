@@ -18,7 +18,7 @@ public sealed record UpdateUnitRequest(
     int Group,
     bool IsBaseUnit,
     Guid? PrimaryUnit,
-    int ConversionFactor)
+    decimal ConversionFactor)
 {
     internal void ApplyTo(Unit unit)
     {
@@ -29,7 +29,6 @@ public sealed record UpdateUnitRequest(
             PluralShortName,
             (UnitGroup)Group,
             IsBaseUnit,
-            PrimaryUnit,
             ConversionFactor);
     }
 }

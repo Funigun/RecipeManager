@@ -1,6 +1,8 @@
-﻿namespace RecipeManager.Api.Domain.Ingredients;
+﻿using RecipeManager.Api.Domain.Common.Abstractions;
 
-public record IngredientCategoryId(Guid Value)
+namespace RecipeManager.Api.Domain.Ingredients;
+
+public readonly record struct IngredientCategoryId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(IngredientCategoryId id) => id.Value;
 

@@ -4,7 +4,7 @@ namespace RecipeManager.Api.Domain.Ingredients;
 
 public sealed class IngredientCategory : AuditableEntity, IEntity<IngredientCategoryId>
 {
-    public IngredientCategoryId Id { get; set; } = default!;
+    public IngredientCategoryId Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
 

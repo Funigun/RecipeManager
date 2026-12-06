@@ -4,9 +4,11 @@ namespace RecipeManager.Api.Domain.Recipes.ValueObjects;
 
 public sealed record RecipeSection
 {
+    private readonly List<RecipeStep> _steps = [];
+
     public RecipeSectionType Type { get; set; }
 
-    public ICollection<RecipeStep> Steps { get; set; } = [];
+    public IReadOnlyList<RecipeStep> Steps => _steps;
 
     private RecipeSection()
     {
@@ -14,17 +16,19 @@ public sealed record RecipeSection
 
     public static RecipeSection Create(int type, IEnumerable<RecipeStep> steps)
     {
-        return new()
+        RecipeSection section = new()
         {
-            Type = (RecipeSectionType)type,
-            Steps = steps.ToList()
+            Type = (RecipeSectionType)type
         };
+
+        section._steps.AddRange(steps);
+        return section;
     }
 
     public void UpdateSection(RecipeSection recipeSection)
     {
         IEnumerable<RecipeStep> stepsToRemove = Steps.Where(step => step.Order > recipeSection.Steps.Count);
-        Steps = Steps.Except(stepsToRemove).ToList();
+        _steps.RemoveAll(step => stepsToRemove.Contains(step));
 
         foreach (RecipeStep existingStep in Steps)
         {
@@ -37,7 +41,7 @@ public sealed record RecipeSection
 
         foreach (RecipeStep newStep in stepsToAdd)
         {
-            Steps.Add(newStep);
+            _steps.Add(newStep);
         }
     }
 }

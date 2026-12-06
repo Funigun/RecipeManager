@@ -1,6 +1,8 @@
-﻿namespace RecipeManager.Api.Domain.Cookbooks;
+﻿using RecipeManager.Api.Domain.Common.Abstractions;
 
-public sealed record CookbookCategoryId(Guid Value)
+namespace RecipeManager.Api.Domain.Cookbooks;
+
+public readonly record struct CookbookCategoryId(Guid Value) : IEntityId
 {
     public static implicit operator Guid(CookbookCategoryId id) => id.Value;
 

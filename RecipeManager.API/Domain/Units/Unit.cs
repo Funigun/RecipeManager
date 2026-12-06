@@ -5,7 +5,7 @@ namespace RecipeManager.Api.Domain.Units;
 
 public sealed class Unit : AuditableEntity, IEntity<UnitId>
 {
-    public UnitId Id { get; set; } = default!;
+    public UnitId Id { get; set; }
 
     public string Name { get; set; } = default!;
 
@@ -17,17 +17,15 @@ public sealed class Unit : AuditableEntity, IEntity<UnitId>
 
     public UnitGroup Group { get; set; }
 
-    public bool IsBaseUnit { get; set; }
+    public bool IsReferenceUnit { get; set; }
 
-    public UnitId? PrimaryUnit { get; set; }
-
-    public int ConversionFactor { get; set; }
+    public decimal ConversionFactor { get; set; }
 
     public Unit()
     {
     }
 
-    public static Unit Create(string name, string? shortName, string pluralName, string? pluralShortName, UnitGroup group, bool isBaseUnit, UnitId? primaryUnitId, int conversionFactory)
+    public static Unit Create(string name, string? shortName, string pluralName, string? pluralShortName, UnitGroup group, bool isReferenceUnit, decimal conversionFactor)
     {
         return new()
         {
@@ -36,21 +34,19 @@ public sealed class Unit : AuditableEntity, IEntity<UnitId>
             PluralName = pluralName,
             PluralShortName = pluralShortName,
             Group = group,
-            IsBaseUnit = isBaseUnit,
-            PrimaryUnit = primaryUnitId,
-            ConversionFactor = conversionFactory
+            IsReferenceUnit = isReferenceUnit,
+            ConversionFactor = conversionFactor
         };
     }
 
-    public void Update(string name, string? shortName, string pluralName, string? pluralShortName, UnitGroup group, bool isBaseUnit, UnitId? primaryUnitId, int conversionFactory)
+    public void Update(string name, string? shortName, string pluralName, string? pluralShortName, UnitGroup group, bool isReferenceUnit, decimal conversionFactor)
     {
         Name = name;
         ShortName = shortName;
         PluralName = pluralName;
         PluralShortName = pluralShortName;
         Group = group;
-        IsBaseUnit = isBaseUnit;
-        PrimaryUnit = primaryUnitId;
-        ConversionFactor = conversionFactory;
+        IsReferenceUnit = isReferenceUnit;
+        ConversionFactor = conversionFactor;
     }
 }

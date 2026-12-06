@@ -8,7 +8,15 @@ public class UnitsConfiguration : IEntityTypeConfiguration<Unit>
 {
     public void Configure(EntityTypeBuilder<Unit> builder)
     {
-        builder.ToTable("Unit");
+        builder.ToTable("Unit", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_Unit_Group",
+                "[Group] IN (0, 1, 2)");
+            table.HasCheckConstraint(
+                "CK_Unit_ConversionFactor",
+                "[ConversionFactor] > 0 AND ([IsReferenceUnit] = 0 OR [ConversionFactor] = 1)");
+        });
 
         builder.Property(unit => unit.Id)
                .ValueGeneratedOnAdd();
@@ -29,12 +37,22 @@ public class UnitsConfiguration : IEntityTypeConfiguration<Unit>
                .HasMaxLength(UnitDomainValidator.UnitPluralShortNameMaxLength)
                .IsRequired(false);
 
-        builder.Property(unit => unit.IsBaseUnit)
+        builder.Property(unit => unit.IsReferenceUnit)
                .IsRequired(true);
 
-        builder.HasOne<Unit>()
-               .WithMany()
-               .HasForeignKey(unit => unit.PrimaryUnit)
-               .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(unit => unit.ConversionFactor)
+               .HasPrecision(18, 2)
+               .IsRequired();
+
+        builder.HasIndex(unit => unit.Name)
+               .IsUnique();
+
+        builder.HasIndex(unit => unit.ShortName)
+               .IsUnique()
+               .HasFilter("[ShortName] IS NOT NULL");
+
+        builder.HasIndex(unit => unit.Group)
+               .IsUnique()
+               .HasFilter("[IsReferenceUnit] = 1");
     }
 }
