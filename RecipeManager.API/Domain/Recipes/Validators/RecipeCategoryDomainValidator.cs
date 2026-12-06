@@ -1,4 +1,5 @@
 ﻿using RecipeManager.Api.Domain.Common.Abstractions;
+using RecipeManager.Api.Shared.Contracts.Exceptions;
 
 namespace RecipeManager.Api.Domain.Recipes.Validators;
 
@@ -8,6 +9,14 @@ public sealed class RecipeCategoryDomainValidator : IDomainModelValidator<Recipe
 
     public void Validate(RecipeCategory entity)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(entity.Name) || entity.Name.Length > RecipeCategoryNameMaxLength)
+        {
+            throw new DomainValidationException("Recipe category name is required and must not exceed 100 characters.");
+        }
+
+        if (!Enum.IsDefined(entity.Type))
+        {
+            throw new DomainValidationException("Recipe category type is invalid.");
+        }
     }
 }

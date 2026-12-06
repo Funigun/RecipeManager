@@ -1,9 +1,11 @@
+using RecipeManager.Api.Domain.Cookbooks;
 using RecipeManager.Api.Domain.Dishes;
 using RecipeManager.Api.Domain.Dishes.ValueObjects;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.MealPlan;
 using RecipeManager.Api.Domain.Recipes;
 using RecipeManager.Api.Domain.Recipes.Enums;
+using RecipeManager.Api.Domain.Recipes.Validators;
 using RecipeManager.Api.Domain.Recipes.ValueObjects;
 using RecipeManager.Api.Domain.Units;
 using RecipeManager.Api.Domain.Units.Enums;
@@ -90,12 +92,57 @@ public sealed class TargetDomainInvariantTests
     {
         Recipe recipe = CreateRecipe("owner-b");
 
-        Assert.Throws<InvalidOperationException>(() => PrivateIngredient.Create(
+        Assert.Throws<DomainValidationException>(() => PrivateIngredient.Create(
             "owner-a",
             "Sauce",
             CreateUnit(UnitGroup.Volume),
             shoppingListCategory: null,
             preparationRecipe: recipe));
+    }
+
+    [Fact]
+    public void Unit_Requires_Reference_Conversion_Factor_Of_One()
+    {
+        RecipeManager.Api.Domain.Units.Unit unit =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", "g", "Grams", "g", UnitGroup.Weight, true, 1000);
+
+        Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(unit));
+    }
+
+    [Fact]
+    public void Recipe_Category_Rejects_Unknown_Type()
+    {
+        RecipeCategory category = RecipeCategory.Create("Cuisine", (RecipeCategoryType)99);
+
+        Assert.Throws<DomainValidationException>(() => new RecipeCategoryDomainValidator().Validate(category));
+    }
+
+    [Fact]
+    public void Ingredient_Category_Requires_A_Name()
+    {
+        IngredientCategory category = IngredientCategory.Create(string.Empty);
+
+        Assert.Throws<DomainValidationException>(() => new IngredientCategoryDomainValidator().Validate(category));
+    }
+
+    [Fact]
+    public void Cookbook_Category_Rejects_Nesting_Deeper_Than_Five_Levels()
+    {
+        Cookbook cookbook = Cookbook.Create("owner", "Cookbook", "Description", null, []);
+        CookbookCategory? parent = null;
+        CookbookCategory deepestCategory = default!;
+        for (int level = 6; level >= 1; level--)
+        {
+            CookbookCategory category = CookbookCategory.Create(
+                $"Level {level}",
+                cookbook,
+                parent is null ? [] : [parent],
+                []);
+            deepestCategory = parent is null ? category : deepestCategory;
+            parent = category;
+        }
+
+        Assert.Throws<DomainValidationException>(() => new CookbookCategoryDomainValidator().Validate(deepestCategory));
     }
 
     private static Recipe CreateRecipe(string ownerId)

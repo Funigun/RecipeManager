@@ -13,13 +13,17 @@ public sealed class CookbookConfiguration : IEntityTypeConfiguration<Cookbook>
         builder.Property(cookbook => cookbook.Id)
                .ValueGeneratedOnAdd();
 
+        builder.Property(cookbook => cookbook.OwnerId)
+               .HasMaxLength(450)
+               .IsRequired();
+
         builder.Property(cookbook => cookbook.Title)
                .HasMaxLength(CookbookDomainValidator.CookbookTitleMaxLength)
                .IsRequired(true);
 
         builder.Property(cookbook => cookbook.Description)
                .HasMaxLength(CookbookDomainValidator.CookbookDescriptionMaxLength)
-               .IsRequired(false);
+               .IsRequired();
 
         builder.HasMany(cookbook => cookbook.Categories)
                .WithOne(category => category.Cookbook);

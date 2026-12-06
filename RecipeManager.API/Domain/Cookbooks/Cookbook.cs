@@ -8,6 +8,8 @@ public sealed class Cookbook : AuditableEntity, IEntity<CookbookId>
 
     public CookbookId Id { get; set; }
 
+    public string OwnerId { get; set; } = string.Empty;
+
     public string Title { get; set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
@@ -20,10 +22,11 @@ public sealed class Cookbook : AuditableEntity, IEntity<CookbookId>
     {
     }
 
-    public static Cookbook Create(string title, string description, string? coverImageUrl, IEnumerable<CookbookCategory> categories)
+    public static Cookbook Create(string ownerId, string title, string description, string? coverImageUrl, IEnumerable<CookbookCategory> categories)
     {
         return new()
         {
+            OwnerId = ownerId,
             Title = title,
             Description = description,
             CoverImageUrl = coverImageUrl,

@@ -31,7 +31,12 @@ public sealed class CookbookCategory : AuditableEntity, IEntity<CookbookCategory
             Name = name,
             Cookbook = cookbook
         };
-        category._subcategories.AddRange(subcategories);
+        foreach (CookbookCategory subcategory in subcategories)
+        {
+            subcategory.Parent = category;
+            category._subcategories.Add(subcategory);
+        }
+
         category._recipes.AddRange(recipes);
         return category;
     }
