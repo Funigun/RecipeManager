@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit catalog | Recipe Manager</title>
+  <style>
+    :root{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#161c27;background:#f9f9ff;--green:#0f5238;--line:#bfc9c1;--panel:#fff;--muted:#58645d;--soft:#f1f3ff;--warn:#fff3dc}
+    *{box-sizing:border-box}body{margin:0}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+    aside{background:#fff;border-right:1px solid var(--line);padding:24px 16px}.brand{font-weight:700;color:var(--green);font-size:20px;margin-bottom:32px}
+    .nav-title,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    nav a{display:block;color:#27342d;text-decoration:none;padding:11px 12px;border-radius:8px;margin:4px 0}nav a.active{background:#e8eeff;color:var(--green);font-weight:700}
+    main{padding:32px;max-width:1450px;width:100%;margin:auto}.crumb{color:var(--muted);font-size:14px;margin-bottom:24px}
+    .head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}h1{font-size:30px;margin:0 0 8px}p{margin:0;color:var(--muted);line-height:1.55}.badge{background:#fff3dc;color:#704b00;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.card h2{font-size:18px;margin:0 0 16px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 16px}.units-list{display:grid;gap:16px}.group{margin:0}.group h2{color:var(--green)}
+    .table-scroll{overflow-x:auto}table{width:100%;min-width:700px;table-layout:fixed;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:12px 9px;border-bottom:1px solid #e3e8e4}tr:last-child td{border-bottom:0}
+    .tag{font-size:12px;border-radius:999px;padding:4px 8px;background:#e8f4ec;color:#125436;font-weight:700}.button{border:1px solid var(--green);border-radius:8px;background:var(--green);color:white;padding:10px 14px;font:inherit;font-weight:700}.button.secondary{background:#fff;color:var(--green)}
+    .row-actions{display:flex;gap:8px}.icon-button{width:36px;height:36px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);cursor:pointer}.icon-button:hover{background:var(--soft)}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,select{width:100%;padding:10px;border:1px solid #9aa79e;border-radius:7px;background:white;font:inherit;color:#161c27}.check{display:flex;gap:9px;align-items:center;font-size:14px;margin:14px 0}.check input{width:auto}
+    .callout{background:var(--soft);border-radius:8px;padding:12px;margin:14px 0;font-size:13px;line-height:1.5}.alert{background:var(--warn);border-left:4px solid #d59b24;padding:12px;border-radius:6px;font-size:13px;line-height:1.5;margin-top:12px}.actions{display:flex;gap:8px;align-items:center}
+    dialog{width:min(560px,calc(100% - 28px));border:1px solid var(--line);border-radius:14px;padding:24px;background:white;color:#161c27;box-shadow:0 12px 32px #1b433026}dialog::backdrop{background:#161c2770}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.factor-row{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;margin:10px 0}.factor-row input{margin:0}.review{background:var(--soft);padding:12px;border-radius:8px}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}.nav-title{display:none}nav a{white-space:nowrap}main{padding:20px}}
+    @media(max-width:560px){.head{display:block}.badge{display:inline-block;margin-top:12px}.card{padding:14px}table{font-size:12px}th,td{padding:9px 5px}.dialog-actions{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">Recipe Manager</div>
+      <div class="nav-title">Admin panel</div>
+      <nav aria-label="Admin catalog navigation">
+        <a href="#">Overview</a><a class="active" href="#">Units</a><a href="#">Ingredient categories</a><a href="#">Shopping-list categories</a><a href="#">Meal categories</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="crumb">Admin Panel / Units</div>
+      <header class="head">
+        <div><h1>Unit catalog</h1><p>Manage global units and the reference conversions used within each unit group.</p></div>
+        <span class="badge">Exploration prototype</span>
+      </header>
+      <div class="toolbar"><h2>Global units</h2><button class="button" type="button" onclick="openUnitDialog()">Add unit</button></div>
+      <div class="units-list">
+        <section class="card group" aria-labelledby="weight-heading">
+          <h2 id="weight-heading">Weight</h2>
+          <div class="table-scroll"><table><colgroup><col style="width:32%"><col style="width:16%"><col style="width:18%"><col style="width:34%"></colgroup><thead><tr><th>Unit</th><th>Factor</th><th>Reference</th><th>Actions</th></tr></thead>
+            <tbody><tr><td>Kilogram</td><td>1</td><td><span class="tag">Reference</span></td><td><div class="row-actions"><button class="icon-button" aria-label="Edit Kilogram" title="Edit" onclick="openUnitDialog('Kilogram','Weight','1',true)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Kilogram" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr>
+              <tr><td>Half-kilogram</td><td>0.5</td><td>—</td><td><div class="row-actions"><button class="icon-button" aria-label="Make Half-kilogram the reference unit" title="Make reference" onclick="openReferenceDialog('Half-kilogram','Weight')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon-button" aria-label="Edit Half-kilogram" title="Edit" onclick="openUnitDialog('Half-kilogram','Weight','0.5',false)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Half-kilogram" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr></tbody>
+          </table></div>
+        </section>
+        <section class="card group" aria-labelledby="volume-heading">
+          <h2 id="volume-heading">Volume</h2>
+          <div class="table-scroll"><table><colgroup><col style="width:32%"><col style="width:16%"><col style="width:18%"><col style="width:34%"></colgroup><thead><tr><th>Unit</th><th>Factor</th><th>Reference</th><th>Actions</th></tr></thead>
+            <tbody><tr><td>Liter</td><td>1</td><td><span class="tag">Reference</span></td><td><div class="row-actions"><button class="icon-button" aria-label="Edit Liter" title="Edit" onclick="openUnitDialog('Liter','Volume','1',true)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Liter" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr>
+              <tr><td>Half-liter</td><td>0.5</td><td>—</td><td><div class="row-actions"><button class="icon-button" aria-label="Make Half-liter the reference unit" title="Make reference" onclick="openReferenceDialog('Half-liter','Volume')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon-button" aria-label="Edit Half-liter" title="Edit" onclick="openUnitDialog('Half-liter','Volume','0.5',false)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Half-liter" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr></tbody>
+          </table></div>
+        </section>
+        <section class="card group" aria-labelledby="quantity-heading">
+          <h2 id="quantity-heading">Quantity</h2>
+          <div class="table-scroll"><table><colgroup><col style="width:32%"><col style="width:16%"><col style="width:18%"><col style="width:34%"></colgroup><thead><tr><th>Unit</th><th>Factor</th><th>Reference</th><th>Actions</th></tr></thead>
+            <tbody><tr><td>Piece</td><td>1</td><td><span class="tag">Reference</span></td><td><div class="row-actions"><button class="icon-button" aria-label="Edit Piece" title="Edit" onclick="openUnitDialog('Piece','Quantity','1',true)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Piece" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr>
+              <tr><td>Pair</td><td>2</td><td>—</td><td><div class="row-actions"><button class="icon-button" aria-label="Make Pair the reference unit" title="Make reference" onclick="openReferenceDialog('Pair','Quantity')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon-button" aria-label="Edit Pair" title="Edit" onclick="openUnitDialog('Pair','Quantity','2',false)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Pair" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr>
+              <tr><td>Half</td><td>0.5</td><td>—</td><td><div class="row-actions"><button class="icon-button" aria-label="Make Half the reference unit" title="Make reference" onclick="openReferenceDialog('Half','Quantity')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon-button" aria-label="Edit Half" title="Edit" onclick="openUnitDialog('Half','Quantity','0.5',false)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="icon-button" aria-label="Delete Half" title="Delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr></tbody>
+          </table></div>
+        </section>
+      </div>
+      <div class="callout">Factors show how many reference-unit amounts equal one current-unit amount. Samples are illustrative; a reference unit's factor is 1.</div>
+      <div class="alert"><strong>Example error state:</strong> Deleting a reference unit or a unit that is in use is rejected with a clear reason. Replace the reference first when needed.</div>
+    </main>
+  </div>
+  <dialog id="unit-dialog" aria-labelledby="unit-dialog-title">
+    <h2 id="unit-dialog-title">Add unit</h2>
+    <label for="unit-name">Name</label><input id="unit-name" placeholder="e.g. Piece">
+    <label for="unit-short">Short name <span style="font-weight:400">(optional)</span></label><input id="unit-short" placeholder="e.g. pc">
+    <label for="unit-plural">Plural name</label><input id="unit-plural" placeholder="e.g. Pieces">
+    <label for="unit-plural-short">Plural short name <span style="font-weight:400">(optional)</span></label><input id="unit-plural-short" placeholder="e.g. pcs">
+    <label for="unit-group">Group</label><select id="unit-group"><option>Choose a group</option><option>Weight</option><option>Volume</option><option>Quantity</option></select>
+    <label for="unit-factor">Conversion factor</label><input id="unit-factor" type="number" step="0.01" value="1">
+    <label class="check"><input id="unit-reference" type="checkbox"> This is the group's reference unit</label>
+    <div class="callout">A reference unit must have factor 1. Use the replacement flow to change an existing group reference.</div>
+    <div class="dialog-actions"><button class="button secondary" type="button" onclick="document.getElementById('unit-dialog').close()">Cancel</button><button class="button" type="button" onclick="document.getElementById('unit-dialog').close()">Save unit</button></div>
+  </dialog>
+  <dialog id="reference-dialog" aria-labelledby="reference-title">
+    <h2 id="reference-title">Replace reference unit</h2>
+    <p id="reference-description"></p>
+    <div id="factor-fields"></div>
+    <div id="reference-review" class="review" hidden></div>
+    <div class="dialog-actions"><button class="button secondary" type="button" onclick="document.getElementById('reference-dialog').close()">Cancel</button><button id="review-button" class="button" type="button" onclick="reviewReplacement()">Review factors</button><button id="confirm-button" class="button" type="button" onclick="document.getElementById('reference-dialog').close()" hidden>Confirm replacement</button></div>
+  </dialog>
+  <script>
+    const unitDialog = document.getElementById("unit-dialog");
+    const referenceDialog = document.getElementById("reference-dialog");
+    const unitExamples = {
+      Kilogram: ["kg", "Kilograms", "kgs"],
+      "Half-kilogram": ["half-kg", "Half-kilograms", "half-kgs"],
+      Liter: ["L", "Liters", "Ls"],
+      "Half-liter": ["half-L", "Half-liters", "half-Ls"],
+      Piece: ["pc", "Pieces", "pcs"],
+      Pair: ["pair", "Pairs", "pairs"],
+      Half: ["half", "Halves", "halves"]
+    };
+    const replacementFactors = {
+      Weight: { "Half-kilogram": [["Kilogram", "2"]] },
+      Volume: { "Half-liter": [["Liter", "2"]] },
+      Quantity: {
+        Pair: [["Piece", "0.5"], ["Half", "0.25"]],
+        Half: [["Piece", "2"], ["Pair", "4"]]
+      }
+    };
+    function openUnitDialog(name = "", group = "", factor = "1", isReference = false) {
+      const [shortName = "", pluralName = "", pluralShortName = ""] = unitExamples[name] || [];
+      document.getElementById("unit-dialog-title").textContent = name ? "Edit unit" : "Add unit";
+      document.getElementById("unit-name").value = name;
+      document.getElementById("unit-short").value = shortName;
+      document.getElementById("unit-plural").value = pluralName;
+      document.getElementById("unit-plural-short").value = pluralShortName;
+      document.getElementById("unit-group").value = group || "Choose a group";
+      document.getElementById("unit-factor").value = factor;
+      document.getElementById("unit-reference").checked = isReference;
+      document.getElementById("unit-reference").disabled = Boolean(name && isReference);
+      unitDialog.showModal();
+    }
+    function openReferenceDialog(target, group) {
+      document.getElementById("reference-title").textContent = "Replace reference unit · " + group;
+      document.getElementById("reference-description").textContent = "Promote " + target + ". Enter a factor for every other unit in this group.";
+      const factorFields = document.getElementById("factor-fields");
+      factorFields.replaceChildren();
+      for (const [name, value] of replacementFactors[group][target]) {
+        const row = document.createElement("div");
+        row.className = "factor-row";
+        const label = document.createElement("label");
+        label.textContent = name;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.step = "0.01";
+        input.value = value;
+        input.setAttribute("aria-label", "New factor for " + name);
+        row.append(label, input);
+        factorFields.append(row);
+      }
+      document.getElementById("reference-review").hidden = true;
+      document.getElementById("review-button").hidden = false;
+      document.getElementById("confirm-button").hidden = true;
+      referenceDialog.showModal();
+    }
+    function reviewReplacement() {
+      const values = [...document.querySelectorAll("#factor-fields input")].map(input => input.getAttribute("aria-label") + ": " + input.value);
+      const review = document.getElementById("reference-review");
+      review.textContent = "Review new factors — " + values.join("; ");
+      review.hidden = false;
+      document.getElementById("review-button").hidden = true;
+      document.getElementById("confirm-button").hidden = false;
+    }
+  </script>
+</body>
+</html>

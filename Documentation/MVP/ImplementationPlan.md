@@ -27,7 +27,7 @@ Baseline solution build succeeds with `dotnet build .\RecipeManager.slnx --no-re
 ## Non-negotiable order
 
 1. **Requirements gaps and platform gates**
-2. **Domain refactor and build recovery**
+2. **Domain refactor and build recovery — complete**
 3. **Units**
 4. **Shopping-list categories and ingredient classification**
 5. **Ingredients and conversions**
@@ -56,7 +56,7 @@ Identity UI may run in parallel with domain work after its API contract is appro
 
 - **Recipes:** the approved `recipe-domain/recipes/prd.md` defines the target domain plus retained current behavior, but not complete CRUD acceptance criteria. Resolve CRUD and create/approve a Recipe management Story before replacing Recipe endpoints/UI. These missing endpoint decisions do not block the D-01 through D-05 domain and EF refactor.
 - **Identity:** the approved PRD has outcomes but no generated Story files. Run `prd-to-items` before identity endpoint/UI implementation. Identity does not block the recipe-domain refactor.
-- **Feature UI:** resolve screen flows, states, and accessibility before each UI slice. They do not block domain or EF work.
+- **Feature UI:** before each UI slice, define feature-level UI needs in the owning PRD as needed and add approved, testable UI acceptance criteria to its Story, following `Documentation/MVP/UI-Specification.md`. Use prototypes only to resolve unclear flows. These requirements do not block domain or EF work.
 - **Landing UI:** implemented and reconciled with the accepted public-header authentication actions. Story/plan metadata may be draft, but it is not a product blocker; update status metadata when the backlog workflow is next normalized.
 - **UI proposals:** cook mode, timers, measurement toggle, wake lock, and visual-token discrepancies are proposals, not MVP commitments. Do not implement them without a product decision.
 
@@ -70,13 +70,15 @@ Identity UI may run in parallel with domain work after its API contract is appro
 - Recipe ownership and CRUD outcomes, including deletion while referenced by Dishes/cookbooks/preparation ingredients.
 - Identity email provider, verification/recovery token lifetime, and security behavior.
 - Shopping-list conversion evidence format.
-- Final screen-level states and accessibility expectations for feature UI.
+- Feature-specific screen flows, relevant states, and accessibility expectations, resolved in each Story per the UI specification before its UI plan.
 
 Do not silently turn these gaps into implementation decisions. They gate the named endpoint or UI contracts, not the target domain/EF refactor. Use `grill-me` only for material questions the approved source documents do not answer; preserve existing approved decisions, update the owning PRD/Story only when needed, and approve it before that feature contract.
 
 ## How to run every topic
 
 Use the following sequence. Skip only a step that is demonstrably complete and approved.
+
+Before step 1, check the Story's UI criteria against `Documentation/MVP/UI-Specification.md`. Use `ui-prototyping` only for unclear flows; copy approved decisions into the owning PRD and Story before contract or UI planning. Do not create a screen-only Story unless it represents an independently demonstrable user outcome.
 
 1. Invoke **`contract-design`** for the ready Story when backend and UI share behavior. Save `.work/<topic>/contract.md`; keep it `draft` until open questions are empty, then get approval.
 2. Invoke **`backend-planning`** against the approved Story and contract. Approve `.work/<topic>/plan-backend.md`.
@@ -108,7 +110,7 @@ Do not combine a schema refactor with shopping-list calculations in the same ses
 
 ### Domain refactor readiness
 
-The Specification, Domain, Decisions, and existing implementation baseline now define enough domain behavior to begin D-01 through D-05. Recipe CRUD, Identity, shopping-list presentation evidence, and feature UI stories remain later delivery work; they do not gate domain and EF shape.
+**Status: complete.** D-01 through D-05 and the domain-refactor exit gate are done. Feature slices below are unblocked with respect to the domain model, but still need their own approved Stories, contracts, and plans. Recipe CRUD, Identity, shopping-list presentation evidence, and feature UI stories remain later delivery work.
 
 ### D-00 — Resolve feature-delivery gates
 
@@ -147,7 +149,7 @@ The Specification, Domain, Decisions, and existing implementation baseline now d
 
 ### D-03 — Units domain replacement
 
-- Sessions: 2
+- Sessions: 2 - complete
 - Invoke: `contract-design` only if the approved Units contract needs a correction; otherwise `backend-feature-slice`.
 - Tasks:
   - Replace `IsBaseUnit`/`PrimaryUnit` with `IsReferenceUnit` and the approved factor semantics: `1 current unit = factor reference units`; the reference factor is exactly `1`.
@@ -158,7 +160,7 @@ The Specification, Domain, Decisions, and existing implementation baseline now d
 
 ### D-04 — Ingredient domain replacement
 
-- Sessions: 3
+- Sessions: 3 - complete
 - Invoke: `backend-feature-slice` from the approved Specification/Domain. Use `contract-design` later, before replacing the Ingredient endpoint surface.
 - Tasks:
   - Introduce global/private ingredients, owner/mapping/status/primary-unit, classification categories, shopping-list category, and preparation-recipe reference.
@@ -170,7 +172,7 @@ The Specification, Domain, Decisions, and existing implementation baseline now d
 
 ### D-05 — Recipe, Dish, and planning model replacement
 
-- Sessions: 4
+- Sessions: 4 - complete
 - Invoke: `backend-feature-slice`; use `code-review` after each persistence step.
 - Tasks:
   - Add Recipe ownership/output/preparation relationships and archive-safe ingredient reference handling.
@@ -183,7 +185,9 @@ The Specification, Domain, Decisions, and existing implementation baseline now d
 
 ### Domain refactor exit gate
 
-Do not leave this section until:
+**Status: complete**
+
+Completed criteria:
 
 - API and architecture tests build.
 - Current features compile through target EF model.

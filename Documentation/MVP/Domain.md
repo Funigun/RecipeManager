@@ -157,7 +157,7 @@ A category used to classify ingredients independently of their shopping-list gro
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
-| `Name` | Category name | Yes | Maximum length not specified |
+| `Name` | Category name | Yes | Required; maximum 100 characters; unique using case-insensitive comparison |
 
 ##### Relationships
 
@@ -552,7 +552,8 @@ A shared category for meal-plan entries, such as breakfast, lunch, dinner, or sn
 
 ##### Rules
 
-- Meal Categories are global and maintained by admins.
+- Meal Categories form the global catalog maintained by admins (R-15, R-25).
+- A Meal Category cannot be deleted while one or more Meal-Plan Entries reference it (R-53).
 
 ## Shopping-list derivation
 

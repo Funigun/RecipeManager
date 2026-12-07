@@ -44,6 +44,17 @@ Password recovery is a separate feature slice that extends the shared authentica
 - Expired, invalid, or already-used links show a failure state and allow a new recovery request.
 - This flow does not require the complete Profile/account-management view.
 
+## Feature UI requirements and ownership
+
+- `Specification.md` owns product capabilities and domain behavior. This document owns shared shell, visual, responsive, and cross-feature UI rules.
+- Put feature-level UI context in the owning ProductBacklog PRD's **UI and UX needs** section when one exists. Put approved, testable visible behavior in the acceptance criteria of the related User Story.
+- Keep each Story focused on a user outcome, not a screen or frontend layer. Create a UI-focused Story only when the approved PRD defines an independently demonstrable user outcome; do not create one Story per screen by default.
+- Before UI planning, the relevant Story criteria must define the user's role and entry point, main flow and visible outcomes, and relevant loading, empty, validation, submission-error, success, and confirmation states.
+- Criteria must also cover responsive behavior and needed accessibility behavior. Use the shared rules below; record any unresolved material requirement as an open question instead of guessing.
+- When a response includes action capability DTOs, use their action flags to guide UI visibility or enabled state. They do not replace backend authorization.
+- A UI plan maps approved Story criteria and the API contract to implementation work; it does not add requirements.
+- Prototypes are optional and help resolve unclear flows. Treat unapproved details as proposals. After approval, record the resulting requirements in the owning PRD and Story; a mockup alone is not a requirement.
+
 ## Responsive layout
 
 - **Mobile (< 768px):** Use a four-column layout, 1rem margins and gutters, edge-to-edge ingredient rows, and bottom-positioned primary actions.
@@ -66,6 +77,7 @@ Password recovery is a separate feature slice that extends the shared authentica
 - **Cook mode:** Provide a high-contrast, full-screen cooking view with enlarged instructions, ingredient callouts, and gesture-friendly previous/next controls.
 - **Timers:** Render recognized time references as interactive controls that can start a countdown.
 - **Actions:** Distinguish primary, secondary, and active timer/cook-mode actions through color and shape.
+- **Confirmation dialogs:** Use a shared, app-styled dialog for destructive actions; do not use browser-native confirm or prompt dialogs.
 
 ## Interaction details described by the design reference
 
@@ -79,7 +91,6 @@ These interactions are design-reference proposals; confirm their MVP product sco
 ## Open UI decisions
 
 - Resolve differences between the design reference's token values and its prose descriptions before treating either as canonical.
-- Define screen-level flows, loading, empty, and error states.
-- Specify accessibility requirements, including keyboard and assistive-technology behavior.
+- Resolve feature-specific flows and accessibility requirements in the relevant Story before approving its UI plan. Do not assume an accessibility conformance level that has not been approved.
 
 The Profile feature and detailed designs for the landing-page feature sections remain separate UI work. Password recovery is in MVP scope and is defined above as a separate slice that extends the authentication dialog.

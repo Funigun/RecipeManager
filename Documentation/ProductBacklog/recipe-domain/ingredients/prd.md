@@ -45,6 +45,8 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 
 - **R-33 — Ingredient classification categories** *(Entities: Ingredient, classification category, shopping-list category; Source: D-33)*
   - Ingredient classification categories and shopping-list categories are separate concepts and catalogs.
+  - The global classification-category catalog is maintained by administrators.
+  - Category names are required, are at most 100 characters, and are unique using case-insensitive comparison.
 
 ## User stories
 
@@ -105,6 +107,27 @@ As an administrator, I want to maintain global ingredient conversions so that qu
 - **AC-07:** Given an administrator defines a conversion for a global ingredient, when the conversion is used, then it maps an alternate unit directly to that ingredient's primary unit; if the units belong to different groups, the conversion is specific to that ingredient.
 
 **Related domain rules:** R-05, R-07, R-26 (Units)
+
+### US-21 — Maintain global ingredient classification categories
+As an administrator, I want to maintain global ingredient classification categories so that ingredients can be classified consistently.
+
+**Acceptance criteria**
+- **AC-48:** Given an administrator adds a classification category, when an ingredient is classified, then the new category is available for assignment and remains separate from shopping-list categories.
+- **AC-49:** Given a category is renamed, when the change is saved, then its existing ingredient assignments remain attached to that category.
+- **AC-50:** Given a category has no ingredient assignments, when an administrator deletes it, then it is removed from the global catalog; if any global or private ingredient uses it, deletion is blocked and the reason is shown.
+- **AC-51:** Given a user is not an administrator, when they access the global classification catalog, then they cannot add, rename, or delete categories.
+- **AC-52:** Given an administrator adds or edits a category, when the inline row is opened, then Save applies the change and Cancel leaves the catalog unchanged.
+- **AC-53:** Given an administrator views the catalog, when they filter, sort, or page through categories, then name filtering works, the name header toggles A–Z/Z–A, and bottom controls provide page sizes of 5, 10, and 20 with Previous/Next navigation.
+- **AC-54:** Given an administrator adds or renames a category, when its name is empty, longer than 100 characters, or duplicates another category using case-insensitive comparison, then saving is rejected and the validation reason is shown.
+
+**Related domain rules:** R-33
+
+## UI and UX needs
+
+- The Admin Panel shows the global ingredient-classification catalog in a table. Add and edit use inline rows with Save and Cancel. Row actions use icons with accessible names.
+- Admins can add, rename, and delete categories. Deletion uses a shared, app-styled confirmation dialog, not a browser-native prompt. If a category is assigned to any global or private ingredient, deletion is blocked and the reason is shown.
+- The table filters by category name, sorts A–Z/Z–A through the name-column header and direction icon, and has bottom pagination with page sizes 5, 10, and 20 plus Previous/Next controls.
+- Classification categories remain separate from shopping-list categories. New entries are available for ingredient classification.
 
 ## Impact on existing system
 The current `Ingredient` model includes nutritional values, a base unit, an optional shopping-list category, package information, ingredient-level unit conversions, classification categories, and recipe links. The target introduces global and private catalog ownership, optional private-to-global mapping, global ingredient conversions, and a required shopping-list category for ingredients without preparation recipes. Ingredient classification categories remain distinct from shopping-list categories. Package information and ingredient-level nutrition are removed; each ingredient has a primary unit, and a mapped private ingredient uses its global ingredient's primary unit and conversions. Ingredients referenced by recipes are archived rather than permanently deleted, preserving existing recipe references while preventing new references. See [Shopping Lists](../shopping-lists/prd.md#domain-rules) for shopping-list categories and [Recipes](../recipes/prd.md) for recipe-owned nutrition.

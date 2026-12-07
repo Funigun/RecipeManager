@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopping-list categories | Recipe Manager</title>
+  <style>
+    :root{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#161c27;background:#f9f9ff;--green:#0f5238;--line:#bfc9c1;--panel:#fff;--muted:#58645d;--soft:#f1f3ff;--warn:#fff3dc}
+    *{box-sizing:border-box}body{margin:0}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}aside{background:#fff;border-right:1px solid var(--line);padding:24px 16px}
+    .brand{font-weight:700;color:var(--green);font-size:20px;margin-bottom:32px}.nav-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    nav a{display:block;color:#27342d;text-decoration:none;padding:11px 12px;border-radius:8px;margin:4px 0}nav a.active{background:#e8eeff;color:var(--green);font-weight:700}
+    main{padding:32px;max-width:1250px;width:100%;margin:auto}.crumb{color:var(--muted);font-size:14px;margin-bottom:24px}.head{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px}
+    h1{font-size:30px;margin:0 0 8px}h2{font-size:18px;margin:0}p{margin:0;color:var(--muted);line-height:1.55}.badge{background:var(--warn);color:#704b00;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;height:max-content;white-space:nowrap}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.toolbar{display:flex;align-items:end;gap:12px;margin:20px 0 14px}.filter{max-width:350px;flex:1}
+    label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,select{width:100%;padding:10px;border:1px solid #9aa79e;border-radius:7px;background:white;font:inherit;color:#161c27}
+    .button{border:1px solid var(--green);border-radius:8px;background:var(--green);color:white;padding:10px 14px;font:inherit;font-weight:700;white-space:nowrap}.button.secondary{background:white;color:var(--green)}
+    .action{width:34px;height:34px;border:1px solid var(--line);background:#fff;color:var(--green);border-radius:6px;font:inherit;font-weight:700;cursor:pointer}.action:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:6px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    th,td{padding:12px 10px;border-bottom:1px solid #e3e8e4}th:first-child,td:first-child{width:48%}th:nth-child(2),td:nth-child(2){width:18%}th:last-child,td:last-child{width:34%}
+    tr:last-child td{border-bottom:0}.sort-button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-transform:inherit;letter-spacing:inherit;padding:0;cursor:pointer}
+    .inline-form td{background:#f7faf8}.row-input{padding:8px}.hint{font-size:12px;color:var(--muted);margin-top:5px}.move-controls{display:flex;gap:6px}
+    .callout{background:var(--soft);border-radius:8px;padding:12px;margin:14px 0 0;font-size:13px;line-height:1.5}.system{font-size:12px;color:var(--muted)}
+    .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #e3e8e4;font-size:13px;color:var(--muted)}
+    .pager-controls{display:flex;align-items:center;gap:8px}.pager select{width:auto;padding:7px}.pager .action{width:auto;padding:5px 9px}
+    .dialog-backdrop{position:fixed;inset:0;background:#11182780;display:none;align-items:center;justify-content:center;padding:20px;z-index:2}.dialog-backdrop.open{display:flex}
+    .dialog{background:white;border-radius:12px;padding:22px;max-width:450px;width:100%;box-shadow:0 16px 48px #0003}.dialog h2{margin-bottom:10px}.dialog p{margin-bottom:20px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}.nav-title{display:none}nav a{white-space:nowrap}main{padding:20px}}
+    @media(max-width:560px){.head{display:block}.badge{display:inline-block;margin-top:12px}.card{padding:14px}.toolbar{align-items:stretch;flex-direction:column}.filter{max-width:none}.mode{margin-left:0}.pager{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside><div class="brand">Recipe Manager</div><div class="nav-title">Admin panel</div><nav aria-label="Admin catalog navigation"><a href="#">Overview</a><a href="#">Units</a><a href="#">Ingredient categories</a><a class="active" href="#">Shopping-list categories</a><a href="#">Meal categories</a></nav></aside>
+    <main>
+      <div class="crumb">Admin Panel / Shopping-list categories</div>
+      <header class="head"><div><h1>Shopping-list categories</h1><p>Manage categories and their default order in generated shopping lists.</p></div><span class="badge">Exploration prototype</span></header>
+      <section class="card" aria-labelledby="category-title">
+        <h2 id="category-title">Categories</h2>
+        <div class="toolbar">
+          <div class="filter"><label for="filter">Filter categories</label><input id="filter" type="search" placeholder="Search by name"></div>
+          <button class="button" id="add-button" type="button">Add category</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th><button class="sort-button" id="sort-name" type="button">Category name <span id="name-sort-icon">↕</span></button></th><th><button class="sort-button" id="sort-position" type="button">Position <span id="position-sort-icon">↑</span></button></th><th>Actions</th></tr></thead>
+            <tbody id="category-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="page-summary">Showing 1–3 of 3 categories</span>
+          <div class="pager-controls">
+            <label for="page-size">Rows per page</label>
+            <select id="page-size" aria-label="Rows per page"><option>5</option><option>10</option><option>20</option></select>
+            <button class="action" id="previous-page" type="button" aria-label="Previous page" disabled>‹</button>
+            <span id="page-number">1 / 1</span>
+            <button class="action" id="next-page" type="button" aria-label="Next page" disabled>›</button>
+          </div>
+        </div>
+        <div class="callout">The default order is saved by position. Sorting by category name changes only this table view; move controls are available when sorted by default order, ascending. “Dishes” is system-managed and is not part of this catalog.</div>
+      </section>
+    </main>
+  </div>
+  <div class="dialog-backdrop" id="delete-dialog" role="presentation">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+      <h2 id="dialog-title">Delete category?</h2>
+      <p id="dialog-message"></p>
+      <div class="dialog-actions"><button class="button secondary" id="cancel-delete" type="button">Cancel</button><button class="button" id="confirm-delete" type="button">Delete category</button></div>
+    </section>
+  </div>
+  <script>
+    const categories = [
+      { name: "Produce", assigned: 8, position: 1 },
+      { name: "Dairy", assigned: 3, position: 2 },
+      { name: "Pantry", assigned: 0, position: 3 }
+    ];
+    const rows = document.getElementById("category-rows");
+    const filter = document.getElementById("filter");
+    const sortName = document.getElementById("sort-name");
+    const sortPosition = document.getElementById("sort-position");
+    const pageSize = document.getElementById("page-size");
+    const dialog = document.getElementById("delete-dialog");
+    let sortField = "position";
+    let sortAscending = true;
+    let editingName = null;
+    let adding = false;
+    let pendingDelete = null;
+    let currentPage = 1;
+
+    function visibleCategories() {
+      const matching = categories.filter(category => category.name.toLowerCase().includes(filter.value.trim().toLowerCase()));
+      return matching.sort((a, b) => {
+        const comparison = sortField === "name" ? a.name.localeCompare(b.name) : a.position - b.position;
+        return comparison * (sortAscending ? 1 : -1);
+      });
+    }
+
+    function render() {
+      const matching = visibleCategories();
+      const limit = Number(pageSize.value);
+      const pageCount = Math.max(1, Math.ceil(matching.length / limit));
+      currentPage = Math.min(currentPage, pageCount);
+      const start = (currentPage - 1) * limit;
+      const shown = matching.slice(start, start + limit);
+      rows.innerHTML = "";
+
+      if (adding) {
+        rows.insertAdjacentHTML("beforeend", `<tr class="inline-form"><td><input class="row-input" id="new-name" aria-label="New category name" placeholder="Category name"></td><td>—</td><td><div class="actions"><button class="action" type="button" data-action="save-new" aria-label="Save category">✓</button><button class="action" type="button" data-action="cancel-new" aria-label="Cancel adding category">×</button></div></td></tr>`);
+      }
+
+      shown.forEach((category, index) => {
+        const isEditing = editingName === category.name;
+        const order = category.position;
+        const canMove = sortField === "position" && sortAscending;
+        rows.insertAdjacentHTML("beforeend", isEditing
+          ? `<tr class="inline-form"><td><input class="row-input" id="edit-name" aria-label="Edit category name" value="${escapeHtml(category.name)}"></td><td>${order}</td><td><div class="actions"><button class="action" type="button" data-action="save-edit" aria-label="Save category">✓</button><button class="action" type="button" data-action="cancel-edit" aria-label="Cancel editing category">×</button></div></td></tr>`
+          : `<tr><td>${escapeHtml(category.name)}</td><td>${order}</td><td><div class="actions"><button class="action" type="button" data-action="edit" data-name="${escapeHtml(category.name)}" aria-label="Edit ${escapeHtml(category.name)}">✎</button><button class="action" type="button" data-action="up" data-name="${escapeHtml(category.name)}" aria-label="Move ${escapeHtml(category.name)} up" ${!canMove || order === 1 ? "disabled" : ""}>↑</button><button class="action" type="button" data-action="down" data-name="${escapeHtml(category.name)}" aria-label="Move ${escapeHtml(category.name)} down" ${!canMove || order === categories.length ? "disabled" : ""}>↓</button><button class="action" type="button" data-action="delete" data-name="${escapeHtml(category.name)}" aria-label="Delete ${escapeHtml(category.name)}">×</button></div></td></tr>`);
+      });
+
+      if (!shown.length && !adding) rows.innerHTML = `<tr><td colspan="3">No categories match this filter.</td></tr>`;
+      document.getElementById("page-summary").textContent = `Showing ${shown.length ? start + 1 : 0}–${start + shown.length} of ${matching.length} matching categories (${categories.length} total)`;
+      document.getElementById("page-number").textContent = `${currentPage} / ${pageCount}`;
+      document.getElementById("previous-page").disabled = currentPage === 1;
+      document.getElementById("next-page").disabled = currentPage === pageCount;
+      document.getElementById("name-sort-icon").textContent = sortField === "name" ? (sortAscending ? "↑" : "↓") : "↕";
+      document.getElementById("position-sort-icon").textContent = sortField === "position" ? (sortAscending ? "↑" : "↓") : "↕";
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+    }
+
+    function saveName(inputId, previousName = null) {
+      const input = document.getElementById(inputId);
+      const name = input.value.trim();
+      if (!name) {
+        input.setCustomValidity("Enter a category name.");
+        input.reportValidity();
+        return;
+      }
+      if (categories.some(category => category.name.toLowerCase() === name.toLowerCase() && category.name !== previousName)) {
+        input.setCustomValidity("A category with this name already exists.");
+        input.reportValidity();
+        return;
+      }
+      if (previousName === null) categories.push({ name, assigned: 0, position: categories.length + 1 });
+      else categories.find(category => category.name === previousName).name = name;
+      adding = false;
+      editingName = null;
+      render();
+    }
+
+    document.getElementById("add-button").addEventListener("click", () => { adding = true; editingName = null; render(); document.getElementById("new-name").focus(); });
+    filter.addEventListener("input", () => { currentPage = 1; render(); });
+    pageSize.addEventListener("change", () => { currentPage = 1; render(); });
+    document.getElementById("previous-page").addEventListener("click", () => { currentPage--; render(); });
+    document.getElementById("next-page").addEventListener("click", () => { currentPage++; render(); });
+    sortName.addEventListener("click", () => { if (sortField === "name") sortAscending = !sortAscending; else { sortField = "name"; sortAscending = true; } currentPage = 1; render(); });
+    sortPosition.addEventListener("click", () => { if (sortField === "position") sortAscending = !sortAscending; else { sortField = "position"; sortAscending = true; } currentPage = 1; render(); });
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      const name = button.dataset.name;
+      if (action === "save-new") saveName("new-name");
+      if (action === "cancel-new") { adding = false; render(); }
+      if (action === "save-edit") saveName("edit-name", editingName);
+      if (action === "cancel-edit") { editingName = null; render(); }
+      if (action === "edit") { editingName = name; adding = false; render(); }
+      if (action === "delete") {
+        pendingDelete = categories.find(category => category.name === name);
+        const blocked = pendingDelete.assigned > 0;
+        document.getElementById("dialog-title").textContent = blocked ? "Category is in use" : "Delete category?";
+        document.getElementById("dialog-message").textContent = blocked
+          ? `${name} is assigned to ${pendingDelete.assigned} items and cannot be deleted.`
+          : `Delete ${name}? This action cannot be undone.`;
+        document.getElementById("confirm-delete").hidden = blocked;
+        dialog.classList.add("open");
+      }
+      if (action === "up" || action === "down") {
+        const category = categories.find(item => item.name === name);
+        const targetPosition = action === "up" ? category.position - 1 : category.position + 1;
+        const target = categories.find(item => item.position === targetPosition);
+        [category.position, target.position] = [target.position, category.position];
+        render();
+      }
+    });
+    rows.addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.target.id === "new-name") saveName("new-name");
+      if (event.key === "Enter" && event.target.id === "edit-name") saveName("edit-name", editingName);
+    });
+    document.getElementById("cancel-delete").addEventListener("click", () => { dialog.classList.remove("open"); pendingDelete = null; });
+    document.getElementById("confirm-delete").addEventListener("click", () => {
+      if (pendingDelete && pendingDelete.assigned === 0) {
+        categories.splice(categories.indexOf(pendingDelete), 1);
+        categories.sort((a, b) => a.position - b.position).forEach((category, index) => { category.position = index + 1; });
+      }
+      dialog.classList.remove("open");
+      pendingDelete = null;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

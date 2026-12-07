@@ -88,12 +88,11 @@ The target unit is identified by the route `unitId`; it must belong to a `Group`
 - Add (`DeleteUnitCommand`): `MustNotBeCurrentGroupReference(dbContext, message)` — fails with `"Cannot delete a group's reference unit; replace it first"` if the target unit is its group's current reference.
 - Add (`DeleteUnitCommand`): `MustNotBeReferencedByIngredientsOrRecipes(dbContext, message)` — fails with `"Cannot delete a unit that is in use"` if any ingredient (global/private) or recipe ingredient/basis references the unit. Delete is blocked, no cascade.
 
-## HATEOAS links
-
-Unchanged from today's pattern — no link/action depends on `IsReferenceUnit` or `Group`:
-- `CollectionActionDto.CanAdd` = current user has Admin role.
-- `ItemActionDto.CanView` = always `true`; `CanEdit`/`CanDelete` = current user has Admin role.
-- `ReplaceGroupReferenceUnitResponse` carries no separate action flags; it reuses the same Admin-gated access as the mutation endpoint that produced it.
+## Action DTOs
+- The collection response's `CollectionActionDto.CanAdd` is true for Admin users.
+- Item responses use `ItemActionDto`: `CanView` is always true; `CanEdit` and `CanDelete` are true for Admin users.
+- These flags guide which UI actions are available; backend authorization remains authoritative.
+- `ReplaceGroupReferenceUnitResponse` has no action DTO; the operation remains Admin-only.
 
 ## Error cases
 

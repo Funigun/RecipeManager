@@ -39,8 +39,19 @@ As an administrator, I want to maintain global unit groups and their reference u
 
 **Acceptance criteria**
 - **AC-24:** Given units belong to the same group, when their conversions are defined, then exactly one unit in the group is its reference with factor `1`; every factor has at most 2 decimal places; for every other unit, `1 current unit = factor reference units`, and conversion to the reference multiplies by the factor; the unit catalog does not define conversions between different groups.
+- **AC-44:** Given an administrator opens the unit catalog, when units are displayed, then they appear in separate Weight, Volume, and Quantity sections; each table shows unit name, conversion factor, and reference status with consistent column widths, and action icons have accessible names.
+- **AC-45:** Given an administrator adds or edits a unit, when the form opens, then it appears in a modal and exposes the fields defined by the approved Units contract; validation failures are shown to the administrator.
+- **AC-46:** Given an administrator replaces a group's reference unit, when the guided flow is used, then it collects a new factor for every other unit in the group, presents the factors for review before confirmation, and refreshes the group with the result.
+- **AC-47:** Given an administrator attempts to delete a reference or in-use unit, when deletion is rejected, then the UI shows the returned reason.
 
 **Related domain rules:** R-06, R-26
+
+## UI and UX needs
+
+- The Admin Panel presents Weight, Volume, and Quantity in separate sections. Each section uses a table with the same column layout and shows each unit's name, conversion factor, and reference status.
+- Add and edit forms open in modal dialogs. Row actions use icons with accessible names.
+- Replacing a reference unit uses a guided dialog: enter a new factor for every other unit in the group, review the factors, then confirm. The current reference is not demoted through ordinary edit.
+- Show clear validation and deletion errors, including attempts to delete a reference or in-use unit.
 
 ## Impact on existing system
 The current `Unit` model has a unit group, base-unit flag, primary-unit reference, and conversion factor. Units become global. Each group has one reference unit, and within-group conversion factors are relative to it. Cross-group conversions are specific to a global ingredient and map an alternate unit to its primary unit; see [Ingredients](../ingredients/prd.md#domain-rules).

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meal categories | Recipe Manager</title>
+  <style>
+    :root{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#161c27;background:#f9f9ff;--green:#0f5238;--line:#bfc9c1;--panel:#fff;--muted:#58645d;--soft:#f1f3ff;--warn:#fff3dc}
+    *{box-sizing:border-box}body{margin:0}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}aside{background:#fff;border-right:1px solid var(--line);padding:24px 16px}
+    .brand{font-weight:700;color:var(--green);font-size:20px;margin-bottom:32px}.nav-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    nav a{display:block;color:#27342d;text-decoration:none;padding:11px 12px;border-radius:8px;margin:4px 0}nav a.active{background:#e8eeff;color:var(--green);font-weight:700}
+    main{padding:32px;max-width:1250px;width:100%;margin:auto}.crumb{color:var(--muted);font-size:14px;margin-bottom:24px}.head{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px}
+    h1{font-size:30px;margin:0 0 8px}h2{font-size:18px;margin:0 0 16px}p{margin:0;color:var(--muted);line-height:1.55}.badge{background:var(--warn);color:#704b00;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;height:max-content;white-space:nowrap}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.toolbar{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.filter{width:min(360px,100%)}
+    label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,select{width:100%;padding:10px;border:1px solid #9aa79e;border-radius:7px;background:white;font:inherit;color:#161c27}
+    .button{border:1px solid var(--green);border-radius:8px;background:var(--green);color:white;padding:10px 14px;font:inherit;font-weight:700}.button.secondary{background:white;color:var(--green)}
+    .table-scroll{overflow-x:auto}table{width:100%;min-width:520px;table-layout:fixed;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    th,td{padding:13px 10px;border-bottom:1px solid #e3e8e4}tr:last-child td{border-bottom:0}th:first-child,td:first-child{width:72%}th:last-child,td:last-child{width:28%}
+    .sort-button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-transform:inherit;letter-spacing:inherit;padding:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+    .sort-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .icon-button{width:36px;height:36px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);cursor:pointer}.icon-button:hover{background:var(--soft)}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.row-actions{display:flex;gap:8px}
+    .inline-input{min-width:200px}.callout{background:var(--soft);border-radius:8px;padding:12px;margin:14px 0;font-size:13px;line-height:1.5}.alert{background:var(--warn);border-left:4px solid #d59b24;padding:12px;border-radius:6px;font-size:13px;line-height:1.5;margin:12px 0}
+    .dialog-backdrop{position:fixed;inset:0;background:#161c2770;display:none;align-items:center;justify-content:center;padding:14px;z-index:2}.dialog-backdrop.open{display:flex}
+    .dialog{width:min(440px,100%);border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--panel);color:#161c27;box-shadow:0 12px 32px #1b433026}.dialog h2{margin:0 0 12px}.dialog p{margin:0 0 20px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}.nav-title{display:none}nav a{white-space:nowrap}main{padding:20px}}
+    @media(max-width:560px){.head{display:block}.badge{display:inline-block;margin-top:12px}.card{padding:14px}.toolbar{align-items:stretch;flex-direction:column}.filter{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside><div class="brand">Recipe Manager</div><div class="nav-title">Admin panel</div><nav aria-label="Admin catalog navigation"><a href="#">Overview</a><a href="#">Units</a><a href="#">Ingredient categories</a><a href="#">Shopping-list categories</a><a class="active" href="#">Meal categories</a></nav></aside>
+    <main>
+      <div class="crumb">Admin Panel / Meal categories</div>
+      <header class="head"><div><h1>Meal categories</h1><p>Manage the global categories regular users can assign when planning meals.</p></div><span class="badge">Exploration prototype</span></header>
+      <section class="card">
+        <div class="toolbar">
+          <div class="filter"><label for="filter">Filter by name</label><input id="filter" type="search" placeholder="Search categories"></div>
+          <button id="add-category" class="button" type="button">Add category</button>
+        </div>
+        <div class="table-scroll"><table><colgroup><col style="width:72%"><col style="width:28%"></colgroup>
+          <thead><tr><th><button id="sort-name" class="sort-button" type="button" aria-label="Sort by category name ascending">Category name<svg class="sort-icon" aria-hidden="true" viewBox="0 0 24 24"><path id="sort-arrow" d="m6 14 6-6 6 6"/></svg></button></th><th>Actions</th></tr></thead>
+          <tbody id="category-rows"></tbody>
+        </table></div>
+        <div id="message" class="alert" role="status" hidden></div>
+        <div class="callout">Categories added here become available to regular users for meal planning. Sample categories are illustrative. Filtering and sorting follow the shared category-table proposal.</div>
+      </section>
+    </main>
+  </div>
+  <div class="dialog-backdrop" id="delete-confirmation" role="presentation">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <h2 id="delete-title">Delete category?</h2>
+      <p id="delete-description"></p>
+      <div class="dialog-actions"><button id="cancel-delete" class="button secondary" type="button">Cancel</button><button id="confirm-delete" class="button" type="button">Delete category</button></div>
+    </section>
+  </div>
+  <script>
+    const categories = [
+      { id: 1, name: "Breakfast", inUse: true },
+      { id: 2, name: "Lunch", inUse: true },
+      { id: 3, name: "Dinner", inUse: true },
+      { id: 4, name: "Snack", inUse: false },
+      { id: 5, name: "Brunch", inUse: false },
+      { id: 6, name: "Dessert", inUse: false }
+    ];
+    let nextId = 7;
+    let adding = false;
+    let editingId = null;
+    let sortDirection = "asc";
+    let deletingId = null;
+    const rows = document.getElementById("category-rows");
+    const message = document.getElementById("message");
+    const deleteDialog = document.getElementById("delete-confirmation");
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.hidden = false;
+    }
+
+    function makeIconButton(label, path, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "icon-button";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.addEventListener("click", action);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shape.setAttribute("d", path);
+      svg.append(shape);
+      button.append(svg);
+      return button;
+    }
+
+    function makeEditRow(category, isNew) {
+      const row = document.createElement("tr");
+      const nameCell = document.createElement("td");
+      const actionCell = document.createElement("td");
+      const input = document.createElement("input");
+      input.className = "inline-input";
+      input.setAttribute("aria-label", isNew ? "New category name" : "Edit category name");
+      input.value = isNew ? "" : category.name;
+      nameCell.append(input);
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "button";
+      save.textContent = "Save";
+      save.addEventListener("click", () => {
+        if (isNew) categories.unshift({ id: nextId++, name: input.value, inUse: false });
+        else category.name = input.value;
+        adding = false;
+        editingId = null;
+        message.hidden = true;
+        render();
+      });
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "button secondary";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", () => {
+        adding = false;
+        editingId = null;
+        message.hidden = true;
+        render();
+      });
+      actions.append(save, cancel);
+      actionCell.append(actions);
+      row.append(nameCell, actionCell);
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") save.click();
+        if (event.key === "Escape") cancel.click();
+      });
+      return row;
+    }
+
+    function makeCategoryRow(category) {
+      if (editingId === category.id) return makeEditRow(category, false);
+      const row = document.createElement("tr");
+      const nameCell = document.createElement("td");
+      const actionCell = document.createElement("td");
+      nameCell.textContent = category.name;
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      actions.append(
+        makeIconButton("Edit " + category.name, "m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z", () => {
+          editingId = category.id;
+          message.hidden = true;
+          render();
+        }),
+        makeIconButton("Delete " + category.name, "M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3", () => {
+          deletingId = category.id;
+          const blocked = category.inUse;
+          document.getElementById("delete-title").textContent = blocked ? "Category is in use" : "Delete category?";
+          document.getElementById("delete-description").textContent = blocked
+            ? category.name + " is assigned to one or more meal plans and cannot be deleted."
+            : "Delete " + category.name + "? This action cannot be undone.";
+          document.getElementById("confirm-delete").hidden = blocked;
+          deleteDialog.classList.add("open");
+        })
+      );
+      actionCell.append(actions);
+      row.append(nameCell, actionCell);
+      return row;
+    }
+
+    function render() {
+      const filter = document.getElementById("filter").value.trim().toLocaleLowerCase();
+      const matching = categories
+        .filter(category => category.name.toLocaleLowerCase().includes(filter))
+        .sort((left, right) => left.name.localeCompare(right.name) * (sortDirection === "asc" ? 1 : -1));
+      rows.replaceChildren();
+      if (adding) rows.append(makeEditRow(null, true));
+      if (matching.length === 0 && !adding) {
+        const empty = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 2;
+        cell.textContent = "No matching categories.";
+        empty.append(cell);
+        rows.append(empty);
+      }
+      for (const category of matching) rows.append(makeCategoryRow(category));
+      document.getElementById("sort-name").setAttribute("aria-label", "Sort by category name " + (sortDirection === "asc" ? "ascending" : "descending"));
+      document.getElementById("sort-arrow").setAttribute("d", sortDirection === "asc" ? "m6 14 6-6 6 6" : "m6 10 6 6 6-6");
+    }
+
+    document.getElementById("add-category").addEventListener("click", () => {
+      adding = true;
+      editingId = null;
+      message.hidden = true;
+      render();
+      rows.querySelector("input")?.focus();
+    });
+    document.getElementById("filter").addEventListener("input", render);
+    document.getElementById("sort-name").addEventListener("click", () => { sortDirection = sortDirection === "asc" ? "desc" : "asc"; render(); });
+    document.getElementById("cancel-delete").addEventListener("click", () => { deletingId = null; deleteDialog.classList.remove("open"); });
+    document.getElementById("confirm-delete").addEventListener("click", () => {
+      const category = categories.find(item => item.id === deletingId);
+      if (!category || category.inUse) return;
+      categories.splice(categories.indexOf(category), 1);
+      deleteDialog.classList.remove("open");
+      deletingId = null;
+      showMessage("Category deleted.");
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

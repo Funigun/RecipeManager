@@ -19,7 +19,10 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - Meal planning uses an admin-maintained global standard catalog of meal categories, including categories such as breakfast, lunch, dinner, and snack.
 - **R-25 — Global category catalog ownership** *(Entities: Admin, user, meal category; Source: D-25)*
   - Admins create and maintain the global meal-category catalog.
-  - Regular users cannot modify the catalog.
+  - Regular users cannot create, rename, or delete entries in the catalog.
+
+- **R-53 — Meal-category deletion in use** *(Entities: Meal category, meal-plan entry; Source: User-approved catalog behavior)*
+  - A meal category cannot be deleted while one or more meal-plan entries reference it.
 
 ### Meal planning
 
@@ -49,9 +52,21 @@ As a user, I want to assign Dishes to meal categories on each day so that I can 
 As an administrator, I want to maintain the global meal-category catalog so that users share consistent categories.
 
 **Acceptance criteria**
-- **AC-23 (meal-category catalog):** Given an administrator adds a category to the global meal-category catalog, when a regular user selects a meal category, then the added category is available; regular users cannot add or modify entries in that catalog.
+- **AC-23 (meal-category catalog):** Given an administrator adds a category to the global meal-category catalog, when a regular user selects a meal category, then the added category is available; regular users cannot create, rename, or delete entries in that catalog.
+- **AC-55:** Given an administrator renames an existing meal category, when the change is saved, then the renamed category appears in the global catalog and is available for regular users to select.
+- **AC-56:** Given a meal category is not assigned to a meal-plan entry, when an administrator confirms its deletion, then the category is removed from the global catalog and is no longer available for selection.
+- **AC-57:** Given a meal category is assigned to one or more meal-plan entries, when an administrator attempts to delete it, then deletion is blocked, the category remains in the catalog, and the administrator sees a message that it is in use.
+- **AC-58:** Given an administrator views the global catalog, when the list is displayed, then all categories appear in one unpaged list sorted by name A–Z; the administrator can filter by name and toggle between A–Z and Z–A sorting.
+- **AC-59:** Given an administrator adds or renames a category, when editing it in the catalog, then the name is edited inline with Save and Cancel actions.
 
-**Related domain rules:** R-15, R-25
+**Related domain rules:** R-15, R-25, R-53
+
+## UI and UX needs
+
+- US-20 uses one admin catalog list without paging.
+- Admins add and rename categories inline with Save and Cancel actions.
+- The list supports filtering by category name and toggling name sort between A–Z and Z–A.
+- Deletion uses an app-styled confirmation dialog; categories assigned to meal-plan entries cannot be deleted, and the UI explains why.
 
 ## Impact on existing system
 The current `MealPlan` stores a timestamp and Recipe references without meal categories. The target uses one date-only plan per user per day, containing any number of Dish entries, each assigned to one global meal category and representing one serving. A Dish with associated Recipes identifies the selected preparation; nutrition behavior is defined in the [Dishes PRD](../dishes/prd.md).
