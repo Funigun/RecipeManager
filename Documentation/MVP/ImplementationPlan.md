@@ -336,7 +336,7 @@ Completed criteria:
 - Sessions: 2
 - Source: `maintain-global-meal-category-catalog.md`.
 - Invoke: fullstack sequence.
-- Implement admin CRUD and regular-user read/catalog dropdown.
+- Implement trimmed, case-insensitively unique, 100-character names through validation extensions under `RecipeManager.API/Features/Validation`; admin create/rename/soft-delete/restore; reference-safe hard-delete; and active-only regular-user catalog selection.
 
 ### M-02 — Meal plan backend
 

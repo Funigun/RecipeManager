@@ -22,7 +22,11 @@ public static class EndpointResultExtensions
 
             NotFoundError => TypedResults.Problem(
                 detail: "The requested resource was not found.",
-                statusCode: StatusCodes.Status404NotFound)
+                statusCode: StatusCodes.Status404NotFound),
+
+            ConflictError error => TypedResults.Problem(
+                detail: error.Detail,
+                statusCode: StatusCodes.Status409Conflict)
         };
     }
 }

@@ -13,6 +13,7 @@ This register records decisions and proposals that shape the MVP. The Specificat
   - [D-05: Archive ingredients referenced by recipes](#d-05-archive-ingredients-referenced-by-recipes)
 - [Meal Planning](#meal-planning)
   - [D-06: One date-only meal plan per user per day](#d-06-one-date-only-meal-plan-per-user-per-day)
+  - [D-20: Meal-category lifecycle](#d-20-meal-category-lifecycle)
 - [Dishes](#dishes)
   - [D-10: Dishes are first-class meal-planning items](#d-10-dishes-are-first-class-meal-planning-items)
   - [D-11: Dishes are user-owned](#d-11-dishes-are-user-owned)
@@ -176,6 +177,20 @@ This register records decisions and proposals that shape the MVP. The Specificat
 **Decision:** Each user has one meal plan per calendar day. The plan date has no time or timezone. Multiple entries may use the same global meal category. D-10 and D-13 define the assigned item and serving behavior.
 
 **Reason:** A day-level plan keeps planning simple while allowing a meal to contain multiple entries in one category.
+
+**Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
+
+### D-20: Meal-category lifecycle
+
+**Type:** Product / Domain
+
+**Status:** Approved
+
+**Context:** Administrators need to remove categories from active selection without invalidating historical meal plans, while retaining a controlled permanent-delete option.
+
+**Decision:** Meal-category names are required, trimmed before validation and storage, case-insensitively unique across active and soft-deleted categories, and limited to 100 characters. Admins may soft-delete any category. Soft-deleted categories remain valid for existing plan entries but cannot be selected for new entries. Admins may restore them. Hard deletion is allowed only when no plan entry references the category.
+
+**Reason:** This provides reversible catalog maintenance without breaking historical meal plans, while preserving the option to remove unused categories permanently.
 
 **Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 

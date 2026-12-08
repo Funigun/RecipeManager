@@ -3,6 +3,12 @@ using System.Text.Json.Serialization.Metadata;
 using FluentValidation;
 using Microsoft.Extensions.Caching.Hybrid;
 using RecipeManager.Api.Application.Abstractions;
+using RecipeManager.Api.Features.MealCategories.Command.CreateMealCategory;
+using RecipeManager.Api.Features.MealCategories.Command.HardDeleteMealCategory;
+using RecipeManager.Api.Features.MealCategories.Command.RestoreMealCategory;
+using RecipeManager.Api.Features.MealCategories.Command.SoftDeleteMealCategory;
+using RecipeManager.Api.Features.MealCategories.Query.GetMealCategories;
+using RecipeManager.Api.Features.MealCategories.Query.GetMealCategoriesForDropdown;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
 using RecipeManager.Api.Features.Units.Command.DeleteUnit;
 using RecipeManager.Api.Features.Units.Command.UpdateUnit;
@@ -65,6 +71,12 @@ try
                     .AddValidatorsFromAssembly(assembly);
 
     builder.Services.AddScoped<CreateUnitCommandHandler>();
+    builder.Services.AddScoped<CreateMealCategoryCommandHandler>();
+    builder.Services.AddScoped<SoftDeleteMealCategoryCommandHandler>();
+    builder.Services.AddScoped<RestoreMealCategoryCommandHandler>();
+    builder.Services.AddScoped<HardDeleteMealCategoryCommandHandler>();
+    builder.Services.AddScoped<GetMealCategoriesQueryHandler>();
+    builder.Services.AddScoped<GetMealCategoriesForDropdownQueryHandler>();
     builder.Services.AddScoped<DeleteUnitCommandHandler>();
     builder.Services.AddScoped<UpdateUnitCommandHandler>();
     builder.Services.AddScoped<GetAllUnitsQueryHandler>();
