@@ -1,5 +1,10 @@
 @page "/admin/units"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@attribute [Authorize(Roles = "Admin")]
+@inject IStringLocalizer<UnitsPage> Localizer
 
-<PageTitle>Units</PageTitle>
+<PageTitle>@Localizer["PageTitle"]</PageTitle>
 
-<PageHeading Title="Units" />
+<PageHeading Title="@Localizer["PageTitle"]" />
+<UnitsView />

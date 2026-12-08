@@ -16,8 +16,7 @@ public sealed record UpdateUnitRequest(
     string PluralName,
     string? PluralShortName,
     int Group,
-    bool IsBaseUnit,
-    Guid? PrimaryUnit,
+    bool IsReferenceUnit,
     decimal ConversionFactor)
 {
     internal void ApplyTo(Unit unit)
@@ -28,7 +27,7 @@ public sealed record UpdateUnitRequest(
             PluralName,
             PluralShortName,
             (UnitGroup)Group,
-            IsBaseUnit,
+            IsReferenceUnit,
             ConversionFactor);
     }
 }

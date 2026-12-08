@@ -2,14 +2,16 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Features.Units;
+using RecipeManager.Api.Features.Units.Query.GetAllUnits;
+using RecipeManager.Api.Features.Units.Query.GetPrimaryUnits;
+using RecipeManager.Api.Features.Units.Query.GetUnitById;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 using RecipeManager.Integration.Tests.Common.Users;
 using RecipeManager.Integration.Tests.CoreApi.TestFixtures;
-using RecipeManager.Api.Features.Units.Query.GetAllUnits;
-using RecipeManager.Api.Features.Units.Query.GetUnitById;
 
 namespace RecipeManager.Integration.Tests.CoreApi.Units;
 
+[Collection("Units")]
 [Trait("Core.Api", "Units")]
 public sealed class GetUnitsTests : BaseIntegrationTest
 {
@@ -45,6 +47,12 @@ public sealed class GetUnitsTests : BaseIntegrationTest
         Assert.NotNull(units);
         Assert.NotEmpty(units.Units);
         Assert.False(units.Actions.CanAdd);
+        Assert.DoesNotContain("\"primaryUnit\"", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"isBaseUnit\"", content, StringComparison.OrdinalIgnoreCase);
+        GetAllUnitsResponse gram = units.Units.Single(unit => unit.Name == "Gram");
+        Assert.Equal("Weight", gram.Group);
+        Assert.True(gram.IsReferenceUnit);
+        Assert.Equal(1m, gram.ConversionFactor);
         Assert.All(units.Units, unit =>
         {
             Assert.True(unit.Actions.CanView);
@@ -71,6 +79,8 @@ public sealed class GetUnitsTests : BaseIntegrationTest
         Assert.NotNull(units);
         Assert.NotEmpty(units.Units);
         Assert.True(units.Actions.CanAdd);
+        Assert.DoesNotContain("\"primaryUnit\"", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"isBaseUnit\"", content, StringComparison.OrdinalIgnoreCase);
         Assert.All(units.Units, unit =>
         {
             Assert.True(unit.Actions.CanView);
@@ -87,11 +97,15 @@ public sealed class GetUnitsTests : BaseIntegrationTest
         // Arrange
         ICurrentUser user = isAdmin ? UserMockFactory.CreateMockedAdmin() : UserMockFactory.CreateMockedUser();
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(user));
-        Guid unitId = (await DbContext.Units.AsNoTracking().FirstAsync(TestContext.Current.CancellationToken)).Id.Value;
+        Guid unitId = await DbContext.Units.AsNoTracking()
+            .Where(unit => unit.Name == "Gram")
+            .Select(unit => unit.Id.Value)
+            .SingleAsync(TestContext.Current.CancellationToken);
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync(UnitsGroup.UnitById(unitId), TestContext.Current.CancellationToken);
-        GetUnitByIdResponse? unit = await response.Content.ReadFromJsonAsync<GetUnitByIdResponse>(JsonOptions, TestContext.Current.CancellationToken);
+        string content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        GetUnitByIdResponse? unit = JsonSerializer.Deserialize<GetUnitByIdResponse>(content, JsonOptions);
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -99,6 +113,43 @@ public sealed class GetUnitsTests : BaseIntegrationTest
         Assert.True(unit.Actions.CanView);
         Assert.Equal(isAdmin, unit.Actions.CanEdit);
         Assert.Equal(isAdmin, unit.Actions.CanDelete);
+        Assert.Equal("Weight", unit.Group);
+        Assert.True(unit.IsReferenceUnit);
+        Assert.Equal(1m, unit.ConversionFactor);
+        Assert.DoesNotContain("\"primaryUnit\"", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"isBaseUnit\"", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task GetPrimaryUnits_ShouldReturn_OnlyReferenceUnitsAndExcludeGroupsWithoutOne()
+    {
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TokenMockFactory.GenerateJwtToken(UserMockFactory.CreateMockedUser()));
+
+        RecipeManager.Api.Domain.Units.Unit quantityReference = await DbContext.Units.SingleAsync(
+            unit => unit.Name == "Can",
+            TestContext.Current.CancellationToken);
+        quantityReference.IsReferenceUnit = false;
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        try
+        {
+            HttpResponseMessage response = await HttpClient.GetAsync(UnitsGroup.PrimaryUnitsRoute, TestContext.Current.CancellationToken);
+            response.EnsureSuccessStatusCode();
+            GetPrimaryUnitsResponse[]? units = await response.Content.ReadFromJsonAsync<GetPrimaryUnitsResponse[]>(JsonOptions, TestContext.Current.CancellationToken);
+
+            Assert.NotNull(units);
+            Assert.DoesNotContain(units, unit => unit.UnitId == quantityReference.Id.Value);
+            HashSet<Guid> referenceUnitIds = await DbContext.Units.AsNoTracking()
+                .Where(unit => unit.IsReferenceUnit)
+                .Select(unit => unit.Id.Value)
+                .ToHashSetAsync(TestContext.Current.CancellationToken);
+            Assert.True(referenceUnitIds.SetEquals(units.Select(unit => unit.UnitId)));
+        }
+        finally
+        {
+            quantityReference.IsReferenceUnit = true;
+            await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
     }
 
     [Fact]

@@ -143,9 +143,9 @@ This register records decisions and proposals that shape the MVP. The Specificat
 
 **Context:** Shopping-list quantities need consistent normalization without assuming every unit-group relationship applies to every ingredient.
 
-**Decision:** Units are global. Each unit group has one reference unit whose conversion factor is exactly `1`. Conversion factors are decimals with at most 2 decimal places. A non-reference factor means `1 current unit = ConversionFactor reference units`; conversion to the reference unit multiplies the amount by the factor. For example, kilogram has factor `1000` when gram is the reference. Conversions across groups are specific to a global ingredient and map an alternate unit directly to its primary unit. A mapped private ingredient uses its global ingredient's primary unit and conversions; an unmapped private ingredient has no alternate-unit conversions.
+**Decision:** Units are global. Each unit group has at most one reference unit, whose conversion factor is exactly `1`; a group may temporarily have no reference unit. Administrators can demote and promote reference units through ordinary unit updates, provided no second reference is active in the group. Conversion factors are decimals with at most 2 decimal places. A non-reference factor means `1 current unit = ConversionFactor reference units`; conversion to the reference unit multiplies the amount by the factor. For example, kilogram has factor `1000` when gram is the reference. Conversions across groups are specific to a global ingredient and map an alternate unit directly to its primary unit. A mapped private ingredient uses its global ingredient's primary unit and conversions; an unmapped private ingredient has no alternate-unit conversions.
 
-**Reason:** A single direction and fixed reference factor remove ambiguity while ingredient-specific conversions avoid assuming universal conversions across groups.
+**Reason:** A single direction and fixed reference factor remove ambiguity. Allowing zero reference units simplifies initial setup and reference changes without requiring a separate endpoint, while the one-reference maximum prevents ambiguity. Ingredient-specific conversions avoid assuming universal conversions across groups.
 
 **Related:** [MVP Specification](Specification.md); [MVP Domain](Domain.md).
 

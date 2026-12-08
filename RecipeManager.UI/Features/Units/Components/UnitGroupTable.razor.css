@@ -1,0 +1,142 @@
+.unit-group {
+    background: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 12px;
+    margin: 0;
+    padding: 1.25rem;
+}
+
+.unit-group-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.unit-group-heading h2 {
+    color: var(--mud-palette-primary);
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+.unit-group-empty {
+    padding: 1rem 0;
+}
+
+.unit-table-wrap {
+    overflow-x: auto;
+}
+
+.unit-table {
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    min-width: 700px;
+    table-layout: fixed;
+    width: 100%;
+}
+
+.unit-table th,
+.unit-table td {
+    border-bottom: 1px solid color-mix(in srgb, var(--mud-palette-divider) 65%, transparent);
+    padding: 0.75rem 0.5625rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.unit-table th {
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.unit-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.unit-name-column {
+    width: 32%;
+}
+
+.unit-factor-column {
+    width: 16%;
+}
+
+.unit-reference-column {
+    width: 18%;
+}
+
+.unit-actions-column {
+    width: 34%;
+}
+
+.unit-actions {
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+.unit-actions ::deep .mud-icon-button {
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 8px;
+    height: 36px;
+    width: 36px;
+}
+
+.unit-reference-badge {
+    background: var(--mud-palette-success-lighten);
+    border-radius: 999px;
+    color: var(--mud-palette-success-darken);
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+}
+
+.unit-mobile-list {
+    display: none;
+}
+
+.visually-hidden {
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+@media (max-width: 600px) {
+    .unit-group {
+        padding: 0.875rem;
+    }
+
+    .unit-group-heading {
+        align-items: center;
+    }
+
+    .unit-table-wrap {
+        display: none;
+    }
+
+    .unit-mobile-list {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .unit-card {
+        align-items: center;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: var(--mud-default-borderradius);
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem;
+    }
+
+    .unit-card-details {
+        display: grid;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+}

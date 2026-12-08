@@ -8,45 +8,6 @@ namespace RecipeManager.Api.Features.Validation;
 
 internal static class UnitValidationExtensions
 {
-    public static IRuleBuilderOptions<T, Guid> MustReferenceExistingUnit<T>(this IRuleBuilder<T, Guid> ruleBuilder, IAppDbContext dbContext, string message)
-    {
-        return ruleBuilder.MustAsync((id, cancellationToken) =>
-            dbContext.Units.AnyAsync(unit => unit.Id == new UnitId(id), cancellationToken))
-            .WithMessage(message);
-    }
-
-    public static IRuleBuilderOptions<T, Guid?> MustReferenceExistingUnit<T>(
-        this IRuleBuilder<T, Guid?> ruleBuilder,
-        IAppDbContext dbContext,
-        string message)
-    {
-        return ruleBuilder.MustAsync(async (id, cancellationToken) =>
-            id is null || await dbContext.Units.AnyAsync(unit => unit.Id == new UnitId(id.Value), cancellationToken))
-            .WithMessage(message);
-    }
-
-    public static IRuleBuilderOptions<T, IEnumerable<TItem>> MustReferenceExistingUnits<T, TItem>(
-        this IRuleBuilder<T, IEnumerable<TItem>> ruleBuilder,
-        IAppDbContext dbContext,
-        Func<TItem, Guid> idSelector,
-        string message)
-    {
-        return ruleBuilder.MustAsync(async (items, cancellationToken) =>
-        {
-            if (items is null)
-            {
-                return false;
-            }
-
-            List<UnitId> ids = items.Select(idSelector)
-                                    .Select(id => new UnitId(id))
-                                    .Distinct()
-                                    .ToList();
-
-            return ids.Count == 0 || await dbContext.Units.CountAsync(unit => ids.Contains(unit.Id), cancellationToken) == ids.Count;
-        }).WithMessage(message);
-    }
-
     public static IRuleBuilderOptions<T, string> MustHaveUniqueUnitName<T>(
         this IRuleBuilder<T, string> ruleBuilder,
         IAppDbContext dbContext,
@@ -101,42 +62,36 @@ internal static class UnitValidationExtensions
     public static IRuleBuilderOptions<T, string> ValidateUnitName<T>(
         this IRuleBuilder<T, string> ruleBuilder)
     {
-        return ruleBuilder.NotEmpty()
-                          .WithMessage("Unit name cannot be empty")
-                          .MaximumLength(50)
-                          .WithMessage("Unit name cannot exceed 50 characters");
+        return ruleBuilder.Must(name =>
+                !string.IsNullOrWhiteSpace(name)
+                && name.Length <= UnitDomainValidator.UnitNameMaxLength)
+            .WithMessage(UnitDomainValidator.UnitNameValidationMessage);
     }
 
     public static IRuleBuilderOptions<T, string?> ValidateUnitShortName<T>(
         this IRuleBuilder<T, string?> ruleBuilder)
     {
-        return ruleBuilder.NotEmpty()
-                          .WithMessage("Short name cannot be empty")
-                          .MaximumLength(25)
-                          .WithMessage("Short name cannot exceed 25 characters")
-                          .When(shortName => shortName is not null);
+        return ruleBuilder.Must(shortName =>
+                shortName is null
+                || (!string.IsNullOrWhiteSpace(shortName)
+                    && shortName.Length <= UnitDomainValidator.UnitShortNameMaxLength))
+            .WithMessage(UnitDomainValidator.UnitShortNameValidationMessage);
     }
 
     public static IRuleBuilderOptions<T, string> ValidateUnitPluralName<T>(
         this IRuleBuilder<T, string> ruleBuilder)
     {
-        return ruleBuilder.NotEmpty()
-                          .WithMessage("Plural name is required.")
-                          .MaximumLength(55)
-                          .WithMessage("Plural name must be at most 100 characters.");
+        return ruleBuilder.Must(pluralName =>
+                !string.IsNullOrWhiteSpace(pluralName)
+                && pluralName.Length <= UnitDomainValidator.UnitPluralNameMaxLength)
+            .WithMessage(UnitDomainValidator.UnitPluralNameValidationMessage);
     }
 
     public static IRuleBuilderOptions<T, string?> ValidateUnitPluralShortName<T>(this IRuleBuilder<T, string?> ruleBuilder)
     {
-        return ruleBuilder.MaximumLength(30)
-                          .WithMessage("Plural short name must be at most 20 characters.");
-    }
-
-    public static IRuleBuilderOptions<T, bool> ValidateUnitIsReferenceUnit<T>(
-        this IRuleBuilder<T, bool> ruleBuilder)
-    {
-        return ruleBuilder.NotNull()
-                          .WithMessage("IsReferenceUnit is required.");
+        return ruleBuilder.Must(pluralShortName =>
+                pluralShortName is null || pluralShortName.Length <= UnitDomainValidator.UnitPluralShortNameMaxLength)
+            .WithMessage(UnitDomainValidator.UnitPluralShortNameValidationMessage);
     }
 
     public static IRuleBuilderOptions<T, bool> MustBeOnlyReferenceUnitInGroup<T>(
@@ -170,6 +125,58 @@ internal static class UnitValidationExtensions
                 conversionFactor > 0
                 && decimal.Round(conversionFactor, 2) == conversionFactor
                 && (!isReferenceUnitSelector(request) || conversionFactor == 1m))
-            .WithMessage("Conversion Factor must be positive, have at most 2 decimal places, and equal 1 for the reference unit.");
+            .WithMessage(UnitDomainValidator.UnitConversionFactorValidationMessage);
+    }
+
+    public static IRuleBuilderOptions<T, Guid> MustNotBeCurrentGroupReference<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder,
+        IAppDbContext dbContext,
+        string message)
+    {
+        return ruleBuilder.MustAsync(async (id, cancellationToken) =>
+                !await dbContext.Units.AnyAsync(
+                    unit => unit.Id == new UnitId(id) && unit.IsReferenceUnit,
+                    cancellationToken))
+            .WithMessage(message);
+    }
+
+    public static IRuleBuilderOptions<T, Guid> MustNotBeReferencedByIngredientsOrRecipes<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder,
+        IAppDbContext dbContext,
+        string message)
+    {
+        return ruleBuilder.MustAsync(async (id, cancellationToken) =>
+        {
+            UnitId unitId = new(id);
+            bool usedByGlobalIngredient = await dbContext.GlobalIngredients.AnyAsync(
+                ingredient => ingredient.PrimaryUnit.Id == unitId,
+                cancellationToken);
+            if (usedByGlobalIngredient)
+            {
+                return false;
+            }
+
+            bool usedByPrivateIngredient = await dbContext.PrivateIngredients.AnyAsync(
+                ingredient => ingredient.PrimaryUnit.Id == unitId,
+                cancellationToken);
+            if (usedByPrivateIngredient)
+            {
+                return false;
+            }
+
+            bool usedAsGlobalConversion = await dbContext.GlobalIngredients.AnyAsync(
+                ingredient => ingredient.Conversions.Any(conversion => conversion.AlternateUnit.Id == unitId),
+                cancellationToken);
+            if (usedAsGlobalConversion)
+            {
+                return false;
+            }
+
+            return !await dbContext.Recipes.AnyAsync(
+                recipe => recipe.Ingredients.Any(ingredient => ingredient.Unit.Id == unitId)
+                    || recipe.OutputAmount.Unit.Id == unitId
+                    || recipe.Nutrition.BasisUnit.Id == unitId,
+                cancellationToken);
+        }).WithMessage(message);
     }
 }

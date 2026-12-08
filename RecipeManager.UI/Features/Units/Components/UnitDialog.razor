@@ -1,0 +1,143 @@
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+@using RecipeManager.UI.Features.Units.Models
+@inject IStringLocalizer<UnitsPage> Localizer
+
+<MudDialog>
+    <DialogContent>
+        <EditForm Model="@Model" OnSubmit="@SubmitAsync">
+            @if (!string.IsNullOrWhiteSpace(State.FormError))
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">@State.FormError</MudAlert>
+            }
+
+            <div class="unit-form-grid">
+                <MudTextField T="string"
+                              Variant="Variant.Outlined"
+                              Label="@Localizer["Name"]"
+                              Placeholder="@Localizer["NamePlaceholder"]"
+                              @bind-Value="Model.Name"
+                              For="@(() => Model.Name)"
+                              Error="@HasError(nameof(Model.Name))"
+                              ErrorText="@State.ErrorFor(nameof(Model.Name))"
+                              FullWidth="true" />
+                <MudTextField T="string"
+                              Variant="Variant.Outlined"
+                              Label="@Localizer["ShortNameOptional"]"
+                              Placeholder="@Localizer["ShortNamePlaceholder"]"
+                              @bind-Value="Model.ShortName"
+                              For="@(() => Model.ShortName)"
+                              Error="@HasError(nameof(Model.ShortName))"
+                              ErrorText="@State.ErrorFor(nameof(Model.ShortName))"
+                              FullWidth="true" />
+                <MudTextField T="string"
+                              Variant="Variant.Outlined"
+                              Label="@Localizer["PluralName"]"
+                              Placeholder="@Localizer["PluralNamePlaceholder"]"
+                              @bind-Value="Model.PluralName"
+                              For="@(() => Model.PluralName)"
+                              Error="@HasError(nameof(Model.PluralName))"
+                              ErrorText="@State.ErrorFor(nameof(Model.PluralName))"
+                              FullWidth="true" />
+                <MudTextField T="string"
+                              Variant="Variant.Outlined"
+                              Label="@Localizer["PluralShortNameOptional"]"
+                              Placeholder="@Localizer["PluralShortNamePlaceholder"]"
+                              @bind-Value="Model.PluralShortName"
+                              For="@(() => Model.PluralShortName)"
+                              Error="@HasError(nameof(Model.PluralShortName))"
+                              ErrorText="@State.ErrorFor(nameof(Model.PluralShortName))"
+                              FullWidth="true" />
+                <MudSelect T="string"
+                           Variant="Variant.Outlined"
+                           Label="@Localizer["Group"]"
+                           Placeholder="@Localizer["ChooseUnitGroup"]"
+                           @bind-Value="Model.Group"
+                           Error="@HasError(nameof(Model.Group))"
+                           ErrorText="@State.ErrorFor(nameof(Model.Group))"
+                           FullWidth="true">
+                    <MudSelectItem T="string" Value="@("Weight")">@Localizer["WeightGroup"]</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("Volume")">@Localizer["VolumeGroup"]</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("Quantity")">@Localizer["QuantityGroup"]</MudSelectItem>
+                </MudSelect>
+                <MudNumericField T="decimal"
+                                 Variant="Variant.Outlined"
+                                 Label="@Localizer["ConversionFactor"]"
+                                 Placeholder="@Localizer["ConversionFactorPlaceholder"]"
+                                 @bind-Value="Model.ConversionFactor"
+                                 For="@(() => Model.ConversionFactor)"
+                                 Error="@HasError(nameof(Model.ConversionFactor))"
+                                 ErrorText="@State.ErrorFor(nameof(Model.ConversionFactor))"
+                                 FullWidth="true" />
+                <MudCheckBox T="bool"
+                             Label="@Localizer["IsReferenceUnit"]"
+                             @bind-Value="Model.IsReferenceUnit"
+                             Error="@HasError(nameof(Model.IsReferenceUnit))"
+                             ErrorText="@State.ErrorFor(nameof(Model.IsReferenceUnit))" />
+            </div>
+            <div class="unit-reference-help">
+                <MudText Typo="Typo.body2">@Localizer["ReferenceUnitHelp"]</MudText>
+            </div>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <div class="unit-dialog-actions">
+            <MudButton Class="unit-dialog-cancel" Variant="Variant.Text" Disabled="@_isSubmitting" OnClick="Cancel">
+                @Localizer["Cancel"]
+            </MudButton>
+            <MudButton Class="unit-dialog-save"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@_isSubmitting"
+                       OnClick="SubmitAsync">
+                @if (_isSubmitting)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
+                }
+                @Localizer["SaveUnit"]
+            </MudButton>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public UnitFormModel Model { get; set; } = new();
+
+    [Parameter, EditorRequired]
+    public UnitDialogState State { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<UnitFormModel> OnSubmit { get; set; }
+
+    private bool _isSubmitting;
+
+    private bool HasError(string fieldName) => State.FieldErrors.ContainsKey(fieldName);
+
+    private async Task SubmitAsync()
+    {
+        if (_isSubmitting)
+        {
+            return;
+        }
+
+        _isSubmitting = true;
+        State.Clear();
+        try
+        {
+            await OnSubmit.InvokeAsync(Model);
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+}

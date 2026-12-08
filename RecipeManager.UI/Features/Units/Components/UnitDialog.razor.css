@@ -1,0 +1,54 @@
+.unit-form-grid {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0.25rem;
+}
+
+.unit-reference-help {
+    background: rgba(45, 106, 79, 0.08);
+    border-radius: 8px;
+    color: var(--mud-palette-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    margin-top: 1rem;
+    padding: 0.75rem;
+}
+
+.unit-form-grid ::deep .mud-input-control {
+    margin-top: 0;
+}
+
+.unit-dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.unit-dialog-actions ::deep .mud-button-root {
+    border-radius: 8px;
+    font-weight: 700;
+    min-height: 40px;
+    min-width: 100px;
+}
+
+.unit-dialog-cancel,
+.unit-dialog-save {
+    text-transform: none;
+}
+
+@media (max-width: 600px) {
+    .unit-form-grid ::deep .mud-input-control {
+        width: 100%;
+    }
+
+    .unit-dialog-cancel,
+    .unit-dialog-save {
+        flex: 1 1 0;
+    }
+
+    .unit-reference-help {
+        font-size: 0.875rem;
+    }
+}

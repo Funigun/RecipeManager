@@ -1,0 +1,322 @@
+@using System.Net.Http
+@using System.Text.Json
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+@using RecipeManager.UI.Features.Units.Components
+@using RecipeManager.UI.Features.Units.Models
+@using RecipeManager.UI.Features.Units.Shared
+@inject UnitsApiClient UnitsApiClient
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<UnitsPage> Localizer
+
+<div class="units-view">
+    @if (_isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@Localizer["LoadingUnits"]" />
+    }
+    else if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">@_loadError</MudAlert>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadUnitsAsync">
+            @Localizer["Retry"]
+        </MudButton>
+    }
+    else
+    {
+        <p class="units-description">@Localizer["CatalogDescription"]</p>
+        <div class="units-toolbar">
+            <h2>@Localizer["GlobalUnits"]</h2>
+            @if (_canAdd)
+            {
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="OpenCreateAsync">
+                    @Localizer["AddUnit"]
+                </MudButton>
+            }
+        </div>
+        <div class="units-list">
+            @foreach (UnitGroupOption group in GroupOptions)
+            {
+                <UnitGroupTable Group="@group.Key"
+                                GroupLabel="@group.Label"
+                                Units="@UnitsForGroup(group.Key)"
+                                OnEdit="OpenEditAsync"
+                                OnDelete="DeleteUnitAsync" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly string[] EditableFields =
+    [
+        nameof(UnitFormModel.Name),
+        nameof(UnitFormModel.ShortName),
+        nameof(UnitFormModel.PluralName),
+        nameof(UnitFormModel.PluralShortName),
+        nameof(UnitFormModel.Group),
+        nameof(UnitFormModel.IsReferenceUnit),
+        nameof(UnitFormModel.ConversionFactor)
+    ];
+
+    private IReadOnlyList<UnitListItemViewModel> _units = [];
+    private bool _canAdd;
+    private bool _isLoading = true;
+    private bool _isOpeningDialog;
+    private string? _loadError;
+    private IDialogReference? _activeDialog;
+
+    private IReadOnlyList<UnitGroupOption> GroupOptions =>
+    [
+        new("Weight", Localizer["WeightGroup"]),
+        new("Volume", Localizer["VolumeGroup"]),
+        new("Quantity", Localizer["QuantityGroup"])
+    ];
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadUnitsAsync();
+    }
+
+    private async Task LoadUnitsAsync()
+    {
+        _isLoading = true;
+        _loadError = null;
+        try
+        {
+            UnitsApiClient.UnitsCatalog catalog = await UnitsApiClient.GetAllAsync();
+            _units = catalog.Units;
+            _canAdd = catalog.CanAdd;
+        }
+        catch (UnitsApiClient.UnitsApiException)
+        {
+            SetLoadError();
+        }
+        catch (HttpRequestException)
+        {
+            SetLoadError();
+        }
+        catch (OperationCanceledException)
+        {
+            SetLoadError();
+        }
+        catch (JsonException)
+        {
+            SetLoadError();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private IReadOnlyList<UnitListItemViewModel> UnitsForGroup(string group)
+    {
+        return _units.Where(unit => string.Equals(unit.Group, group, StringComparison.Ordinal)).ToArray();
+    }
+
+    private async Task OpenCreateAsync()
+    {
+        if (_isOpeningDialog || !_canAdd)
+        {
+            return;
+        }
+
+        UnitFormModel model = new();
+        await ShowUnitDialogAsync(Localizer["AddUnit"], model, null);
+    }
+
+    private async Task OpenEditAsync(Guid unitId)
+    {
+        if (_isOpeningDialog)
+        {
+            return;
+        }
+
+        try
+        {
+            UnitFormModel model = await UnitsApiClient.GetByIdAsync(unitId);
+            await ShowUnitDialogAsync(Localizer["EditUnit"], model, unitId);
+        }
+        catch (UnitsApiClient.UnitsApiException)
+        {
+            Snackbar.Add(Localizer["LoadUnitError"], Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(Localizer["LoadUnitError"], Severity.Error);
+        }
+        catch (OperationCanceledException)
+        {
+            Snackbar.Add(Localizer["LoadUnitError"], Severity.Error);
+        }
+        catch (JsonException)
+        {
+            Snackbar.Add(Localizer["LoadUnitError"], Severity.Error);
+        }
+    }
+
+    private async Task ShowUnitDialogAsync(string title, UnitFormModel model, Guid? unitId)
+    {
+        _isOpeningDialog = true;
+        UnitDialogState state = new();
+        DialogParameters parameters = new()
+        {
+            [nameof(UnitDialog.Model)] = model,
+            [nameof(UnitDialog.State)] = state,
+            [nameof(UnitDialog.OnSubmit)] = EventCallback.Factory.Create<UnitFormModel>(
+                this,
+                submittedModel => SaveUnitAsync(unitId, submittedModel, state))
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<UnitDialog>(
+                title,
+                parameters,
+                new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true });
+            _activeDialog = dialog;
+            await dialog.Result;
+        }
+        finally
+        {
+            _activeDialog = null;
+            _isOpeningDialog = false;
+        }
+    }
+
+    private async Task SaveUnitAsync(Guid? unitId, UnitFormModel model, UnitDialogState state)
+    {
+        state.Clear();
+        if (string.IsNullOrWhiteSpace(model.Group))
+        {
+            state.FieldErrors[nameof(UnitFormModel.Group)] = [Localizer["UnitGroupRequired"]];
+            return;
+        }
+
+        try
+        {
+            if (unitId is Guid id)
+            {
+                await UnitsApiClient.UpdateAsync(id, model);
+                Snackbar.Add(Localizer["UnitUpdated"], Severity.Success);
+            }
+            else
+            {
+                await UnitsApiClient.CreateAsync(model);
+                Snackbar.Add(Localizer["UnitCreated"], Severity.Success);
+            }
+
+            _activeDialog?.Close(DialogResult.Ok(true));
+            await LoadUnitsAsync();
+        }
+        catch (UnitsApiClient.UnitsApiException exception)
+        {
+            if (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                ApplyValidationErrors(exception, state);
+            }
+            else
+            {
+                state.FormError = Localizer["SaveError"];
+            }
+        }
+        catch (HttpRequestException)
+        {
+            state.FormError = Localizer["SaveError"];
+        }
+        catch (OperationCanceledException)
+        {
+            state.FormError = Localizer["SaveError"];
+        }
+        catch (JsonException)
+        {
+            state.FormError = Localizer["SaveError"];
+        }
+    }
+
+    private async Task DeleteUnitAsync(Guid unitId)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            Localizer["DeleteConfirmationTitle"],
+            Localizer["DeleteConfirmationMessage"],
+            yesText: Localizer["Delete"],
+            cancelText: Localizer["Cancel"],
+            options: new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+        if (confirmed is not true)
+        {
+            return;
+        }
+
+        try
+        {
+            await UnitsApiClient.DeleteAsync(unitId);
+            Snackbar.Add(Localizer["UnitDeleted"], Severity.Success);
+            await LoadUnitsAsync();
+        }
+        catch (UnitsApiClient.UnitsApiException exception)
+        {
+            Snackbar.Add(GetDeleteError(exception), Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(Localizer["DeleteError"], Severity.Error);
+        }
+        catch (OperationCanceledException)
+        {
+            Snackbar.Add(Localizer["DeleteError"], Severity.Error);
+        }
+        catch (JsonException)
+        {
+            Snackbar.Add(Localizer["DeleteError"], Severity.Error);
+        }
+    }
+
+    private void ApplyValidationErrors(UnitsApiClient.UnitsApiException exception, UnitDialogState state)
+    {
+        bool hasUnmappedErrors = exception.ValidationErrors.Count == 0;
+        foreach ((string field, string[] messages) in exception.ValidationErrors)
+        {
+            string? knownField = EditableFields.FirstOrDefault(
+                editableField => string.Equals(editableField, field, StringComparison.OrdinalIgnoreCase));
+            if (knownField is null)
+            {
+                hasUnmappedErrors = true;
+                continue;
+            }
+
+            state.FieldErrors[knownField] = messages;
+        }
+
+        if (hasUnmappedErrors)
+        {
+            state.FormError = Localizer["ValidationFailed"];
+        }
+    }
+
+    private string GetDeleteError(UnitsApiClient.UnitsApiException exception)
+    {
+        string[] messages = exception.ValidationErrors.Values.SelectMany(errors => errors).ToArray();
+        if (messages.Any(message => message.Contains("Cannot delete a group's reference unit", StringComparison.Ordinal)))
+        {
+            return Localizer["DeleteReferenceUnitError"];
+        }
+
+        if (messages.Any(message => message.Contains("unit that is in use", StringComparison.OrdinalIgnoreCase)))
+        {
+            return Localizer["DeleteUnitInUseError"];
+        }
+
+        return Localizer["DeleteError"];
+    }
+
+    private void SetLoadError()
+    {
+        _loadError = Localizer["LoadError"];
+    }
+
+    private sealed record UnitGroupOption(string Key, string Label);
+}
