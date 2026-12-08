@@ -126,6 +126,54 @@ public sealed class TargetDomainInvariantTests
     }
 
     [Fact]
+    public void Ingredient_Category_Trims_Name_And_Tracks_Lifecycle()
+    {
+        IngredientCategory category = IngredientCategory.Create("  Vegetables  ");
+
+        Assert.Equal("Vegetables", category.Name);
+        Assert.Equal(IngredientCategoryStatus.Active, category.Status);
+
+        category.Deactivate();
+        Assert.Equal(IngredientCategoryStatus.Inactive, category.Status);
+        category.Restore();
+        Assert.Equal(IngredientCategoryStatus.Active, category.Status);
+    }
+
+    [Fact]
+    public void Ingredient_Category_Rejects_Invalid_Lifecycle_Transitions()
+    {
+        IngredientCategory category = IngredientCategory.Create("Vegetables");
+
+        Assert.Throws<InvalidOperationException>(category.Restore);
+        category.Deactivate();
+        Assert.Throws<InvalidOperationException>(category.Deactivate);
+    }
+
+    [Fact]
+    public void Ingredients_Keep_Assignments_But_Reject_Inactive_Categories()
+    {
+        IngredientCategory activeCategory = IngredientCategory.Create("Vegetables");
+        GlobalIngredient globalIngredient = GlobalIngredient.Create(
+            "Carrot",
+            CreateUnit(UnitGroup.Weight),
+            ShoppingListCategory.Create("Produce", 1));
+        PrivateIngredient privateIngredient = PrivateIngredient.Create(
+            "owner",
+            "Carrot",
+            CreateUnit(UnitGroup.Weight),
+            ShoppingListCategory.Create("Produce", 1));
+
+        globalIngredient.AddCategory(activeCategory);
+        privateIngredient.AddCategory(activeCategory);
+        activeCategory.Deactivate();
+
+        Assert.Single(globalIngredient.Categories);
+        Assert.Single(privateIngredient.Categories);
+        Assert.Throws<InvalidOperationException>(() => globalIngredient.AddCategory(activeCategory));
+        Assert.Throws<InvalidOperationException>(() => privateIngredient.AddCategory(activeCategory));
+    }
+
+    [Fact]
     public void Cookbook_Category_Rejects_Nesting_Deeper_Than_Five_Levels()
     {
         Cookbook cookbook = Cookbook.Create("owner", "Cookbook", "Description", null, []);

@@ -20,6 +20,7 @@ public sealed class DomainPersistenceModelTests
 
         Assert.NotNull(model.FindEntityType(typeof(GlobalIngredient)));
         Assert.NotNull(model.FindEntityType(typeof(PrivateIngredient)));
+        Assert.NotNull(model.FindEntityType(typeof(IngredientCategory)));
         Assert.NotNull(model.FindEntityType(typeof(ShoppingListCategory)));
         Assert.NotNull(model.FindEntityType(typeof(Recipe)));
         Assert.NotNull(model.FindEntityType(typeof(RecipeIngredient)));
@@ -44,6 +45,39 @@ public sealed class DomainPersistenceModelTests
         Assert.All(
             recipeIngredient.GetForeignKeys().SelectMany(foreignKey => foreignKey.Properties),
             property => Assert.Null(property.PropertyInfo));
+    }
+
+    [Fact]
+    public void Ingredient_Category_Status_And_Assignment_Relationships_Are_Persisted_Safely()
+    {
+        using AppDbContext dbContext = CreateDbContext();
+        IEntityType category = dbContext.Model.FindEntityType(typeof(IngredientCategory))!;
+
+        Assert.Equal(typeof(IngredientCategoryStatus), category.FindProperty(nameof(IngredientCategory.Status))!.ClrType);
+        Assert.Contains(category.GetIndexes(), index =>
+            index.IsUnique &&
+            index.Properties.Select(property => property.Name).SequenceEqual(["NormalizedName"]));
+
+        string script = dbContext.Database.GenerateCreateScript();
+        Assert.Contains("Latin1_General_100_CI_AS", script, StringComparison.Ordinal);
+        Assert.Contains("NormalizedName", script, StringComparison.Ordinal);
+        Assert.Contains("CK_IngredientCategory_Status", script, StringComparison.Ordinal);
+
+        IEntityType globalIngredient = dbContext.Model.FindEntityType(typeof(GlobalIngredient))!;
+        IEntityType privateIngredient = dbContext.Model.FindEntityType(typeof(PrivateIngredient))!;
+        ISkipNavigation globalCategories = globalIngredient.FindSkipNavigation(nameof(GlobalIngredient.Categories))!;
+        ISkipNavigation privateCategories = privateIngredient.FindSkipNavigation(nameof(PrivateIngredient.Categories))!;
+        Assert.Equal(typeof(IngredientCategory), globalCategories.TargetEntityType.ClrType);
+        Assert.Equal(typeof(IngredientCategory), privateCategories.TargetEntityType.ClrType);
+        Assert.Contains(globalCategories.JoinEntityType.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(IngredientCategory) &&
+            foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+        Assert.Contains(privateCategories.JoinEntityType.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(IngredientCategory) &&
+            foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+        Assert.DoesNotContain(category.GetReferencingForeignKeys(), foreignKey =>
+            foreignKey.DeclaringEntityType.ClrType == typeof(GlobalIngredient) ||
+            foreignKey.DeclaringEntityType.ClrType == typeof(PrivateIngredient));
     }
 
     [Fact]

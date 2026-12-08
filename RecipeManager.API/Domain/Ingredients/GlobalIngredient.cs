@@ -41,7 +41,15 @@ public sealed class GlobalIngredient : AuditableEntity, IEntity<GlobalIngredient
         };
     }
 
-    public void AddCategory(IngredientCategory category) => _categories.Add(category);
+    public void AddCategory(IngredientCategory category)
+    {
+        if (category.Status != IngredientCategoryStatus.Active)
+        {
+            throw new InvalidOperationException("Inactive ingredient categories cannot be assigned.");
+        }
+
+        _categories.Add(category);
+    }
 
     public void AddConversion(Unit alternateUnit, decimal ratio) => _conversions.Add(GlobalIngredientConversion.Create(this, alternateUnit, ratio));
 

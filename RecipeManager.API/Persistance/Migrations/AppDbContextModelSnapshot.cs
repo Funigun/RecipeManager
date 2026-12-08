@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206190724_InitialDomainModel";
+    public override string LastMigrationId => "20261208183034_AddIngredientCategoryLifecycle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -302,14 +302,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("nvarchar(100)")
+                    .UseCollation("Latin1_General_100_CI_AS");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
 
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("IngredientCategory");
+                b.ToTable("IngredientCategory", t =>
+                    {
+                        t.HasCheckConstraint("CK_IngredientCategory_Status", "[Status] IN (0, 1)");
+                    });
             });
 
         modelBuilder.Entity("RecipeManager.Api.Domain.Ingredients.PrivateIngredient", b =>
@@ -763,7 +770,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("RecipeManager.Api.Domain.Ingredients.IngredientCategory", null)
                     .WithMany()
                     .HasForeignKey("CategoriesId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("RecipeManager.Api.Domain.Ingredients.GlobalIngredient", null)
@@ -778,7 +785,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("RecipeManager.Api.Domain.Ingredients.IngredientCategory", null)
                     .WithMany()
                     .HasForeignKey("CategoriesId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("RecipeManager.Api.Domain.Ingredients.PrivateIngredient", null)
