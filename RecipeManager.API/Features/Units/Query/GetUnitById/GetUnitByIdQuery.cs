@@ -25,14 +25,13 @@ public sealed record GetUnitByIdResponse(
     string? ShortName,
     string PluralName,
     string? PluralShortName,
-    int Group,
-    bool IsBaseUnit,
-    Guid? PrimaryUnit,
+    string Group,
+    bool IsReferenceUnit,
     decimal ConversionFactor,
     ItemActionDto Actions
 )
 {
-    internal static GetUnitByIdResponse FromProjection(GetUnitByIdProjection unit, Guid? primaryUnit, bool canEdit)
+    internal static GetUnitByIdResponse FromProjection(GetUnitByIdProjection unit, bool canEdit)
     {
         return new GetUnitByIdResponse
         (
@@ -41,9 +40,8 @@ public sealed record GetUnitByIdResponse(
             unit.ShortName,
             unit.PluralName,
             unit.PluralShortName,
-            (int)unit.Group,
+            unit.Group.ToFriendlyString(),
             unit.IsReferenceUnit,
-            primaryUnit,
             unit.ConversionFactor,
             new ItemActionDto(true, canEdit, canEdit)
         );
@@ -73,14 +71,7 @@ public sealed class GetUnitByIdQueryHandler(IAppDbContext dbContext, ICurrentUse
             return new NotFoundError();
         }
 
-        Guid? primaryUnit = unit.IsReferenceUnit
-            ? null
-            : await dbContext.Units.AsNoTracking()
-                .Where(candidate => candidate.Group == unit.Group && candidate.IsReferenceUnit)
-                .Select(candidate => (Guid?)candidate.Id.Value)
-                .FirstOrDefaultAsync(cancellationToken);
-
         bool canEdit = currentUser.HasRole(UserRoles.Admin);
-        return GetUnitByIdResponse.FromProjection(unit, primaryUnit, canEdit);
+        return GetUnitByIdResponse.FromProjection(unit, canEdit);
     }
 }

@@ -1,0 +1,134 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+@using RecipeManager.UI.Features.Units.Models
+@inject IStringLocalizer<UnitsPage> Localizer
+
+<section class="unit-group" aria-labelledby="@($"units-{Group}-heading")">
+    <div class="unit-group-heading">
+        <h2 id="@($"units-{Group}-heading")">@GroupLabel</h2>
+    </div>
+
+    @if (Units.Count == 0)
+    {
+        <MudText Class="unit-group-empty" Color="Color.Secondary">@Localizer["EmptyGroup"]</MudText>
+    }
+    else
+    {
+        <div class="unit-table-wrap">
+            <table class="unit-table">
+                <caption class="visually-hidden">@GroupLabel</caption>
+                <colgroup>
+                    <col class="unit-name-column" />
+                    <col class="unit-factor-column" />
+                    <col class="unit-reference-column" />
+                    <col class="unit-actions-column" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">@Localizer["Unit"]</th>
+                        <th scope="col">@Localizer["ConversionFactor"]</th>
+                        <th scope="col">@Localizer["ReferenceStatus"]</th>
+                        <th scope="col">@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (UnitListItemViewModel unit in Units)
+                    {
+                        <tr>
+                            <td>@unit.Name</td>
+                            <td>@unit.ConversionFactor.ToString("0.##", CultureInfo.CurrentCulture)</td>
+                            <td>
+                                @if (unit.IsReferenceUnit)
+                                {
+                                    <span class="unit-reference-badge">@Localizer["ReferenceTag"]</span>
+                                }
+                                else
+                                {
+                                    @Localizer["NotReferenceUnit"]
+                                }
+                            </td>
+                            <td class="unit-actions">
+                                @if (unit.CanEdit)
+                                {
+                                    <MudTooltip Text="@Localizer["EditUnit"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Color="Color.Primary"
+                                                       aria-label="@Localizer["EditUnit"]"
+                                                       OnClick="@(() => OnEdit.InvokeAsync(unit.Id))" />
+                                    </MudTooltip>
+                                }
+                                @if (unit.CanDelete)
+                                {
+                                    <MudTooltip Text="@Localizer["DeleteUnit"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Color="Color.Error"
+                                                       aria-label="@Localizer["DeleteUnit"]"
+                                                       OnClick="@(() => OnDelete.InvokeAsync(unit.Id))" />
+                                    </MudTooltip>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="unit-mobile-list">
+            @foreach (UnitListItemViewModel unit in Units)
+            {
+                <article class="unit-card">
+                    <div class="unit-card-details">
+                        <strong>@unit.Name</strong>
+                        <span>@Localizer["ConversionFactor"]: @unit.ConversionFactor.ToString("0.##", CultureInfo.CurrentCulture)</span>
+                        @if (unit.IsReferenceUnit)
+                        {
+                            <span class="unit-reference-badge">@Localizer["ReferenceTag"]</span>
+                        }
+                        else
+                        {
+                            <span>@Localizer["NotReferenceUnit"]</span>
+                        }
+                    </div>
+                    <div class="unit-actions">
+                        @if (unit.CanEdit)
+                        {
+                            <MudTooltip Text="@Localizer["EditUnit"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                               Color="Color.Primary"
+                                               aria-label="@Localizer["EditUnit"]"
+                                               OnClick="@(() => OnEdit.InvokeAsync(unit.Id))" />
+                            </MudTooltip>
+                        }
+                        @if (unit.CanDelete)
+                        {
+                            <MudTooltip Text="@Localizer["DeleteUnit"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                               Color="Color.Error"
+                                               aria-label="@Localizer["DeleteUnit"]"
+                                               OnClick="@(() => OnDelete.InvokeAsync(unit.Id))" />
+                            </MudTooltip>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Group { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string GroupLabel { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<UnitListItemViewModel> Units { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<Guid> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnDelete { get; set; }
+}

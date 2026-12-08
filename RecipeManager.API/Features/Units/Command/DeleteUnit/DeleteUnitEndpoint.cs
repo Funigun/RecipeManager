@@ -16,6 +16,7 @@ public sealed class DeleteUnitEndpoint : IEndpoint
                  .WithDescription("Deletes a measurement unit")
                  .WithTags(UnitsGroup.Tag)
                  .RequireAuthorization("RecipeManagerPolicy")
+                 .ProducesValidationProblem(StatusCodes.Status400BadRequest)
                  .ProducesProblem(StatusCodes.Status404NotFound)
                  .ProducesProblem(StatusCodes.Status403Forbidden)
                  .ProducesProblem(StatusCodes.Status401Unauthorized);

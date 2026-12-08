@@ -10,7 +10,7 @@ The MVP scope and domain documents are newer than the implementation:
 
 | Area | Existing code | MVP target | Main gap |
 |---|---|---|---|
-| Units | Admin CRUD, integer conversion factor, `IsBaseUnit`, and `PrimaryUnit` FK | Global units, decimal factor, exactly one `IsReferenceUnit` per group, replacement workflow | Refactor unit model and contracts; approved Units contract already exists |
+| Units | Admin CRUD, integer conversion factor, `IsBaseUnit`, and `PrimaryUnit` FK | Global units, decimal factor, and zero or one `IsReferenceUnit` per group | Refactor unit model and contracts; approved Units contract already exists |
 | Ingredients | One model with package data, ingredient nutrition, recipe links, and conversions | Global and private ingredients; mapping; status; required primary unit; no package/nutrition; separate catalogs | Large domain and endpoint refactor |
 | Recipe categories | Global catalog and existing endpoints | Same admin-maintained catalog | Keep and adapt only to recipe refactor |
 | Ingredient categories | One category catalog; also used as shopping-list category | Classification catalog kept separate from shopping-list categories | Add distinct shopping-list category model and remove ambiguity |
@@ -153,7 +153,7 @@ Do not combine a schema refactor with shopping-list calculations in the same ses
 - Invoke: `contract-design` only if the approved Units contract needs a correction; otherwise `backend-feature-slice`.
 - Tasks:
   - Replace `IsBaseUnit`/`PrimaryUnit` with `IsReferenceUnit` and the approved factor semantics: `1 current unit = factor reference units`; the reference factor is exactly `1`.
-  - Add domain rule for exactly one reference unit per group and preserve temporary compatibility in current handlers.
+  - Add domain rule for zero or one reference unit per group and preserve temporary compatibility in current handlers.
   - Update existing Unit integration tests before changing dependent models.
 - Verification: all Unit tests and solution build.
 - Dependency unlock: all ingredient conversion contracts.
@@ -204,17 +204,17 @@ Completed criteria:
 - Invoke: `backend-feature-slice`.
 - Implement:
   - Create/update/read/list/dropdown.
-  - One-reference-unit enforcement.
-  - `POST /api/units/{unitId}/reference` replacement flow.
+  - At-most-one-reference-unit enforcement.
+  - Ordinary create/update support for setting, changing, or removing a group's reference status.
   - Block in-use deletion and update `GetPrimaryUnits` to return reference units.
-- Verify: happy paths, duplicate reference, replacement factors, deletion in use, decimal factor boundaries.
+- Verify: happy paths, zero-reference group, duplicate reference rejection, reference change, deletion in use, and decimal factor boundaries.
 
 ### U-02 — Unit admin UI
 
 - Sessions: 2
 - Invoke: `ui-planning`, then `ui-feature-slice`.
 - Implement:
-  - Admin list, create/edit, replacement workflow, and delete failure state.
+  - Admin list, create/edit, reference change, and delete failure state.
   - Existing admin navigation only after Unit endpoints are green.
 - Exit gate: admin can configure each unit group and ingredient features can query units.
 

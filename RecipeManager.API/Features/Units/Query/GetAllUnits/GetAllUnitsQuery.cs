@@ -16,8 +16,6 @@ internal sealed record GetAllUnitsProjection(
     bool IsReferenceUnit,
     decimal ConversionFactor);
 
-public sealed record GetAllUnitsPrimaryUnitDto(Guid Id, string Name, decimal ConversionFactor);
-
 public sealed record GetAllUnitsResponse(
     Guid UnitId,
     string Name,
@@ -25,15 +23,13 @@ public sealed record GetAllUnitsResponse(
     string PluralName,
     string? PluralShortName,
     string Group,
-    bool IsBaseUnit,
-    GetAllUnitsPrimaryUnitDto? PrimaryUnit,
+    bool IsReferenceUnit,
+    decimal ConversionFactor,
     ItemActionDto Actions
 )
 {
-    internal static GetAllUnitsResponse FromProjection(GetAllUnitsProjection unit, IReadOnlyDictionary<UnitGroup, GetAllUnitsProjection> units, bool canEdit)
+    internal static GetAllUnitsResponse FromProjection(GetAllUnitsProjection unit, bool canEdit)
     {
-        GetAllUnitsProjection? primaryUnit = unit.IsReferenceUnit ? null : units.GetValueOrDefault(unit.Group);
-
         return new GetAllUnitsResponse
         (
             unit.Id,
@@ -43,7 +39,7 @@ public sealed record GetAllUnitsResponse(
             unit.PluralShortName,
             unit.Group.ToFriendlyString(),
             unit.IsReferenceUnit,
-            primaryUnit is not null ? new GetAllUnitsPrimaryUnitDto(primaryUnit.Id, primaryUnit.Name, Math.Round(unit.ConversionFactor, 2)) : null,
+            unit.ConversionFactor,
             new ItemActionDto(true, canEdit, canEdit)
         );
     }
@@ -58,7 +54,7 @@ public sealed class GetAllUnitsQueryHandler(IAppDbContext dbContext, ICurrentUse
         List<GetAllUnitsProjection> units = await dbContext.Units.AsNoTracking()
                                                                  .DefaultOrder()
                                                                  .Select(unit => new GetAllUnitsProjection(
-                                                                     unit.Id.Value,
+                                                                     unit.Id,
                                                                      unit.Name,
                                                                      unit.ShortName,
                                                                      unit.PluralName,
@@ -68,12 +64,8 @@ public sealed class GetAllUnitsQueryHandler(IAppDbContext dbContext, ICurrentUse
                                                                      unit.ConversionFactor))
                                                                  .ToListAsync(cancellationToken);
 
-        Dictionary<UnitGroup, GetAllUnitsProjection> referenceUnits = units
-            .Where(unit => unit.IsReferenceUnit)
-            .ToDictionary(unit => unit.Group);
-
         bool canEdit = currentUser.HasRole(UserRoles.Admin);
-        IEnumerable<GetAllUnitsResponse> responses = units.Select(unit => GetAllUnitsResponse.FromProjection(unit, referenceUnits, canEdit));
+        IEnumerable<GetAllUnitsResponse> responses = units.Select(unit => GetAllUnitsResponse.FromProjection(unit, canEdit));
 
         return new GetAllUnitsCollectionResponse(new CollectionActionDto(canEdit), responses);
     }

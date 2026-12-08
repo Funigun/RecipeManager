@@ -109,6 +109,49 @@ public sealed class TargetDomainInvariantTests
         Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(unit));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Unit_Rejects_Blank_Optional_Short_Name(string shortName)
+    {
+        RecipeManager.Api.Domain.Units.Unit unit =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", shortName, "Grams", "g", UnitGroup.Weight, true, 1);
+
+        DomainValidationException exception = Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(unit));
+
+        Assert.Equal(UnitDomainValidator.UnitShortNameValidationMessage, exception.Message);
+    }
+
+    [Fact]
+    public void Unit_Accepts_Positive_NonReference_Conversion_Factor_With_Two_Decimal_Places()
+    {
+        RecipeManager.Api.Domain.Units.Unit unit =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", "g", "Grams", "g", UnitGroup.Weight, false, 0.25m);
+
+        new UnitDomainValidator().Validate(unit);
+    }
+
+    [Fact]
+    public void Unit_Rejects_NonPositive_NonReference_Conversion_Factor()
+    {
+        RecipeManager.Api.Domain.Units.Unit zeroFactor =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", "g", "Grams", "g", UnitGroup.Weight, false, 0);
+        RecipeManager.Api.Domain.Units.Unit negativeFactor =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", "g", "Grams", "g", UnitGroup.Weight, false, -0.25m);
+
+        Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(zeroFactor));
+        Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(negativeFactor));
+    }
+
+    [Fact]
+    public void Unit_Rejects_Conversion_Factor_With_More_Than_Two_Decimal_Places()
+    {
+        RecipeManager.Api.Domain.Units.Unit unit =
+            RecipeManager.Api.Domain.Units.Unit.Create("Gram", "g", "Grams", "g", UnitGroup.Weight, false, 0.123m);
+
+        Assert.Throws<DomainValidationException>(() => new UnitDomainValidator().Validate(unit));
+    }
+
     [Fact]
     public void Recipe_Category_Rejects_Unknown_Type()
     {

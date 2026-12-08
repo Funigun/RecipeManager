@@ -1,6 +1,5 @@
 using FluentValidation;
 using FluentValidation.Results;
-using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Units;
@@ -10,7 +9,7 @@ using RecipeManager.Api.Shared.Contracts.Authorization;
 
 namespace RecipeManager.Api.Features.Units.Command.CreateUnit;
 
-public sealed record CreateUnitRequest(string Name, string? ShortName, string PluralName, string? PluralShortName, int Group, bool IsBaseUnit, Guid? PrimaryUnit, decimal ConversionFactor = 1.0m)
+public sealed record CreateUnitRequest(string Name, string? ShortName, string PluralName, string? PluralShortName, int Group, bool IsReferenceUnit, decimal ConversionFactor = 1.0m)
 {
     internal Unit ToUnit()
     {
@@ -21,7 +20,7 @@ public sealed record CreateUnitRequest(string Name, string? ShortName, string Pl
             PluralName,
             PluralShortName,
             (UnitGroup)Group,
-            IsBaseUnit,
+            IsReferenceUnit,
             ConversionFactor
         );
     }
@@ -29,9 +28,9 @@ public sealed record CreateUnitRequest(string Name, string? ShortName, string Pl
 
 public sealed record CreateUnitCommand(CreateUnitRequest Request);
 
-public sealed record CreateUnitResponse(UnitId Id, string Name, string? ShortName, string PluralName, string? PluralShortName, int Group, bool IsBaseUnit, Guid? PrimaryUnit, decimal ConversionFactor)
+public sealed record CreateUnitResponse(UnitId Id, string Name, string? ShortName, string PluralName, string? PluralShortName, string Group, bool IsReferenceUnit, decimal ConversionFactor)
 {
-    internal static CreateUnitResponse FromUnit(Unit unit, UnitId? primaryUnit)
+    internal static CreateUnitResponse FromUnit(Unit unit)
     {
         return new CreateUnitResponse
         (
@@ -40,9 +39,8 @@ public sealed record CreateUnitResponse(UnitId Id, string Name, string? ShortNam
             unit.ShortName,
             unit.PluralName,
             unit.PluralShortName,
-            (int)unit.Group,
+            unit.Group.ToFriendlyString(),
             unit.IsReferenceUnit,
-            primaryUnit?.Value,
             unit.ConversionFactor
         );
     }
@@ -71,13 +69,6 @@ public sealed class CreateUnitCommandHandler(IAppDbContext dbContext, IValidator
         dbContext.Units.Add(unit);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        UnitId? primaryUnit = unit.IsReferenceUnit
-            ? null
-            : await dbContext.Units.AsNoTracking()
-                .Where(candidate => candidate.Group == unit.Group && candidate.IsReferenceUnit)
-                .Select(candidate => (UnitId?)candidate.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-
-        return CreateUnitResponse.FromUnit(unit, primaryUnit);
+        return CreateUnitResponse.FromUnit(unit);
     }
 }

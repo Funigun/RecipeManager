@@ -41,7 +41,7 @@ A globally available, admin-maintained measurement unit.
 ### Relationships
 
 - Each Unit has exactly one group classification: `Weight`, `Volume`, or `Quantity`.
-- Each group classification has exactly one reference Unit; the classification is not a separate entity.
+- Each group classification has zero or one reference Unit; the classification is not a separate entity.
 - A cross-group conversion is specific to a global ingredient and maps an alternate unit to that ingredient's primary unit.
 
 ### Rules
@@ -49,6 +49,7 @@ A globally available, admin-maintained measurement unit.
 - Units are global and maintained by admins.
 - The Unit catalog does not define conversions between different groups.
 - A within-group factor means `1 current unit = factor reference units`. To convert an amount to the reference Unit, multiply the amount by `ConversionFactor`; for example, `1 kg = 1000 g` when gram is the reference.
+- A group may temporarily have no reference Unit.
 - The reference Unit's `ConversionFactor` is always `1`.
 
 ## Aggregates

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Serialization.Metadata;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
@@ -110,6 +111,15 @@ try
 
     WebApplication app = builder.Build();
 
+    Log.Information("Applying database migrations");
+    await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
+    {
+        AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await dbContext.Database.MigrateAsync(app.Lifetime.ApplicationStopping);
+    }
+
+    Log.Information("Database migrations applied");
+
     app.UseMiddlewares();
     app.UseRouting();
 
@@ -132,6 +142,7 @@ try
 catch (Exception ex)
 {
     Log.Fatal(ex, "API startup failed");
+    throw;
 }
 finally
 {
