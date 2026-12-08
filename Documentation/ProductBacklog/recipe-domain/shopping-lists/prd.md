@@ -21,9 +21,14 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - Admins define the default category positions.
   - Users may choose default, alphabetical, or item-count ordering for the current generated view; the choice is not persisted.
   - Users cannot create custom shopping-list categories.
-- **R-25 — Global category catalog ownership** *(Entities: Admin, user, shopping-list category; Source: D-25)*
+- **R-25 — Global category catalog ownership** *(Entities: Admin, user, shopping-list category; Source: D-25, D-54)*
   - Admins create and maintain the global shopping-list category catalog and its default display order.
   - Regular users cannot modify the catalog.
+  - Category names are required, at most 100 characters, and unique using case-insensitive comparison across active and inactive records.
+  - Every category position is a unique non-negative integer across active and inactive records. Active categories precede inactive categories in default position order.
+  - Admins can soft-delete any category. Existing Global and Private Ingredient assignments remain valid, but the inactive category cannot be used for a new assignment.
+  - Soft deletion moves the category to the end of the inactive group. Restore makes it active at the end of the active group.
+  - Permanent deletion is allowed only when no Global or Private Ingredient is assigned to the category.
 
 ### Shopping-list generation
 
@@ -110,8 +115,25 @@ As an administrator, I want to maintain the global shopping-list category catalo
 
 **Acceptance criteria**
 - **AC-23 (shopping-list catalog):** Given an administrator adds a category to the global shopping-list catalog, when a regular user selects a shopping-list category, then the added category is available; regular users cannot add or modify entries in that catalog.
+- **AC-60:** Given an administrator creates a category with an empty name, a name longer than 100 characters, or a name that duplicates an active or inactive category using case-insensitive comparison, then creation is rejected and the validation reason is shown.
+- **AC-61:** Given an administrator reorders categories, then every active and inactive category retains a unique position and active categories remain before inactive categories in default order.
+- **AC-62:** Given an administrator soft-deletes a category, then it becomes inactive, remains in the catalog, cannot be selected for new ingredient assignments, and is moved after all active categories and to the end of the inactive group.
+- **AC-63:** Given an inactive category is referenced by one or more Global or Private Ingredients, then its existing assignments remain valid and generated shopping lists continue to use it.
+- **AC-64:** Given an administrator restores an inactive category, then it becomes active, is placed at the end of the active group, and existing assignments are unchanged.
+- **AC-65:** Given an administrator permanently deletes a category with no Global or Private Ingredient assignments, then the category is removed. If any assignment exists, deletion is blocked and the reason is shown.
+- **AC-66:** The admin shopping-list category view supports separate All, Active, and Inactive filters and displays categories in position order within the selected result.
+- **AC-67:** Given a category operation is loading, fails, succeeds, or has no results, then the admin view exposes the corresponding loading, error, success, and empty state without losing unrelated loaded data; controls remain usable on phone and desktop and have accessible names.
 
 **Related domain rules:** R-04, R-25
+
+## UI and UX needs
+
+- Entry point: the administrator uses the existing Admin Panel shopping-list categories route.
+- The catalog is displayed by position. The All/Active/Inactive filter controls which rows are visible; All is the initial filter.
+- Create and reorder operate in the catalog view. Soft-delete and permanent-delete use a shared, app-styled confirmation dialog, never a browser-native prompt.
+- Inactive rows offer Restore and permanent-delete actions. Active rows offer soft-delete and reorder actions.
+- Name and operation errors appear without discarding the loaded catalog. Successful mutations refresh the affected view and show confirmation.
+- The list and actions must remain usable on phone and desktop. Row controls, filter controls, dialogs, and reorder controls must be keyboard-operable and have accessible names.
 
 ## Open questions
 - The detailed presentation of shopping-list conversion information remains deferred.

@@ -19,6 +19,18 @@ public static class EndpointMappingExtensions
         return routeHandler;
     }
 
+    public static RouteHandlerBuilder MapStandardPostWithoutBody<TMarker>(this IEndpointRouteBuilder builder, string pattern, Delegate handler)
+    {
+        RouteHandlerBuilder routeHandler = builder.MapPost(pattern, handler)
+                                                  .Produces(StatusCodes.Status204NoContent)
+                                                  .ProducesProblem(StatusCodes.Status400BadRequest)
+                                                  .ProducesProblem(StatusCodes.Status404NotFound)
+                                                  .ProducesProblem(StatusCodes.Status500InternalServerError)
+                                                  .WithMetadata(typeof(TMarker).DeclaringType ?? typeof(TMarker));
+
+        return routeHandler;
+    }
+
     public static RouteHandlerBuilder MapStandardValidatedPost<TRequest, TResponse>(this IEndpointRouteBuilder builder, string pattern, Delegate handler)
     {
         return builder.MapStandardPost<TRequest, TResponse>(pattern, handler)
@@ -66,6 +78,18 @@ public static class EndpointMappingExtensions
     {
         RouteHandlerBuilder routeHandler = builder.MapPut(pattern, handler)
                                                   .Produces(StatusCodes.Status204NoContent)
+                                                  .ProducesProblem(StatusCodes.Status400BadRequest)
+                                                  .ProducesProblem(StatusCodes.Status404NotFound)
+                                                  .ProducesProblem(StatusCodes.Status500InternalServerError)
+                                                  .WithMetadata(typeof(TRequest).DeclaringType ?? typeof(TRequest));
+
+        return routeHandler;
+    }
+
+    public static RouteHandlerBuilder MapStandardPut<TRequest, TResponse>(this IEndpointRouteBuilder builder, string pattern, Delegate handler)
+    {
+        RouteHandlerBuilder routeHandler = builder.MapPut(pattern, handler)
+                                                  .Produces<TResponse>(StatusCodes.Status200OK)
                                                   .ProducesProblem(StatusCodes.Status400BadRequest)
                                                   .ProducesProblem(StatusCodes.Status404NotFound)
                                                   .ProducesProblem(StatusCodes.Status500InternalServerError)

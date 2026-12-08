@@ -3,6 +3,13 @@ using System.Text.Json.Serialization.Metadata;
 using FluentValidation;
 using Microsoft.Extensions.Caching.Hybrid;
 using RecipeManager.Api.Application.Abstractions;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.CreateShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.PermanentlyDeleteShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.ReorderShoppingListCategories;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.RestoreShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.SoftDeleteShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Query.GetActiveShoppingListCategoryOptions;
+using RecipeManager.Api.Features.ShoppingListCategories.Query.GetShoppingListCategories;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
 using RecipeManager.Api.Features.Units.Command.DeleteUnit;
 using RecipeManager.Api.Features.Units.Command.UpdateUnit;
@@ -71,6 +78,13 @@ try
     builder.Services.AddScoped<GetPrimaryUnitsQueryHandler>();
     builder.Services.AddScoped<GetUnitByIdQueryHandler>();
     builder.Services.AddScoped<GetUnitsForDropdownQueryHandler>();
+    builder.Services.AddScoped<GetShoppingListCategoriesQueryHandler>();
+    builder.Services.AddScoped<GetActiveShoppingListCategoryOptionsQueryHandler>();
+    builder.Services.AddScoped<CreateShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<ReorderShoppingListCategoriesCommandHandler>();
+    builder.Services.AddScoped<SoftDeleteShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<RestoreShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<PermanentlyDeleteShoppingListCategoryCommandHandler>();
 
     builder.Services.AddPersistance(builder.Configuration);
 

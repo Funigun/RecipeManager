@@ -13,6 +13,9 @@ public sealed class ShoppingListCategoryConfiguration : IEntityTypeConfiguration
             table.HasCheckConstraint(
                 "CK_ShoppingListCategory_Position",
                 "[Position] >= 0");
+            table.HasCheckConstraint(
+                "CK_ShoppingListCategory_Status",
+                "[Status] IN (0, 1)");
         });
 
         builder.Property(category => category.Id)
@@ -25,7 +28,14 @@ public sealed class ShoppingListCategoryConfiguration : IEntityTypeConfiguration
         builder.Property(category => category.Position)
                .IsRequired();
 
+        builder.Property(category => category.Status)
+               .IsRequired()
+               .HasDefaultValue(ShoppingListCategoryStatus.Active);
+
         builder.HasIndex(category => category.Name)
+               .IsUnique();
+
+        builder.HasIndex(category => category.Position)
                .IsUnique();
     }
 }

@@ -20,6 +20,12 @@ topic: Domain redesign — Shopping lists
 
   **Reason:** Central administration is consistent with the existing ownership of shared catalogs.
 
+- <u>D-54 — Shopping-list category lifecycle and ordering (User)</u>
+
+  **Decision:** Admins can create, reorder, soft-delete, restore, and permanently delete shopping-list categories. Soft deletion is allowed regardless of existing ingredient assignments; permanent deletion is allowed only when no Global or Private Ingredient is assigned to the category. Names are required, have at most 100 characters, and are unique using case-insensitive comparison across active and inactive records. Every category has a unique position across both active and inactive records. Active categories precede inactive categories by default. Soft deletion moves a category to the end of the inactive group. Restore makes it active at the end of the active group. Inactive categories remain valid for existing assignments and generated lists but cannot be selected for new assignments. The administrator catalog can filter All, Active, or Inactive categories.
+
+  **Reason:** This preserves existing ingredient references while allowing administrators to retire categories, recover accidental removals, manage default ordering, and distinguish active catalog choices from historical assignments.
+
 ### Shopping-list generation
 
 - <u>D-16 — Meal-plan shopping lists use the selected preparation (User)</u>
