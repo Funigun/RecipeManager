@@ -8,6 +8,7 @@ using RecipeManager.UI.Features.Account.Login;
 using RecipeManager.UI.Features.Account.Logout;
 using RecipeManager.UI.Features.Account.Register;
 using RecipeManager.UI.Features.Account.Shared;
+using RecipeManager.UI.Features.Ingredients;
 using RecipeManager.UI.Shared.Appearance;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -20,6 +21,7 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = identityApiBaseAd
 builder.Services.AddScoped<SignInApiClient>();
 builder.Services.AddScoped<LogoutApiClient>();
 builder.Services.AddScoped<RegistrationApiClient>();
+builder.Services.AddIngredients(appBaseAddress);
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<UiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(services =>
