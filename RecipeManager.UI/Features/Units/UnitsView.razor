@@ -87,11 +87,11 @@
         _loadError = null;
         try
         {
-            UnitsApiClient.UnitsCatalog catalog = await UnitsApiClient.GetAllAsync();
+            UnitsCatalog catalog = await UnitsApiClient.GetAllAsync();
             _units = catalog.Units;
             _canAdd = catalog.CanAdd;
         }
-        catch (UnitsApiClient.UnitsApiException)
+        catch (UnitsApiException)
         {
             SetLoadError();
         }
@@ -141,7 +141,7 @@
             UnitFormModel model = await UnitsApiClient.GetByIdAsync(unitId);
             await ShowUnitDialogAsync(Localizer["EditUnit"], model, unitId);
         }
-        catch (UnitsApiClient.UnitsApiException)
+        catch (UnitsApiException)
         {
             Snackbar.Add(Localizer["LoadUnitError"], Severity.Error);
         }
@@ -213,7 +213,7 @@
             _activeDialog?.Close(DialogResult.Ok(true));
             await LoadUnitsAsync();
         }
-        catch (UnitsApiClient.UnitsApiException exception)
+        catch (UnitsApiException exception)
         {
             if (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
@@ -257,7 +257,7 @@
             Snackbar.Add(Localizer["UnitDeleted"], Severity.Success);
             await LoadUnitsAsync();
         }
-        catch (UnitsApiClient.UnitsApiException exception)
+        catch (UnitsApiException exception)
         {
             Snackbar.Add(GetDeleteError(exception), Severity.Error);
         }
@@ -275,7 +275,7 @@
         }
     }
 
-    private void ApplyValidationErrors(UnitsApiClient.UnitsApiException exception, UnitDialogState state)
+    private void ApplyValidationErrors(UnitsApiException exception, UnitDialogState state)
     {
         bool hasUnmappedErrors = exception.ValidationErrors.Count == 0;
         foreach ((string field, string[] messages) in exception.ValidationErrors)
@@ -297,7 +297,7 @@
         }
     }
 
-    private string GetDeleteError(UnitsApiClient.UnitsApiException exception)
+    private string GetDeleteError(UnitsApiException exception)
     {
         string[] messages = exception.ValidationErrors.Values.SelectMany(errors => errors).ToArray();
         if (messages.Any(message => message.Contains("Cannot delete a group's reference unit", StringComparison.Ordinal)))

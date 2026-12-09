@@ -28,7 +28,7 @@ Use this skill when implementing or restructuring a feature in `RecipeManager.UI
 - Use shared validators from Shared Contracts instead of duplicating validation rules. Preserve API validation failures in the appropriate form state.
 - Keep load failures separate from submit failures, preserve loaded content and form state on submit failure, and reset submitting state on success and failure. Show localized, user-safe errors; do not expose exception details or server diagnostics.
 - Follow existing authentication and authorization conventions. UI authorization controls presentation, not server-side access enforcement.
-- Use resource files for application-owned text and follow existing responsive patterns for phone and desktop layouts. Avoid introducing a hosting-model or broad architecture change.
+- Use resource files for application-owned text. Keep each `.resx` file beside its owning Razor component and use that component as the `IStringLocalizer<T>` marker type; multiple consumers may share that marker. Follow existing responsive patterns for phone and desktop layouts. Avoid introducing a hosting-model or broad architecture change.
 - Make only changes needed for the requested slice. Do not implement backend work, change shared design guidance, or create planning/backlog artifacts unless explicitly requested.
 
 ## Verification

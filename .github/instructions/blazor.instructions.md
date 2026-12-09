@@ -80,6 +80,7 @@ Features/
 - Avoid coupling UI components directly to API transport contracts. Use UI-specific view models and map to or from API contracts at a clear boundary.
 - Keep cross-resource orchestration in the owning slice root or a dedicated service when it is genuinely shared.
 - Group typed HTTP client registrations by module through dependency-injection extensions when typed clients are used.
+- Keep API Client and Contracts in the same folder, but separate files.
 
 ## 4) Routes and navigation
 
@@ -91,6 +92,7 @@ Features/
 ## 5) Localization
 
 - Use resource files for application-owned text: labels, buttons, navigation, validation, errors, titles, and empty states.
+- Keep each `.resx` file beside its owning Razor component and use that component as the `IStringLocalizer<T>` marker type. Components that share the resource may use the same marker type; do not centralize component resources under a separate `Resources` tree.
 - Localize page titles, headings, descriptions, loading and error states, and action text.
 - Keep user-entered and domain content as application data; localize it only where the domain and product requirements call for translated content.
 - Use stable codes or IDs for roles, permissions, statuses, and other authorization data. Never use translated display text for authorization decisions.
