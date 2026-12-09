@@ -9,6 +9,7 @@ using RecipeManager.UI.Features.Account.Logout;
 using RecipeManager.UI.Features.Account.Register;
 using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Ingredients;
+using RecipeManager.UI.Features.MealPlanner;
 using RecipeManager.UI.Features.Units.Shared;
 using RecipeManager.UI.Shared.Appearance;
 
@@ -32,6 +33,7 @@ builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<UiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(services =>
     services.GetRequiredService<UiAuthenticationStateProvider>());
+builder.Services.AddMealPlanner(builder.HostEnvironment.BaseAddress);
 builder.Services.AddMudServices();
 builder.Services.AddLocalization();
 builder.Services.AddScoped<ThemeService>();

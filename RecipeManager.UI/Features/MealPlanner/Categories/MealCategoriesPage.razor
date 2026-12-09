@@ -1,5 +1,44 @@
 @page "/admin/meal-categories"
+@implements IAsyncDisposable
+@inject UiAuthenticationStateProvider AuthenticationState
+@inject IStringLocalizer<MealCategoriesView> Localizer
 
-<PageTitle>Meal categories</PageTitle>
+<PageTitle>@Localizer["PageTitle"]</PageTitle>
 
-<PageHeading Title="Meal categories" />
+@if (_isAdministrator)
+{
+    <PageHeading Title="@Localizer["PageTitle"]" />
+    <MealCategoriesView />
+}
+else
+{
+    <MudAlert Severity="Severity.Error" role="alert">
+        @Localizer["AdminAccessRequired"]
+    </MudAlert>
+}
+
+@code {
+    private bool _isAdministrator;
+
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        _isAdministrator = AuthenticationState.IsAdministrator;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        AuthenticationState.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        return ValueTask.CompletedTask;
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            AuthenticationState state = await authenticationStateTask;
+            _isAdministrator = state.User.IsInRole("Admin");
+            StateHasChanged();
+        });
+    }
+}

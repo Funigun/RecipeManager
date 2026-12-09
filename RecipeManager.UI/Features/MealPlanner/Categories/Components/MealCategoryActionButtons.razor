@@ -1,0 +1,53 @@
+@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
+@inject IStringLocalizer<MealCategoriesView> Localizer
+
+@if (Item.Actions.CanSoftDelete)
+{
+    <MudButton Color="Color.Warning"
+               Variant="Variant.Text"
+               Disabled="@Disabled"
+               OnClick="@(() => OnSoftDelete.InvokeAsync(Item))">
+        @Localizer["SoftDelete"]
+    </MudButton>
+}
+
+@if (Item.Actions.CanRestore)
+{
+    <MudButton Color="Color.Primary"
+               Variant="Variant.Text"
+               Disabled="@Disabled"
+               OnClick="@(() => OnRestore.InvokeAsync(Item))">
+        @Localizer["Restore"]
+    </MudButton>
+}
+
+@if (Item.Actions.CanHardDelete && !Item.IsInUse)
+{
+    <MudButton Color="Color.Error"
+               Variant="Variant.Text"
+               Disabled="@Disabled"
+               OnClick="@(() => OnHardDelete.InvokeAsync(Item))">
+        @Localizer["HardDelete"]
+    </MudButton>
+}
+else if (Item.IsInUse)
+{
+    <MudText Typo="Typo.caption">@Localizer["HardDeleteUnavailable"]</MudText>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public MealCategoryItem Item { get; set; } = null!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItem> OnSoftDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItem> OnRestore { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItem> OnHardDelete { get; set; }
+}

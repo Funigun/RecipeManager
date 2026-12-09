@@ -10,5 +10,6 @@ public static class UiRoutes
     public const string Recipes = "recipes";
     public const string Cookbooks = "cookbooks";
     public const string MealPlanner = "meal-plans";
+    public const string MealCategories = "admin/meal-categories";
     public const string Profile = "profile";
 }
