@@ -13,5 +13,10 @@ public sealed class IngredientCategoryDomainValidator : IDomainModelValidator<In
         {
             throw new DomainValidationException("Ingredient category name is required and must not exceed 100 characters.");
         }
+
+        if (!Enum.IsDefined(entity.Status))
+        {
+            throw new DomainValidationException("Ingredient category status must be Active or Inactive.");
+        }
     }
 }

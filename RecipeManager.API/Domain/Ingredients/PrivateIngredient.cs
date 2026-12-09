@@ -69,5 +69,13 @@ public sealed class PrivateIngredient : AuditableEntity, IEntity<PrivateIngredie
         PrimaryUnit = globalIngredient.PrimaryUnit;
     }
 
-    public void AddCategory(IngredientCategory category) => _categories.Add(category);
+    public void AddCategory(IngredientCategory category)
+    {
+        if (category.Status != IngredientCategoryStatus.Active)
+        {
+            throw new InvalidOperationException("Inactive ingredient categories cannot be assigned.");
+        }
+
+        _categories.Add(category);
+    }
 }

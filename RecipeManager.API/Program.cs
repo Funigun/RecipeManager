@@ -4,6 +4,12 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using RecipeManager.Api.Application.Abstractions;
+using RecipeManager.Api.Features.Ingredients.Command.CreateIngredientCategory;
+using RecipeManager.Api.Features.Ingredients.Command.HardDeleteIngredientCategory;
+using RecipeManager.Api.Features.Ingredients.Command.RenameIngredientCategory;
+using RecipeManager.Api.Features.Ingredients.Command.RestoreIngredientCategory;
+using RecipeManager.Api.Features.Ingredients.Command.SoftDeleteIngredientCategory;
+using RecipeManager.Api.Features.Ingredients.Query.GetIngredientCategories;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
 using RecipeManager.Api.Features.Units.Command.DeleteUnit;
 using RecipeManager.Api.Features.Units.Command.UpdateUnit;
@@ -72,6 +78,12 @@ try
     builder.Services.AddScoped<GetPrimaryUnitsQueryHandler>();
     builder.Services.AddScoped<GetUnitByIdQueryHandler>();
     builder.Services.AddScoped<GetUnitsForDropdownQueryHandler>();
+    builder.Services.AddScoped<GetIngredientCategoriesQueryHandler>();
+    builder.Services.AddScoped<CreateIngredientCategoryCommandHandler>();
+    builder.Services.AddScoped<RenameIngredientCategoryCommandHandler>();
+    builder.Services.AddScoped<SoftDeleteIngredientCategoryCommandHandler>();
+    builder.Services.AddScoped<RestoreIngredientCategoryCommandHandler>();
+    builder.Services.AddScoped<HardDeleteIngredientCategoryCommandHandler>();
 
     builder.Services.AddPersistance(builder.Configuration);
 

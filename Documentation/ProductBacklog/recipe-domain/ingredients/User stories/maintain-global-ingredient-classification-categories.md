@@ -14,7 +14,9 @@ As an administrator, I want to maintain global ingredient classification categor
 - Administrators can add, rename, and delete categories.
 - New categories become available for ingredient classification.
 - Renaming a category retains its existing ingredient assignments.
-- An unused category can be deleted. Deletion is blocked while any global or private ingredient uses it.
+- Delete means soft-delete: the category becomes inactive, keeps its existing global and private ingredient assignments, is shown as deprecated, and cannot be used for new assignments.
+- An inactive category can be restored by an administrator.
+- An inactive category can be permanently deleted only while no global or private ingredient uses it.
 
 ## Validation and edge cases
 - Non-administrators cannot add, rename, or delete global categories.
@@ -23,10 +25,10 @@ As an administrator, I want to maintain global ingredient classification categor
 ## Acceptance criteria
 - **AC-48:** Given an administrator adds a classification category, when an ingredient is classified, then the new category is available for assignment and remains separate from shopping-list categories.
 - **AC-49:** Given a category is renamed, when the change is saved, then its existing ingredient assignments remain attached to that category.
-- **AC-50:** Given a category has no ingredient assignments, when an administrator deletes it, then it is removed from the global catalog; if any global or private ingredient uses it, deletion is blocked and the reason is shown.
+- **AC-50:** Given a category is soft-deleted, when any global or private ingredient already uses it, then those assignments remain attached, the category is shown as deprecated, and it cannot be used for a new assignment. An administrator can restore it, and can permanently delete it only while it is inactive and has no assignments.
 - **AC-51:** Given a user is not an administrator, when they access the global classification catalog, then they cannot add, rename, or delete categories.
 - **AC-52:** Given an administrator adds or edits a category, when the inline row is opened, then Save applies the change and Cancel leaves the catalog unchanged.
-- **AC-53:** Given an administrator views the catalog, when they filter, sort, or page through categories, then name filtering works, the name header toggles A–Z/Z–A, and bottom controls provide page sizes of 5, 10, and 20 with Previous/Next navigation.
+- **AC-53:** Given an administrator views the catalog, when they filter, sort, or page through categories, then the status filter supports All, Active, and Inactive; name filtering works; the name header toggles A–Z/Z–A; and bottom controls provide page sizes of 5, 10, and 20 with Previous/Next navigation.
 - **AC-54:** Given an administrator adds or renames a category, when its name is empty, longer than 100 characters, or duplicates another category using case-insensitive comparison, then saving is rejected and the validation reason is shown.
 
 ## Traceability

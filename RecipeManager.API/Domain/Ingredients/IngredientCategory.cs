@@ -8,6 +8,8 @@ public sealed class IngredientCategory : AuditableEntity, IEntity<IngredientCate
 
     public string Name { get; set; } = string.Empty;
 
+    public IngredientCategoryStatus Status { get; private set; }
+
     private IngredientCategory()
     {
     }
@@ -16,7 +18,33 @@ public sealed class IngredientCategory : AuditableEntity, IEntity<IngredientCate
     {
         return new()
         {
-            Name = name
+            Name = name.Trim(),
+            Status = IngredientCategoryStatus.Active
         };
+    }
+
+    public void Rename(string name)
+    {
+        Name = name.Trim();
+    }
+
+    public void Deactivate()
+    {
+        if (Status != IngredientCategoryStatus.Active)
+        {
+            throw new InvalidOperationException("Only an active ingredient category can be deactivated.");
+        }
+
+        Status = IngredientCategoryStatus.Inactive;
+    }
+
+    public void Restore()
+    {
+        if (Status != IngredientCategoryStatus.Inactive)
+        {
+            throw new InvalidOperationException("Only an inactive ingredient category can be restored.");
+        }
+
+        Status = IngredientCategoryStatus.Active;
     }
 }

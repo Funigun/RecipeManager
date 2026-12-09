@@ -114,10 +114,10 @@ As an administrator, I want to maintain global ingredient classification categor
 **Acceptance criteria**
 - **AC-48:** Given an administrator adds a classification category, when an ingredient is classified, then the new category is available for assignment and remains separate from shopping-list categories.
 - **AC-49:** Given a category is renamed, when the change is saved, then its existing ingredient assignments remain attached to that category.
-- **AC-50:** Given a category has no ingredient assignments, when an administrator deletes it, then it is removed from the global catalog; if any global or private ingredient uses it, deletion is blocked and the reason is shown.
+- **AC-50:** Given a category is soft-deleted, when any global or private ingredient already uses it, then those assignments remain attached, the category is shown as deprecated, and it cannot be used for a new assignment. An administrator can restore it, and can permanently delete it only while it is inactive and has no assignments.
 - **AC-51:** Given a user is not an administrator, when they access the global classification catalog, then they cannot add, rename, or delete categories.
 - **AC-52:** Given an administrator adds or edits a category, when the inline row is opened, then Save applies the change and Cancel leaves the catalog unchanged.
-- **AC-53:** Given an administrator views the catalog, when they filter, sort, or page through categories, then name filtering works, the name header toggles A–Z/Z–A, and bottom controls provide page sizes of 5, 10, and 20 with Previous/Next navigation.
+- **AC-53:** Given an administrator views the catalog, when they filter, sort, or page through categories, then the status filter supports All, Active, and Inactive; name filtering works; the name header toggles A–Z/Z–A; and bottom controls provide page sizes of 5, 10, and 20 with Previous/Next navigation.
 - **AC-54:** Given an administrator adds or renames a category, when its name is empty, longer than 100 characters, or duplicates another category using case-insensitive comparison, then saving is rejected and the validation reason is shown.
 
 **Related domain rules:** R-33
@@ -125,8 +125,8 @@ As an administrator, I want to maintain global ingredient classification categor
 ## UI and UX needs
 
 - The Admin Panel shows the global ingredient-classification catalog in a table. Add and edit use inline rows with Save and Cancel. Row actions use icons with accessible names.
-- Admins can add, rename, and delete categories. Deletion uses a shared, app-styled confirmation dialog, not a browser-native prompt. If a category is assigned to any global or private ingredient, deletion is blocked and the reason is shown.
-- The table filters by category name, sorts A–Z/Z–A through the name-column header and direction icon, and has bottom pagination with page sizes 5, 10, and 20 plus Previous/Next controls.
+- Admins can add, rename, soft-delete, restore, and permanently delete eligible categories. Soft-delete keeps existing ingredient assignments and marks the category inactive/deprecated. Permanent deletion requires an inactive category with no global or private ingredient assignments. Destructive actions use a shared, app-styled confirmation dialog, not a browser-native prompt.
+- The table filters by All/Active/Inactive status and category name, sorts A–Z/Z–A through the name-column header and direction icon, and has bottom pagination with page sizes 5, 10, and 20 plus Previous/Next controls.
 - Classification categories remain separate from shopping-list categories. New entries are available for ingredient classification.
 
 ## Impact on existing system

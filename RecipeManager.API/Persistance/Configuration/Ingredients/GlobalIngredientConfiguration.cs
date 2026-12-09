@@ -49,7 +49,14 @@ public sealed class GlobalIngredientConfiguration : IEntityTypeConfiguration<Glo
 
         builder.HasMany(ingredient => ingredient.Categories)
                .WithMany()
-               .UsingEntity(join => join.ToTable("GlobalIngredientToIngredientCategory"));
+               .UsingEntity(join =>
+               {
+                   join.ToTable("GlobalIngredientToIngredientCategory");
+                   join.HasOne(typeof(IngredientCategory))
+                       .WithMany()
+                       .HasForeignKey("CategoriesId")
+                       .OnDelete(DeleteBehavior.Restrict);
+               });
 
         builder.HasMany(ingredient => ingredient.Conversions)
                .WithOne(conversion => conversion.GlobalIngredient)

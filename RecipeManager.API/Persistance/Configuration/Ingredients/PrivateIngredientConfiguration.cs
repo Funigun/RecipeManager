@@ -58,7 +58,14 @@ public sealed class PrivateIngredientConfiguration : IEntityTypeConfiguration<Pr
 
         builder.HasMany(ingredient => ingredient.Categories)
                .WithMany()
-               .UsingEntity(join => join.ToTable("PrivateIngredientToIngredientCategory"));
+               .UsingEntity(join =>
+               {
+                   join.ToTable("PrivateIngredientToIngredientCategory");
+                   join.HasOne(typeof(IngredientCategory))
+                       .WithMany()
+                       .HasForeignKey("CategoriesId")
+                       .OnDelete(DeleteBehavior.Restrict);
+               });
 
         builder.Navigation(ingredient => ingredient.Categories)
                .HasField("_categories")
