@@ -8,6 +8,7 @@ using RecipeManager.UI.Features.Account.Login;
 using RecipeManager.UI.Features.Account.Logout;
 using RecipeManager.UI.Features.Account.Register;
 using RecipeManager.UI.Features.Account.Shared;
+using RecipeManager.UI.Features.MealPlanner;
 using RecipeManager.UI.Shared.Appearance;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -24,6 +25,7 @@ builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<UiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(services =>
     services.GetRequiredService<UiAuthenticationStateProvider>());
+builder.Services.AddMealPlanner(builder.HostEnvironment.BaseAddress);
 builder.Services.AddMudServices();
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddScoped<ThemeService>();

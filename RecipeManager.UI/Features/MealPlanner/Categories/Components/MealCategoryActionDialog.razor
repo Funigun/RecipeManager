@@ -1,0 +1,106 @@
+@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
+@inject IStringLocalizer<MealCategoriesView> Localizer
+
+@if (IsOpen && Item is not null)
+{
+    <div class="rm-meal-category-dialog-backdrop">
+        <section class="rm-meal-category-dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="meal-category-delete-heading">
+            <MudText Typo="Typo.h6" id="meal-category-delete-heading">
+                @Localizer["ConfirmHardDeleteHeading"]
+            </MudText>
+            <MudText>
+                @Localizer["ConfirmHardDeleteText", Item.Name]
+            </MudText>
+            @if (Item.IsInUse)
+            {
+                <MudAlert Severity="Severity.Warning" role="alert">
+                    @Localizer["CategoryInUse"]
+                </MudAlert>
+            }
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <MudAlert Severity="Severity.Error" role="alert">@ErrorMessage</MudAlert>
+            }
+            <div class="rm-meal-category-dialog-actions">
+                <MudButton Variant="Variant.Text"
+                           Disabled="@IsBusy"
+                           OnClick="@OnCancel">
+                    @Localizer["Cancel"]
+                </MudButton>
+                <MudButton Color="Color.Error"
+                           Variant="Variant.Filled"
+                           Disabled="@(IsBusy || Item.IsInUse || !Item.Actions.CanHardDelete)"
+                           OnClick="@OnConfirm"
+                           aria-busy="@IsBusy">
+                    @if (IsBusy)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    }
+                    @Localizer["HardDelete"]
+                </MudButton>
+            </div>
+        </section>
+    </div>
+}
+
+<style>
+    .rm-meal-category-dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1400;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: rgb(0 0 0 / 55%);
+    }
+
+    .rm-meal-category-dialog {
+        display: grid;
+        gap: 1rem;
+        width: min(100%, 32rem);
+        padding: 1.5rem;
+        border-radius: var(--mud-default-borderradius);
+        background: var(--mud-palette-surface);
+        box-shadow: var(--mud-elevation-16);
+    }
+
+    .rm-meal-category-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    @@media (max-width: 600px) {
+        .rm-meal-category-dialog-backdrop {
+            align-items: end;
+        }
+
+        .rm-meal-category-dialog {
+            width: 100%;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public MealCategoryItem? Item { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+}

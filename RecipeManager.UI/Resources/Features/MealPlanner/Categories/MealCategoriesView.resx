@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Meal categories</value>
+  </data>
+  <data name="AdminAccessRequired" xml:space="preserve">
+    <value>Administrator access is required to manage meal categories.</value>
+  </data>
+  <data name="CatalogHeading" xml:space="preserve">
+    <value>Global meal-category catalog</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading meal categories...</value>
+  </data>
+  <data name="Refreshing" xml:space="preserve">
+    <value>Refreshing meal categories</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="FilterByName" xml:space="preserve">
+    <value>Filter by name</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="ToggleSort" xml:space="preserve">
+    <value>Toggle name sort direction</value>
+  </data>
+  <data name="SortAscending" xml:space="preserve">
+    <value>Name A-Z</value>
+  </data>
+  <data name="SortDescending" xml:space="preserve">
+    <value>Name Z-A</value>
+  </data>
+  <data name="NewCategoryName" xml:space="preserve">
+    <value>New category name</value>
+  </data>
+  <data name="AddCategory" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="NameRejected" xml:space="preserve">
+    <value>This name is empty, too long, or already in use.</value>
+  </data>
+  <data name="RequestValidationFailed" xml:space="preserve">
+    <value>The request did not pass validation.</value>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Usage</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="SoftDeleted" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="InUse" xml:space="preserve">
+    <value>In use by one or more meal plans</value>
+  </data>
+  <data name="NotInUse" xml:space="preserve">
+    <value>Not in use</value>
+  </data>
+  <data name="SoftDelete" xml:space="preserve">
+    <value>Soft delete</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="HardDelete" xml:space="preserve">
+    <value>Hard delete</value>
+  </data>
+  <data name="HardDeleteUnavailable" xml:space="preserve">
+    <value>Cannot hard-delete: category is in use.</value>
+  </data>
+  <data name="EmptyCatalog" xml:space="preserve">
+    <value>No meal categories have been added yet.</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>No categories match this filter.</value>
+  </data>
+  <data name="ConfirmHardDeleteHeading" xml:space="preserve">
+    <value>Delete meal category permanently?</value>
+  </data>
+  <data name="ConfirmHardDeleteText" xml:space="preserve">
+    <value>"{0}" will be removed permanently. This cannot be undone.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CategoryInUse" xml:space="preserve">
+    <value>This category is in use and cannot be hard-deleted.</value>
+  </data>
+  <data name="CategoryStateChanged" xml:space="preserve">
+    <value>The category state changed. Review its current status.</value>
+  </data>
+  <data name="CategoryNotFound" xml:space="preserve">
+    <value>This category no longer exists.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again to continue.</value>
+  </data>
+  <data name="RequestFailed" xml:space="preserve">
+    <value>We couldn't reach the service. Check your connection and try again.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>We couldn't complete the request. Please try again.</value>
+  </data>
+</root>
