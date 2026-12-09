@@ -1,0 +1,40 @@
+<MudDialog Class="rm-confirmation-dialog">
+    <DialogContent>
+        <MudText Typo="Typo.h6">@Title</MudText>
+        <MudText Typo="Typo.body1" Class="mt-3">@Message</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">@CancelText</MudButton>
+        <MudButton Color="@ConfirmColor" Variant="Variant.Filled" OnClick="Confirm">@ConfirmText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance DialogInstance { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string ConfirmText { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string CancelText { get; set; } = string.Empty;
+
+    [Parameter]
+    public Color ConfirmColor { get; set; } = Color.Error;
+
+    private void Cancel()
+    {
+        DialogInstance.Cancel();
+    }
+
+    private void Confirm()
+    {
+        DialogInstance.Close(DialogResult.Ok(true));
+    }
+}

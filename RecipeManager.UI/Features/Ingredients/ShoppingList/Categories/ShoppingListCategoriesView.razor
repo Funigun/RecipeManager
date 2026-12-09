@@ -1,0 +1,431 @@
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Components
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Models
+@inject ShoppingListCategoriesApiClient ApiClient
+@inject UiAuthenticationStateProvider AuthenticationState
+@inject IDialogService DialogService
+@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
+
+<div class="d-flex flex-column gap-4">
+    <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between gap-3">
+        <MudSelect T="string"
+                   Value="@_selectedStatus"
+                   ValueChanged="OnFilterChangedAsync"
+                   Label="@Localizer["Filter"]"
+                   Variant="Variant.Outlined"
+                   Class="category-filter">
+            <MudSelectItem Value="@("All")">@Localizer["All"]</MudSelectItem>
+            <MudSelectItem Value="@("Active")">@Localizer["Active"]</MudSelectItem>
+            <MudSelectItem Value="@("Inactive")">@Localizer["Inactive"]</MudSelectItem>
+        </MudSelect>
+        <MudIconButton Icon="@Icons.Material.Filled.Refresh"
+                       Color="Color.Primary"
+                       Disabled="@_isRefreshing"
+                       OnClick="LoadAsync"
+                       aria-label="@Localizer["Refresh"]" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_successMessage))
+    {
+        <MudAlert Severity="Severity.Success" Dense="true" role="status">@_successMessage</MudAlert>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" role="alert">
+            @_loadError
+            @if (_catalog is null)
+            {
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" OnClick="LoadAsync">
+                    @Localizer["Retry"]
+                </MudButton>
+            }
+        </MudAlert>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_operationError))
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" role="alert">@_operationError</MudAlert>
+    }
+
+    @if (_catalog?.Actions.CanAdd == true)
+    {
+        <CreateShoppingListCategoryForm Model="@_createModel"
+                                        EditContext="@_createEditContext"
+                                        CanAdd="@_catalog.Actions.CanAdd"
+                                        IsSubmitting="@_isSubmitting"
+                                        OnSubmit="CreateAsync" />
+    }
+
+    @if (_isLoading)
+    {
+        <div class="d-flex align-center gap-3" role="status">
+            <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+            <MudText>@Localizer["Loading"]</MudText>
+        </div>
+    }
+    else if (_catalog is not null && _catalog.Categories.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" role="status">@Localizer["Empty"]</MudAlert>
+    }
+    else if (_catalog is not null)
+    {
+        <MudGrid Spacing="3">
+            @foreach (ShoppingListCategoryItem category in _catalog.Categories)
+            {
+                <MudItem xs="12" sm="6" lg="4" @key="category.Id">
+                    <MudPaper Class="pa-4 h-100" Elevation="1">
+                        <div class="d-flex align-center justify-space-between gap-2">
+                            <MudText Typo="Typo.h6" Class="text-break">@category.Name</MudText>
+                            <MudChip T="string"
+                                     Color="@(category.IsActive ? Color.Success : Color.Default)"
+                                     Size="Size.Small">
+                                @Localizer[category.IsActive ? "Active" : "Inactive"]
+                            </MudChip>
+                        </div>
+                        <MudText Typo="Typo.body2" Class="mt-2">
+                            @Localizer["Position", category.Position + 1]
+                        </MudText>
+
+                        <div class="d-flex flex-wrap align-center gap-2 mt-3">
+                            @if (category.IsActive &&
+                                 _catalog.Actions.CanReorder &&
+                                 category.Actions.CanReorder)
+                            {
+                                int activeIndex = GetActiveIndex(category.Id);
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward"
+                                               Color="Color.Primary"
+                                               Disabled="@(_isMutating || activeIndex <= 0)"
+                                               OnClick="@(() => MoveAsync(category, -1))"
+                                               aria-label="@Localizer["MoveUp", category.Name]" />
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward"
+                                               Color="Color.Primary"
+                                               Disabled="@(_isMutating || activeIndex < 0 || activeIndex >= ActiveCount - 1)"
+                                               OnClick="@(() => MoveAsync(category, 1))"
+                                               aria-label="@Localizer["MoveDown", category.Name]" />
+                            }
+
+                            @if (category.Actions.CanSoftDelete)
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Warning"
+                                           Disabled="@_isMutating"
+                                           OnClick="@(() => ConfirmDeleteAsync(category, permanently: false))">
+                                    @Localizer["Deactivate"]
+                                </MudButton>
+                            }
+
+                            @if (category.Actions.CanRestore)
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Primary"
+                                           Disabled="@_isMutating"
+                                           OnClick="@(() => RestoreAsync(category))">
+                                    @Localizer["Restore"]
+                                </MudButton>
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Error"
+                                           Disabled="@(_isMutating || !category.Actions.CanPermanentlyDelete)"
+                                           OnClick="@(() => ConfirmDeleteAsync(category, permanently: true))">
+                                    @Localizer["PermanentlyDelete"]
+                                </MudButton>
+                                @if (!category.Actions.CanPermanentlyDelete)
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Warning" Class="w-100">
+                                        @Localizer["PermanentDeleteUnavailable"]
+                                    </MudText>
+                                }
+                            }
+                        </div>
+                    </MudPaper>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+</div>
+
+@code {
+    private readonly CreateShoppingListCategoryFormModel _createModel = new();
+    private string _selectedStatus = "All";
+    private ShoppingListCatalog? _catalog;
+    private EditContext _createEditContext = null!;
+    private ValidationMessageStore _createValidationMessages = null!;
+    private bool _isLoading;
+    private bool _isRefreshing;
+    private bool _isSubmitting;
+    private bool _isMutating;
+    private string? _loadError;
+    private string? _operationError;
+    private string? _successMessage;
+
+    private int ActiveCount => _catalog?.Categories.Count(category => category.IsActive) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _createEditContext = new EditContext(_createModel);
+        _createValidationMessages = new ValidationMessageStore(_createEditContext);
+        _createEditContext.OnFieldChanged += OnCreateFieldChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = _catalog is null;
+        _isRefreshing = true;
+        _loadError = null;
+
+        ShoppingListApiResult<ShoppingListCatalog> result = await ApiClient.GetAsync(_selectedStatus);
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _catalog = result.Data;
+            _selectedStatus = result.Data.Status;
+        }
+        else
+        {
+            ShoppingListApiFailureKind failure = result.Failure ?? ShoppingListApiFailureKind.MalformedResponse;
+            HandleUnauthorized(failure);
+            _loadError = GetFailureMessage(failure, "CatalogLoadValidationError");
+        }
+
+        _isLoading = false;
+        _isRefreshing = false;
+    }
+
+    private async Task OnFilterChangedAsync(string status)
+    {
+        _selectedStatus = status;
+        await LoadAsync();
+        if (_loadError is not null && _catalog is not null)
+        {
+            _selectedStatus = _catalog.Status;
+        }
+    }
+
+    private async Task CreateAsync(EditContext _)
+    {
+        _operationError = null;
+        _successMessage = null;
+        _createValidationMessages.Clear();
+        IReadOnlyList<string> clientValidationErrors = CreateShoppingListCategoryValidator.Validate(
+            _createModel.Name,
+            Localizer);
+        AddNameValidationMessages(clientValidationErrors);
+        _createEditContext.NotifyValidationStateChanged();
+        if (clientValidationErrors.Count > 0)
+        {
+            return;
+        }
+
+        _isSubmitting = true;
+        try
+        {
+            ShoppingListApiResult<ShoppingListCategoryItem> result = await ApiClient.CreateAsync(_createModel.Name);
+            if (!result.IsSuccess)
+            {
+                ShoppingListApiFailureKind failure = result.Failure ?? ShoppingListApiFailureKind.RequestFailed;
+                HandleUnauthorized(failure);
+                if (failure == ShoppingListApiFailureKind.Validation &&
+                    HasValidationError(result.ValidationErrors, "Name"))
+                {
+                    AddNameValidationMessages([Localizer["NameRejected"]]);
+                    _createEditContext.NotifyValidationStateChanged();
+                }
+                else
+                {
+                    _operationError = GetFailureMessage(failure, "CatalogChangedError");
+                }
+
+                return;
+            }
+
+            _createModel.Name = string.Empty;
+            _createValidationMessages.Clear();
+            _createEditContext.NotifyValidationStateChanged();
+            _successMessage = Localizer["CreateSuccess"];
+            await LoadAsync();
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private async Task MoveAsync(ShoppingListCategoryItem category, int offset)
+    {
+        if (_isMutating || _catalog?.Actions.CanReorder != true || !category.Actions.CanReorder)
+        {
+            return;
+        }
+
+        ShoppingListCategoryItem[] activeCategories = _catalog.Categories
+            .Where(item => item.IsActive)
+            .OrderBy(item => item.Position)
+            .ToArray();
+        int currentIndex = Array.FindIndex(activeCategories, item => item.Id == category.Id);
+        int targetPosition = currentIndex + offset;
+        if (currentIndex < 0 || targetPosition < 0 || targetPosition >= activeCategories.Length)
+        {
+            return;
+        }
+
+        await RunMutationAsync(
+            () => ApiClient.ReorderAsync(category.Id, targetPosition),
+            "ReorderSuccess",
+            "CatalogChangedError");
+    }
+
+    private async Task ConfirmDeleteAsync(ShoppingListCategoryItem category, bool permanently)
+    {
+        if (_isMutating ||
+            (permanently
+                ? !category.Actions.CanPermanentlyDelete
+                : !category.Actions.CanSoftDelete))
+        {
+            return;
+        }
+
+        string title = Localizer[permanently ? "PermanentDeleteTitle" : "DeactivateTitle"];
+        string message = Localizer[permanently ? "PermanentDeletePrompt" : "DeactivatePrompt", category.Name];
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Title, title },
+            { dialog => dialog.Message, message },
+            { dialog => dialog.ConfirmText, Localizer[permanently ? "PermanentlyDelete" : "Deactivate"] },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ConfirmColor, Color.Error }
+        };
+        DialogOptions options = new()
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        IDialogReference dialogReference = await DialogService.ShowAsync<ConfirmationDialog>(title, parameters, options);
+        DialogResult? dialogResult = await dialogReference.Result;
+        if (dialogResult is not { Canceled: false, Data: true })
+        {
+            return;
+        }
+
+        await RunMutationAsync(
+            () => permanently
+                ? ApiClient.PermanentlyDeleteAsync(category.Id)
+                : ApiClient.SoftDeleteAsync(category.Id),
+            permanently ? "PermanentDeleteSuccess" : "DeactivateSuccess",
+            "CatalogChangedError");
+    }
+
+    private Task RestoreAsync(ShoppingListCategoryItem category)
+    {
+        if (!category.Actions.CanRestore)
+        {
+            return Task.CompletedTask;
+        }
+
+        return RunMutationAsync(
+            () => ApiClient.RestoreAsync(category.Id),
+            "RestoreSuccess",
+            "CatalogChangedError");
+    }
+
+    private async Task RunMutationAsync<T>(
+        Func<Task<ShoppingListApiResult<T>>> mutation,
+        string successResourceKey,
+        string validationResourceKey)
+        where T : class
+    {
+        if (_isMutating)
+        {
+            return;
+        }
+
+        _isMutating = true;
+        _operationError = null;
+        _successMessage = null;
+        try
+        {
+            ShoppingListApiResult<T> result = await mutation();
+            if (!result.IsSuccess)
+            {
+                ShoppingListApiFailureKind failure = result.Failure ?? ShoppingListApiFailureKind.RequestFailed;
+                HandleUnauthorized(failure);
+                _operationError = GetFailureMessage(failure, validationResourceKey);
+                return;
+            }
+
+            _successMessage = Localizer[successResourceKey];
+            await LoadAsync();
+        }
+        finally
+        {
+            _isMutating = false;
+        }
+    }
+
+    private int GetActiveIndex(Guid categoryId)
+    {
+        if (_catalog is null)
+        {
+            return -1;
+        }
+
+        ShoppingListCategoryItem[] activeCategories = _catalog.Categories
+            .Where(category => category.IsActive)
+            .OrderBy(category => category.Position)
+            .ToArray();
+        return Array.FindIndex(activeCategories, category => category.Id == categoryId);
+    }
+
+    private void OnCreateFieldChanged(object? sender, FieldChangedEventArgs eventArgs)
+    {
+        if (eventArgs.FieldIdentifier.FieldName != nameof(_createModel.Name))
+        {
+            return;
+        }
+
+        _createValidationMessages.Clear(eventArgs.FieldIdentifier);
+        AddNameValidationMessages(CreateShoppingListCategoryValidator.Validate(_createModel.Name, Localizer));
+        _createEditContext.NotifyValidationStateChanged();
+    }
+
+    private void AddNameValidationMessages(IEnumerable<string> messages)
+    {
+        FieldIdentifier field = new(_createModel, nameof(_createModel.Name));
+        foreach (string message in messages)
+        {
+            _createValidationMessages.Add(field, message);
+        }
+    }
+
+    private static bool HasValidationError(
+        IReadOnlyDictionary<string, string[]>? errors,
+        string fieldName)
+    {
+        return errors?.Keys.Any(key => string.Equals(key, fieldName, StringComparison.OrdinalIgnoreCase)) == true;
+    }
+
+    private void HandleUnauthorized(ShoppingListApiFailureKind failure)
+    {
+        if (failure == ShoppingListApiFailureKind.Unauthorized)
+        {
+            AuthenticationState.ClearSession();
+        }
+    }
+
+    private string GetFailureMessage(ShoppingListApiFailureKind failure, string validationResourceKey)
+    {
+        string resourceKey = failure switch
+        {
+            ShoppingListApiFailureKind.Unauthorized => "UnauthorizedError",
+            ShoppingListApiFailureKind.Forbidden => "ForbiddenError",
+            ShoppingListApiFailureKind.NotFound => "NotFoundError",
+            ShoppingListApiFailureKind.Validation => validationResourceKey,
+            ShoppingListApiFailureKind.Server => "ServerError",
+            ShoppingListApiFailureKind.Transport => "TransportError",
+            ShoppingListApiFailureKind.MalformedResponse => "MalformedResponseError",
+            _ => "RequestError"
+        };
+        return Localizer[resourceKey];
+    }
+}

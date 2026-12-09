@@ -1,0 +1,49 @@
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Models
+@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["CreateHeading"]</MudText>
+    <EditForm EditContext="@EditContext" OnSubmit="@OnSubmit">
+        <div class="d-flex flex-column flex-sm-row align-start gap-3">
+            <MudTextField T="string"
+                          @bind-Value="Model.Name"
+                          For="@(() => Model.Name)"
+                          Label="@Localizer["CategoryName"]"
+                          Required="true"
+                          RequiredError="@Localizer["NameRequired"]"
+                          MaxLength="100"
+                          Immediate="true"
+                          Disabled="@IsSubmitting"
+                          Class="flex-grow-1" />
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       ButtonType="ButtonType.Submit"
+                       Disabled="@(!CanAdd || IsSubmitting)"
+                       aria-busy="@IsSubmitting">
+                @if (IsSubmitting)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                }
+                @Localizer["CreateAction"]
+            </MudButton>
+        </div>
+        <ValidationMessage For="@(() => Model.Name)" />
+    </EditForm>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired]
+    public CreateShoppingListCategoryFormModel Model { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public EditContext EditContext { get; set; } = null!;
+
+    [Parameter]
+    public bool CanAdd { get; set; }
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public EventCallback<EditContext> OnSubmit { get; set; }
+}

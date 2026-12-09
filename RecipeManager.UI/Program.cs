@@ -8,7 +8,7 @@ using RecipeManager.UI.Features.Account.Login;
 using RecipeManager.UI.Features.Account.Logout;
 using RecipeManager.UI.Features.Account.Register;
 using RecipeManager.UI.Features.Account.Shared;
-using RecipeManager.UI.Features.Ingredients.Categories;
+using RecipeManager.UI.Features.Ingredients;
 using RecipeManager.UI.Features.Units.Shared;
 using RecipeManager.UI.Shared.Appearance;
 
@@ -24,12 +24,10 @@ builder.Services.AddScoped<UnitsApiClient>(services =>
     new UnitsApiClient(
         new HttpClient { BaseAddress = coreApiBaseAddress },
         services.GetRequiredService<UiAuthenticationStateProvider>()));
-builder.Services.AddScoped(services => new IngredientCategoriesApiClient(
-    new HttpClient { BaseAddress = coreApiBaseAddress },
-    services.GetRequiredService<UiAuthenticationStateProvider>()));
 builder.Services.AddScoped<SignInApiClient>();
 builder.Services.AddScoped<LogoutApiClient>();
 builder.Services.AddScoped<RegistrationApiClient>();
+builder.Services.AddIngredients(appBaseAddress);
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<UiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(services =>

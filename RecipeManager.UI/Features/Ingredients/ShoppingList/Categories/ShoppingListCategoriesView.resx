@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Shopping-list categories</value>
+  </data>
+  <data name="SignInRequired" xml:space="preserve">
+    <value>Sign in to view this page.</value>
+  </data>
+  <data name="AdminRequired" xml:space="preserve">
+    <value>You need administrator access to manage these categories.</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Show categories</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh categories</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading categories…</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>No categories match this filter.</value>
+  </data>
+  <data name="CreateHeading" xml:space="preserve">
+    <value>Add a category</value>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Category name</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Enter a category name.</value>
+  </data>
+  <data name="NameTooLong" xml:space="preserve">
+    <value>Category name must be 100 characters or fewer.</value>
+  </data>
+  <data name="NameRejected" xml:space="preserve">
+    <value>This name is already in use or is not accepted. Choose another name.</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="CreateSuccess" xml:space="preserve">
+    <value>Category added.</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position: {0}</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move {0} up</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move {0} down</value>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="PermanentlyDelete" xml:space="preserve">
+    <value>Delete forever</value>
+  </data>
+  <data name="PermanentDeleteUnavailable" xml:space="preserve">
+    <value>This category is used by one or more ingredients, so it cannot be deleted forever.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DeactivateTitle" xml:space="preserve">
+    <value>Deactivate category</value>
+  </data>
+  <data name="DeactivatePrompt" xml:space="preserve">
+    <value>Deactivate “{0}”? Existing ingredient links will remain.</value>
+  </data>
+  <data name="PermanentDeleteTitle" xml:space="preserve">
+    <value>Delete category forever</value>
+  </data>
+  <data name="PermanentDeletePrompt" xml:space="preserve">
+    <value>Delete “{0}” forever? This action cannot be undone.</value>
+  </data>
+  <data name="DeactivateSuccess" xml:space="preserve">
+    <value>Category deactivated.</value>
+  </data>
+  <data name="RestoreSuccess" xml:space="preserve">
+    <value>Category restored.</value>
+  </data>
+  <data name="PermanentDeleteSuccess" xml:space="preserve">
+    <value>Category deleted forever.</value>
+  </data>
+  <data name="ReorderSuccess" xml:space="preserve">
+    <value>Category order updated.</value>
+  </data>
+  <data name="CatalogLoadValidationError" xml:space="preserve">
+    <value>The category filter was not accepted.</value>
+  </data>
+  <data name="CatalogChangedError" xml:space="preserve">
+    <value>The catalog changed. Refresh the list and try again.</value>
+  </data>
+  <data name="UnauthorizedError" xml:space="preserve">
+    <value>Your session has ended. Sign in again.</value>
+  </data>
+  <data name="ForbiddenError" xml:space="preserve">
+    <value>You do not have permission to manage these categories.</value>
+  </data>
+  <data name="NotFoundError" xml:space="preserve">
+    <value>This category no longer exists. Refresh the list.</value>
+  </data>
+  <data name="ServerError" xml:space="preserve">
+    <value>The service could not complete the request. Try again.</value>
+  </data>
+  <data name="TransportError" xml:space="preserve">
+    <value>Could not reach the service. Check your connection and try again.</value>
+  </data>
+  <data name="MalformedResponseError" xml:space="preserve">
+    <value>The service returned an unexpected response. Try again.</value>
+  </data>
+  <data name="RequestError" xml:space="preserve">
+    <value>The request could not be completed. Try again.</value>
+  </data>
+</root>

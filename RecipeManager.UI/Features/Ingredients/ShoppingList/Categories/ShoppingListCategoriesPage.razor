@@ -1,5 +1,55 @@
 @page "/admin/shopping-list-categories"
+@implements IAsyncDisposable
+@inject UiAuthenticationStateProvider AuthenticationState
+@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
 
-<PageTitle>Shopping-list categories</PageTitle>
+<PageTitle>@Localizer["Title"]</PageTitle>
 
-<PageHeading Title="Shopping-list categories" />
+<PageHeading Title="@Localizer["Title"]" />
+
+@if (!_isAuthenticated)
+{
+    <MudAlert Severity="Severity.Warning" role="status">@Localizer["SignInRequired"]</MudAlert>
+}
+else if (!_isAdministrator)
+{
+    <MudAlert Severity="Severity.Error" role="alert">@Localizer["AdminRequired"]</MudAlert>
+}
+else
+{
+    <ShoppingListCategoriesView />
+}
+
+@code {
+    private bool _isAuthenticated;
+    private bool _isAdministrator;
+
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        UpdateAuthorization();
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            AuthenticationState authenticationState = await authenticationStateTask;
+            _isAuthenticated = authenticationState.User.Identity?.IsAuthenticated == true;
+            _isAdministrator = authenticationState.User.IsInRole("Admin");
+            StateHasChanged();
+        });
+    }
+
+    private void UpdateAuthorization()
+    {
+        _isAuthenticated = AuthenticationState.IsAuthenticated;
+        _isAdministrator = AuthenticationState.IsAdministrator;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        AuthenticationState.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        return ValueTask.CompletedTask;
+    }
+}
