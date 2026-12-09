@@ -12,7 +12,7 @@ Use this skill when implementing or restructuring a feature in `RecipeManager.UI
 1. Read `.github/instructions/blazor.instructions.md` and follow its architecture.
 2. Read the target User Story and its acceptance criteria when provided. If a UI plan accompanies it, use that plan to determine scope and file changes. Treat an unapproved plan as guidance, not approval of unresolved product decisions.
 3. Resolve the backend API contract in this order:
-   1. `<Context>/Contracts/<story-slug>-contract.md` in the Story's ProductBacklog context, when approved.
+   1. `<Context>/<feature-slug>/<feature-slug>-contracts.md` beside the Story, when approved.
    2. The relevant OpenAPI document, when available.
    3. Endpoint mappings, request/response types, and validators in the owning API project.
 4. Inspect existing UI slices, API clients, shared components, localization resources, authorization patterns, and test infrastructure that are relevant to the change. Reuse established patterns; do not assume an infrastructure or project exists.

@@ -9,14 +9,14 @@ Settle the backend/UI contract before either side is planned. The output is the 
 
 ## Before writing
 
-1. Read the target Story and every Story in its `depends_on`. Read related Stories in the same Feature when the Story is silent about a detail the contract needs.
+1. Read the target Story and every Story in its `depends_on`. Read related Stories in the same ProductBacklog context when the Story is silent about a detail the contract needs.
 2. Read the affected aggregates in the domain document named by the Story's owning PRD, plus existing endpoints under `RecipeManager.API/Features/<Domain>` and DTOs in API Shared. Reuse existing endpoints and DTOs when they fit.
 3. Read existing validators in the Shared Contracts project; request validation lives there and is shared by backend and UI.
 4. Record every fact taken from a Story other than the target one as a cross-story source (see Provenance).
 
 ## Contract content
 
-Write `<Context>/Contracts/<story-slug>-contract.md`, where `<Context>` is the directory containing the target Story's PRD. Use the same repository-relative front matter and these sections:
+Write `<Context>/<feature-slug>/<feature-slug>-contracts.md`, where `<Context>` contains the target Story's PRD and the feature folder is named for that Story. The Story file is `<feature-slug>-us.md`. Use the same repository-relative front matter and these sections:
 
 ```markdown
 ---

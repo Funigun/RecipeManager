@@ -9,8 +9,8 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 
 ## Before writing
 
-1. Locate the target Story. Read every Story in `depends_on`, and read other Stories in the same Feature when the target lacks information required for this slice.
-2. Look for `<story-slug>-contract.md` in the target Story's ProductBacklog context `Contracts/` directory. 
+1. Locate the target Story. Read every Story in `depends_on`, and consult related Stories in the same ProductBacklog context when the target lacks information required for this slice.
+2. Look for `<feature-slug>-contracts.md` beside the target Story, in its feature folder.
 3. If a contract exists for the Story, it must be `status: approved`; otherwise stop and suggest `contract-design`. Do not redefine anything the contract settles.
 4. If there is no contract (backend-only), define the endpoint shape inside the plan under `Endpoints`.
 5. Read the domain document named by the Story's owning PRD, `Documentation/ADR`, `.github/copilot-instructions.md`, and a reference feature in `RecipeManager.API/Features` (see `backend-feature-slice`).
@@ -18,7 +18,7 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 
 ## Plan format
 
-Write `<story-slug>-backend-plan.md` beside the target Story. Use this structure:
+Write `<feature-slug>-back-plan.md` beside the target Story. The feature folder is named for the Story's slug, and the Story file is `<feature-slug>-us.md`. Use this structure:
 
 ```markdown
 ---

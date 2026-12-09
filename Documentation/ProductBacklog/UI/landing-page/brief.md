@@ -6,7 +6,7 @@ Replace the current `/` welcome screen with the public landing page shown in the
 
 ## Reference
 
-- [Domain landing page prototype](<User stories/domain-landing.html>)
+- [Domain landing page prototype](<explore-landing-page/prototype/domain-landing.html>)
 - [Approved product decisions](decisions.md)
 
 Use the prototype as a visual starting point only. The approved decisions in this context and the login-registration context take precedence over prototype details, including its public-header authentication links and route-based account actions.

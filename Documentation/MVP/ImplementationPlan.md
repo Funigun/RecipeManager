@@ -45,7 +45,7 @@ Identity UI may run in parallel with domain work after its API contract is appro
 
 ### Ready now
 
-- Units: `maintain-global-unit-groups`, `use-global-units`; approved contract at `Documentation\ProductBacklog/recipe-domain/units/Contracts/global-units.md`.
+- Units: `maintain-global-unit-groups`, `use-global-units`; approved contract at `Documentation\ProductBacklog/recipe-domain/units/maintain-global-unit-groups/maintain-global-unit-groups-contracts.md`.
 - Categories: `maintain-global-shopping-list-category-catalog`, `categorize-ingredients-for-shopping-lists`, `keep-ingredient-classification-separate`.
 - Ingredients: global/private CRUD, mapping, conversions, archive/delete.
 - Dishes: personal Dishes and planning/nutrition.
@@ -200,7 +200,7 @@ Completed criteria:
 ### U-01 — Complete Unit backend
 
 - Sessions: 2
-- Source: `maintain-global-unit-groups.md`, `use-global-units.md`, approved `global-units.md` contract.
+- Source: `maintain-global-unit-groups-us.md`, `use-global-units-us.md`, approved `maintain-global-unit-groups-contracts.md` contract.
 - Invoke: `backend-feature-slice`.
 - Implement:
   - Create/update/read/list/dropdown.
@@ -336,7 +336,7 @@ Completed criteria:
 ### M-01 — Meal category catalog
 
 - Sessions: 2
-- Source: `maintain-global-meal-category-catalog.md`.
+- Source: `maintain-global-meal-category-catalog-us.md`.
 - Invoke: fullstack sequence.
 - Implement trimmed, case-insensitively unique, 100-character names through validation extensions under `RecipeManager.API/Features/Validation`; admin create/rename/soft-delete/restore; reference-safe hard-delete; and active-only regular-user catalog selection.
 

@@ -26,7 +26,7 @@ Create a visual prototype to help clarify feature UI requirements before generat
 1. Identify the feature and its source brief or PRD. If the user points to a file, use it. If multiple candidate PRDs exist and the target is unclear, ask which one.
 2. Read the selected brief or PRD, its related decisions, and relevant existing feature/UI references. Use the PRD and decisions to understand intended behavior; do not infer product requirements from visual references alone.
 3. Locate the host project's design guidance. Prefer an explicit user-provided reference; otherwise inspect project documentation and existing mockups for the canonical design source. Do not assume a RecipeManager-specific path or copy its design system into another project.
-4. Choose a draft output location. In RecipeManager, use `Documentation/ProductBacklog/.../<Context>/Prototypes/<prototype-name>/` beside the selected PRD or approved feature brief. If no ProductBacklog context can be established, ask; do not create a new folder hierarchy or fall back to scratch storage.
+4. Choose a draft output location. In RecipeManager, place prototypes inside the relevant feature folder at `Documentation/ProductBacklog/<context-path>/<feature-slug>/prototype/`, where `<context-path>` is either `<Context>` or `<Domain>/<Context>`. Use the Story or feature slug for the folder; if the PRD or brief does not make the feature clear, ask before creating a folder. If no ProductBacklog context can be established, ask; do not fall back to scratch storage.
 5. Review any existing prototype artifacts in the chosen location and update only those that belong to this feature. Do not overwrite unrelated work.
 
 ## Define the mock

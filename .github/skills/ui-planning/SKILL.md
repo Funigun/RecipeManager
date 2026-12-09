@@ -9,10 +9,10 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 
 ## Before writing
 
-1. Locate the target Story. Read every Story in `depends_on`, and read other Stories in the same Feature when the target lacks information required for this slice.
+1. Locate the target Story. Read every Story in `depends_on`, and consult related Stories in the same ProductBacklog context when the target lacks information required for this slice.
 2. Read `.github/instructions/blazor.instructions.md` and follow its architecture.
 3. Resolve the backend API to consume, in this order:
-   1. `<Context>/Contracts/<story-slug>-contract.md` in the Story's ProductBacklog context (must be `status: approved`).
+   1. `<Context>/<feature-slug>/<feature-slug>-contracts.md` beside the Story (must be `status: approved`).
    2. The OpenAPI document, when the project profile or solution provides one.
    3. Endpoint files in the owning API project (for example, `RecipeManager.API/Features/<Domain>` or `RecipeManager.Identity.API/Features/<Domain>`), their DTOs, and relevant validators in Shared Contracts or the API project.
 4. If a required endpoint, field or link does not exist, record a `Backend gap` and stop planning the dependent tasks. Never invent an endpoint. Suggest running `backend-planning` or `contract-design` for it.
@@ -20,7 +20,7 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 
 ## Plan format
 
-Write the plan beside its Story as `<story-slug>-ui-plan.md`. Use this structure:
+Write the plan beside its Story as `<feature-slug>-ui-plan.md`. The feature folder is named for the Story's slug, and the Story file is `<feature-slug>-us.md`. Use this structure:
 
 ````markdown
 ---

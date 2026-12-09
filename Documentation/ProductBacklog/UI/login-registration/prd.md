@@ -90,7 +90,7 @@ As a returning user, I want to sign in with my credentials so that I can access 
 
 The public header provides the account entry points to the shared authentication dialog. The dialog supports registration and sign-in modes and allows the visitor to switch between them. Successful registration displays confirmation and moves to sign-in. After successful sign-in, regular users go to Dishes and administrators go to the Admin Panel overview, as defined in the logged-in-user-layouts context.
 
-The [sign-in mockup](ui-prototype/login.html) and [registration mockup](ui-prototype/register.html) are visual references for form layout only. They do not define separate routes or override the shared-dialog behavior and role-specific destinations in this PRD.
+The [sign-in mockup](choose-authentication-form/prototype/login.html) and [registration mockup](choose-authentication-form/prototype/register.html) are visual references for form layout only. They do not define separate routes or override the shared-dialog behavior and role-specific destinations in this PRD.
 
 ## 7. Non-functional requirements
 
