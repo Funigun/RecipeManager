@@ -9,9 +9,16 @@ public sealed class MealCategoryDomainValidator : IDomainModelValidator<MealCate
 
     public void Validate(MealCategory entity)
     {
-        if (string.IsNullOrWhiteSpace(entity.Name) || entity.Name.Length > NameMaxLength)
+        if (string.IsNullOrWhiteSpace(entity.Name) ||
+            !string.Equals(entity.Name, entity.Name.Trim(), StringComparison.Ordinal) ||
+            entity.Name.Length > NameMaxLength)
         {
-            throw new DomainValidationException("Meal category name is required and must not exceed 100 characters.");
+            throw new DomainValidationException("Meal category name is required, trimmed, and must not exceed 100 characters.");
+        }
+
+        if (!Enum.IsDefined(entity.Status))
+        {
+            throw new DomainValidationException("Meal category status is invalid.");
         }
     }
 }

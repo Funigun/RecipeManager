@@ -148,6 +148,7 @@ Friend management, recipe visibility, sharing permissions, and copying recipes b
 - Each unit group has at most one reference unit with factor `1`; a group may temporarily have no reference unit. For other units, `current amount × factor = reference amount`; for example, kilogram has factor `1000` when gram is the reference. Conversions between unit groups are ingredient-specific, not part of the global unit catalog.
 - An ingredient referenced by a recipe remains available to existing recipes when archived and cannot be added to new recipes. It may be permanently deleted once no recipe references it.
 - A plan date has no time or timezone, and each Dish entry has exactly one meal category.
+- Meal-category names are required, trimmed before validation and storage, case-insensitively unique across active and soft-deleted categories, and limited to 100 characters. Admins may soft-delete any category; existing plan entries retain it, but new entries cannot select it until an admin restores it. A category may be hard-deleted only when no plan entry references it.
 - Preparation-recipe quantities scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount.
 - Cookbook categories may nest to a maximum depth of 5 levels, including the root-level category.
 - Ingredients have no package information.

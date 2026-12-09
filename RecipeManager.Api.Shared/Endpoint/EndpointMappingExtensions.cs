@@ -7,10 +7,14 @@ namespace RecipeManager.Api.Shared.Endpoint;
 
 public static class EndpointMappingExtensions
 {
-    public static RouteHandlerBuilder MapStandardPost<TRequest, TResponse>(this IEndpointRouteBuilder builder, string pattern, Delegate handler)
+    public static RouteHandlerBuilder MapStandardPost<TRequest, TResponse>(
+        this IEndpointRouteBuilder builder,
+        string pattern,
+        Delegate handler,
+        int successStatusCode = StatusCodes.Status201Created)
     {
         RouteHandlerBuilder routeHandler = builder.MapPost(pattern, handler)
-                                                  .Produces<TResponse>(StatusCodes.Status201Created)
+                                                  .Produces<TResponse>(successStatusCode)
                                                   .ProducesProblem(StatusCodes.Status400BadRequest)
                                                   .ProducesProblem(StatusCodes.Status404NotFound)
                                                   .ProducesProblem(StatusCodes.Status500InternalServerError)

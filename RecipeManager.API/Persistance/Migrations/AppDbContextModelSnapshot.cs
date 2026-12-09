@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209185154_ShoppingListCategoryCatalogLifecycle";
+    public override string LastMigrationId => "20261209192921_AddMealCategoryLifecycle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -453,14 +453,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("nvarchar(100)")
+                    .UseCollation("Latin1_General_100_CI_AS");
+
+                b.Property<int>("Status")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
 
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("MealCategory");
+                b.ToTable("MealCategory", t =>
+                    {
+                        t.HasCheckConstraint("CK_MealCategory_Status", "[Status] IN (0, 1)");
+                    });
             });
 
         modelBuilder.Entity("RecipeManager.Api.Domain.MealPlan.MealPlan", b =>

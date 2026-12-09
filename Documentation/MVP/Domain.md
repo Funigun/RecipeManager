@@ -553,7 +553,8 @@ A shared category for meal-plan entries, such as breakfast, lunch, dinner, or sn
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
-| `Name` | Category name | Yes | Maximum length not specified |
+| `Name` | Category name | Yes | Trimmed; maximum 100 characters; case-insensitively unique across active and soft-deleted categories |
+| `Status` | Whether the category is available for new meal-plan entries | Yes | `Active` or `SoftDeleted` |
 
 ##### Relationships
 
@@ -562,7 +563,9 @@ A shared category for meal-plan entries, such as breakfast, lunch, dinner, or sn
 ##### Rules
 
 - Meal Categories form the global catalog maintained by admins (R-15, R-25).
-- A Meal Category cannot be deleted while one or more Meal-Plan Entries reference it (R-53).
+- An admin may soft-delete any Meal Category. Soft-deleted categories remain valid in existing Meal-Plan Entries but cannot be selected for new entries.
+- An admin may restore a soft-deleted Meal Category and make it selectable again.
+- A Meal Category may be hard-deleted only when no Meal-Plan Entries reference it (R-53).
 
 ## Shopping-list derivation
 

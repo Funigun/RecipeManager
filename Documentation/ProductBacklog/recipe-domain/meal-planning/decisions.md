@@ -20,6 +20,12 @@ topic: Domain redesign — Meal planning
 
   **Reason:** Central administration is consistent with the existing ownership of shared catalogs.
 
+- <u>D-32 — Meal-category lifecycle and name constraint (User)</u>
+
+  **Decision:** Meal-category names are required, trimmed before validation and storage, unique across active and soft-deleted categories using case-insensitive comparison, and limited to 100 characters. Validation extensions follow the `RecipeManager.API/Features/Validation` pattern used by `UnitValidationExtensions.cs`. Administrators may soft-delete any category. A soft-deleted category remains available to existing meal-plan entries but cannot be selected for new entries. Administrators may restore a soft-deleted category, which makes it available for new selections again. A category may be hard-deleted only when no meal-plan entry references it.
+
+  **Reason:** Soft deletion preserves existing plans while removing a category from active use. Hard-delete eligibility protects referential history, and restore supports reversible catalog maintenance.
+
 ### Meal planning
 
 - <u>D-16 — Meal-plan category assignments (Recommended)</u>

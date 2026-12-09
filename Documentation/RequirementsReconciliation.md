@@ -57,6 +57,7 @@ The following areas substantially match across the MVP documents and ProductBack
 - Referenced ingredients are archived, remain valid in existing Recipes, and cannot be added to new Recipes.
 - Units and standard catalogs are global and admin-maintained.
 - Meal planning uses one date-only plan per user per day and Dish entries assigned to global meal categories.
+- Meal-category names are trimmed and case-insensitively unique across active and soft-deleted entries. Categories support soft-delete, restore, and reference-safe hard-delete; soft-deleted categories remain in existing plans but cannot be selected for new entries.
 - Multiple Dishes may share one meal category, and each entry represents one serving.
 - A Dish with associated Recipes uses exactly one selected preparation Recipe when planned.
 - Shopping lists are generated on demand and not persisted.
