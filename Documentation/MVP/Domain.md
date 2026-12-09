@@ -183,8 +183,9 @@ A global category used to group ingredients on shopping lists.
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
-| `Name` | Category name | Yes | Maximum length not specified |
-| `Position` | Admin-defined default display order | Yes | Integer |
+| `Name` | Category name | Yes | Maximum 100 characters; unique using case-insensitive comparison across active and inactive categories |
+| `Position` | Admin-defined default display order | Yes | Unique non-negative integer across active and inactive categories |
+| `Status` | Whether the category is available for new assignments | Yes | `Active` or `Inactive` |
 
 ##### Relationships
 
@@ -196,6 +197,13 @@ A global category used to group ingredients on shopping lists.
 - Shopping-list categories are maintained by admins; users cannot create custom categories.
 - An ingredient without a preparation recipe must have a shopping-list category.
 - Admin-defined position is the default category order.
+- Administrators can create, reorder, soft-delete, restore, and permanently delete categories.
+- Soft deletion is allowed even while Global or Private Ingredients reference the category. It changes the category to `Inactive`, excludes it from new assignment choices, and moves it to the end of the inactive group while all positions remain unique.
+- Inactive categories remain valid for existing ingredient assignments and shopping-list grouping.
+- Restore changes an inactive category to `Active` and places it at the end of the active group. It does not remove or change existing assignments.
+- Permanent deletion is allowed only when no Global or Private Ingredient references the category.
+- Active categories appear before inactive categories in the admin catalog's default position order.
+- The admin catalog supports All, Active, and Inactive filters. Regular-user category selection returns active categories only.
 - Shopping-list categories are distinct from ingredient classification categories.
 - The "Dishes" category used for planned Dishes without a selected Recipe (see [Shopping-list derivation](#shopping-list-derivation)) is a fixed, code-defined constant, not a catalog row admins create or edit. It is not listed or manageable on the admin shopping-list category UI.
 

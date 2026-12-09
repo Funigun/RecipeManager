@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208183034_AddIngredientCategoryLifecycle";
+    public override string LastMigrationId => "20261209185154_ShoppingListCategoryCatalogLifecycle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -410,14 +410,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Position")
                     .HasColumnType("int");
 
+                b.Property<int>("Status")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
+
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
                     .IsUnique();
 
+                b.HasIndex("Position")
+                    .IsUnique();
+
                 b.ToTable("ShoppingListCategory", t =>
                     {
                         t.HasCheckConstraint("CK_ShoppingListCategory_Position", "[Position] >= 0");
+
+                        t.HasCheckConstraint("CK_ShoppingListCategory_Status", "[Status] IN (0, 1)");
                     });
             });
 

@@ -16,5 +16,10 @@ public sealed class ShoppingListCategoryDomainValidator : IDomainModelValidator<
         {
             throw new DomainValidationException("Shopping-list category position cannot be negative.");
         }
+
+        if (!Enum.IsDefined(entity.Status))
+        {
+            throw new DomainValidationException("Shopping-list category status is invalid.");
+        }
     }
 }

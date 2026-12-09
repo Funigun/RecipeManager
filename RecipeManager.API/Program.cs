@@ -10,6 +10,13 @@ using RecipeManager.Api.Features.Ingredients.Command.RenameIngredientCategory;
 using RecipeManager.Api.Features.Ingredients.Command.RestoreIngredientCategory;
 using RecipeManager.Api.Features.Ingredients.Command.SoftDeleteIngredientCategory;
 using RecipeManager.Api.Features.Ingredients.Query.GetIngredientCategories;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.CreateShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.PermanentlyDeleteShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.ReorderShoppingListCategories;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.RestoreShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Command.SoftDeleteShoppingListCategory;
+using RecipeManager.Api.Features.ShoppingListCategories.Query.GetActiveShoppingListCategoryOptions;
+using RecipeManager.Api.Features.ShoppingListCategories.Query.GetShoppingListCategories;
 using RecipeManager.Api.Features.Units.Command.CreateUnit;
 using RecipeManager.Api.Features.Units.Command.DeleteUnit;
 using RecipeManager.Api.Features.Units.Command.UpdateUnit;
@@ -84,6 +91,13 @@ try
     builder.Services.AddScoped<SoftDeleteIngredientCategoryCommandHandler>();
     builder.Services.AddScoped<RestoreIngredientCategoryCommandHandler>();
     builder.Services.AddScoped<HardDeleteIngredientCategoryCommandHandler>();
+    builder.Services.AddScoped<GetShoppingListCategoriesQueryHandler>();
+    builder.Services.AddScoped<GetActiveShoppingListCategoryOptionsQueryHandler>();
+    builder.Services.AddScoped<CreateShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<ReorderShoppingListCategoriesCommandHandler>();
+    builder.Services.AddScoped<SoftDeleteShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<RestoreShoppingListCategoryCommandHandler>();
+    builder.Services.AddScoped<PermanentlyDeleteShoppingListCategoryCommandHandler>();
 
     builder.Services.AddPersistance(builder.Configuration);
 

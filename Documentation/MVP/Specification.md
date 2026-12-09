@@ -111,7 +111,9 @@ Friend management, recipe visibility, sharing permissions, and copying recipes b
 - **Ingredient organization**
   - Keep ingredient classification and shopping-list grouping as distinct concepts.
   - Require a shopping-list category for ingredients without preparation recipes.
-  - Admins define default shopping-list category order. Users may choose default, alphabetical, or item-count ordering for the current generated view; the choice is not persisted.
+  - Admins create, reorder, soft-delete, restore, and permanently delete shopping-list categories. Names are unique case-insensitively across active and inactive records. Positions are unique across both states, with active categories before inactive categories.
+  - Soft-deleted categories remain valid for existing assignments and shopping-list grouping but cannot be selected for new assignments. Permanent deletion is allowed only when no Global or Private Ingredient references the category.
+  - The admin catalog supports All, Active, and Inactive filters. Users may choose default, alphabetical, or item-count ordering for the current generated shopping-list view; the choice is not persisted.
 - **Units and conversions**
   - Provide global units maintained by admins.
   - Support within-group unit conversions and ingredient-specific conversions from alternate units to a global ingredient's primary unit.

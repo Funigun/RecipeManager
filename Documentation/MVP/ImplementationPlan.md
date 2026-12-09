@@ -230,8 +230,10 @@ Completed criteria:
 
 - Sessions: 3
 - Invoke: `contract-design` → `backend-planning` → `ui-planning` → implementation skills.
-- Implement admin global CRUD and default category positions, non-persisted user view sorting, and the fixed code-defined `Dishes` category that is never returned for catalog management.
-- Test unique names, deletion in use, role restrictions, and order ownership.
+- Implement admin create, reorder, soft-delete, restore, permanent-delete, and All/Active/Inactive filtering; support unique default positions across active and inactive categories.
+- Inactive categories remain valid for existing ingredient references and shopping-list grouping but are excluded from new assignment choices. Soft-delete moves them to the inactive tail; restore places them at the active tail.
+- Permanent-delete is allowed only when no Global or Private Ingredient references the category. Keep the fixed code-defined `Dishes` category outside catalog management.
+- Test case-insensitive name uniqueness across active and inactive records, unique positions, both delete operations, restore, role restrictions, assignment compatibility, filters, and responsive/accessibility behavior.
 
 ### C-03 — Category assignment compatibility
 
