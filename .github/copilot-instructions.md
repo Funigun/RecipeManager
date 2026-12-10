@@ -35,7 +35,7 @@ Whole application is built in .Net 10 with following components:
 	- Identity API: user management and authentication
 	- API Shared: common code shared between APIs e.g. Hateoas services and DTOs, filtering interfaces, Minimal API endpoint interfaces and extensions
 - Frontend: Blazor Server + WebAssembly application
-- Shared Contracts: things common in both backend and frontend, at this moment there are Validators based on FluentValidation
+- Shared Contracts: contracts used across backend and frontend. API request validators and UI form validators are owned separately; the UI may mirror API constraints for client-side feedback, but does not share validator classes with the API.
 
 ## Coding standards
 

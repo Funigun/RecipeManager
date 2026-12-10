@@ -18,11 +18,17 @@ applyTo: '**/RecipeManager.UI/**/*.razor,**/RecipeManager.UI/**/*.cs,**/RecipeMa
 - When Create, Read, and Edit intentionally use the same fields and validation, use one shared aggregate form. It may accept an explicit mode for presentation only; the owning slice root supplies its model and callbacks and remains responsible for API calls, authorization, navigation, and choosing the operation. In Read mode, render fields read-only and omit submit actions.
 - Pages define the route, layout, authorization, localized page title, and render the slice root. Keep workflow markup out of pages.
 - A slice root owns its workflow: loading data, API calls, validation, error handling, and user interactions. It can be split into sub-components for visual or responsibility separation.
+- Treat a view as the composition container and workflow orchestrator, not as the place for all feature markup. Compose it from focused components for cohesive presentation areas such as filter/sort controls, create forms, responsive lists or tables, and dialogs. Extract a component when it forms a distinct UI unit; do not keep it inline merely to minimize file count.
 - Prefer action-oriented slices such as `List{Aggregate}`, `View{Aggregate}`, `Create{Aggregate}`, `Edit{Aggregate}`, and `Delete{Aggregate}` when those actions apply.
 - Each slice owns its route, page state, API orchestration, validation, loading state, error handling, authorization, and post-action navigation.
 - Share visual field groups, display components, and forms when their fields and validation are intentionally common. Do not share slice roots or move workflow orchestration into a form.
 - A shared mode form belongs in the aggregate root `Components/` and uses an aggregate-level form model and validator in `Models/`. Keep separate action-specific forms and models when workflows have materially different fields or validation.
+- Use `MudForm` with a UI-owned FluentValidation validator for data-entry forms. Adapt the validator with the UI `BaseValidator<TModel>`, set it as the form's `Validation` callback, and call `Validate()` before invoking the submit callback. Keep UI validators separate from API validator classes; they may mirror API constraints for immediate feedback, but the API remains authoritative. Do not wrap simple filters or controls in a form just to use validation.
 - Shared components receive data and callbacks. They do not load data, call APIs, perform navigation, or decide which operation is executing.
+- Keep workflow state and API orchestration in the slice root; pass the needed models, display state, and callbacks to child components. Avoid both a monolithic view and splitting markup into components with no distinct presentation or responsibility.
+- Group related filter criteria and sort order in a feature-specific filter model when this reduces scattered state or component parameters. Keep draft input separate from applied query state when an explicit Apply action is used; changing sort must not silently apply an unfinished filter.
+- Reuse shared state models only when their fields have the same meaning and lifecycle across features. Keep feature-specific state and error messages out of generic state containers; derive values such as editor-open state from their source properties instead of storing duplicate flags.
+- Use the shared `PageState` for paginated UI when the API supports paging. Derive `TotalPages` from `TotalCount` and `PageSize` rather than copying the API's total-page value into UI state.
 - Keep workflow roots beside their page within the feature slice. Use `Shared/` only for reusable components, models, contracts, clients, and cross-slice UI primitives.
 - Define dependency-injection registration per module when a module has services to register.
 
@@ -65,16 +71,27 @@ Features/
 ### API result and error handling
 
 - Keep HTTP transport and response interpretation in API clients or shared HTTP infrastructure, not in presentation-only components.
-- Give slice roots a consistent way to handle loading, validation, request failures, and unexpected errors. Follow existing shared infrastructure if present; do not assume project-specific result or error-state types.
+- UI API clients return the shared `ApiResult<T>` and map HTTP status/validation responses to shared `ApiErrorKind` values. Return resource view models, not transport DTOs, when a successful response needs mapping.
+- Use the shared `ApiRequestExecutor` for all UI API calls. It owns busy-state cleanup, expected and unexpected exception handling, logging, session-expiry handling, success/error snackbars, and rendering errors through `ApiRequestState`.
+- Slice roots must not contain API `try/catch` blocks, HTTP status switches, exception-type lists, direct snackbar error handling, or repeated finally blocks that only clear busy flags.
+- Keep load state in `ApiLoadState<T>` and render it through `ApiLoadContent`. Use a separate `ApiRequestState` for create/edit/dialog workflows so a failed mutation does not replace or discard loaded content.
+- Keep operation-specific messages and recovery behavior in a small feature `ApiOperationPolicy` class beside the API client. Policies may choose inline versus snackbar display, success text, validation-owned fields, and which failures require refresh or close behavior.
+- Shared policy infrastructure must stay generic. Put feature-specific status meanings, localized text, and validation-field names in the feature policy; do not add one policy parameter per view.
+- Views still own post-request workflow decisions: navigation, dialog close, loaded-data refresh, form reset, field-error mapping, and stale-item replacement. Pass only the request, applicable state, and policy to `ApiRequestExecutor`.
+- Use the executor overload without request state for transient calls that do not need busy or inline-error UI, such as snackbar-only actions.
+- Field validation errors belong to the form. Configure the policy to recognize owned field names, then map `ApiResult<T>.ValidationErrorsFor(...)` into form state. Do not show raw server validation text unless it is mapped to localized UI text.
+- Use the global MudBlazor snackbar provider for transient action success/failure. Reserve inline `ApiLoadContent` errors and form errors for states that require visible recovery or corrected input.
 - Keep load errors separate from submit errors so a failed submission does not discard loaded content or form state.
 - Localize user-facing errors. Do not expose raw exception details or server diagnostics to users.
 - Pass validation errors and other display state into forms as parameters; forms should not make API requests to discover errors.
 - Ensure submitting state is reset on both success and failure.
-- Map API contracts to UI-specific view models where the UI needs a distinct presentation model; map form models to request contracts at the workflow boundary.
+- Put API-contract mapping logic on UI models (for example, `FromApiResponse` and `ToApiRequest` methods). API clients own HTTP transport and deserialization, then use those model mappings; views should not contain field-by-field mapping code.
 
 ## 3) API clients
 
 - Keep UI API clients focused on HTTP communication and resource operations; avoid one client that becomes a catch-all for an entire module.
+- Let transport, network, timeout, malformed JSON, and cancellation exceptions flow to `ApiRequestExecutor`; do not duplicate exception classification in every client. Convert non-success HTTP responses to `ApiResult<T>` through shared response infrastructure.
+- Preserve user cancellation without showing an error or success snackbar.
 - A resource client may be used by multiple UI slices.
 - Keep UI code independent of backend implementation and domain layers.
 - Avoid coupling UI components directly to API transport contracts. Use UI-specific view models and map to or from API contracts at a clear boundary.

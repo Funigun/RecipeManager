@@ -1,0 +1,206 @@
+@namespace RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Components
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Models
+@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
+
+@if (Categories.Count == 0)
+{
+    <MudAlert Severity="Severity.Info" Dense="true" role="status">@EmptyMessage</MudAlert>
+}
+else
+{
+    <div class="shopping-category-table-wrap">
+        <MudSimpleTable Class="shopping-category-table" Hover="true" Dense="true">
+            <thead>
+                <tr>
+                    <th scope="col" aria-sort="@GetAriaSort("name")">
+                        <MudButton Variant="Variant.Text"
+                                   Class="shopping-category-sort-button"
+                                   Disabled="@IsBusy"
+                                   OnClick="@OnToggleNameSort"
+                                   aria-label="@Localizer["ToggleNameSort"]">
+                            @Localizer["Name"]
+                            @if (SortBy == "name")
+                            {
+                                <MudIcon Icon="@SortIcon" aria-hidden="true" />
+                            }
+                        </MudButton>
+                    </th>
+                    <th scope="col">@Localizer["Status"]</th>
+                    <th scope="col" aria-sort="@GetAriaSort("position")">
+                        <MudButton Variant="Variant.Text"
+                                   Class="shopping-category-sort-button"
+                                   Disabled="@IsBusy"
+                                   OnClick="@OnTogglePositionSort"
+                                   aria-label="@Localizer["TogglePositionSort"]">
+                            @Localizer["PositionLabel"]
+                            @if (SortBy == "position")
+                            {
+                                <MudIcon Icon="@SortIcon" aria-hidden="true" />
+                            }
+                        </MudButton>
+                    </th>
+                    <th scope="col">@Localizer["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (ShoppingListCategoryItemViewModel category in OrderedCategories)
+                {
+                    int activeIndex = GetActiveIndex(category.Id);
+                    <tr @key="category.Id">
+                        <td data-label="@Localizer["Name"]">@category.Name</td>
+                        <td data-label="@Localizer["Status"]">
+                            <MudChip T="string"
+                                     Color="@(category.IsActive ? Color.Success : Color.Default)"
+                                     Size="Size.Small">
+                                @Localizer[category.IsActive ? "Active" : "Inactive"]
+                            </MudChip>
+                        </td>
+                        <td data-label="@Localizer["PositionLabel"]">
+                            @Localizer["Position", category.Position + 1]
+                        </td>
+                        <td data-label="@Localizer["Actions"]">
+                            <div class="shopping-category-actions">
+                                @if (CanShowReorder && category.IsActive && category.Actions.CanReorder)
+                                {
+                                    <MudTooltip Text="@Localizer["MoveUp", category.Name]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward"
+                                                       Color="Color.Primary"
+                                                       Disabled="@(IsBusy || activeIndex <= 0)"
+                                                       OnClick="@(() => OnMoveUp.InvokeAsync(category))"
+                                                       aria-label="@Localizer["MoveUp", category.Name]" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="@Localizer["MoveDown", category.Name]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward"
+                                                       Color="Color.Primary"
+                                                       Disabled="@(IsBusy || activeIndex < 0 || activeIndex >= ActiveCount - 1)"
+                                                       OnClick="@(() => OnMoveDown.InvokeAsync(category))"
+                                                       aria-label="@Localizer["MoveDown", category.Name]" />
+                                    </MudTooltip>
+                                }
+
+                                @if (category.Actions.CanSoftDelete)
+                                {
+                                    <MudTooltip Text="@Localizer["Deactivate"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                                       Color="Color.Warning"
+                                                       Disabled="@IsBusy"
+                                                       OnClick="@(() => OnDeactivate.InvokeAsync(category))"
+                                                       aria-label="@Localizer["Deactivate"]" />
+                                    </MudTooltip>
+                                }
+
+                                @if (category.Actions.CanRestore)
+                                {
+                                    <MudTooltip Text="@Localizer["Restore"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.RestoreFromTrash"
+                                                       Color="Color.Primary"
+                                                       Disabled="@IsBusy"
+                                                       OnClick="@(() => OnRestore.InvokeAsync(category))"
+                                                       aria-label="@Localizer["Restore"]" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="@Localizer["PermanentlyDelete"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                       Color="Color.Error"
+                                                       Disabled="@(IsBusy || !category.Actions.CanPermanentlyDelete)"
+                                                       OnClick="@(() => OnPermanentlyDelete.InvokeAsync(category))"
+                                                       aria-label="@Localizer["PermanentlyDelete"]" />
+                                    </MudTooltip>
+                                    @if (!category.Actions.CanPermanentlyDelete)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Warning" Class="w-100">
+                                            @Localizer["PermanentDeleteUnavailable"]
+                                        </MudText>
+                                    }
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ShoppingListCategoryItemViewModel> Categories { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string EmptyMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool CanReorder { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public string SortBy { get; set; } = "position";
+
+    [Parameter]
+    public string SortOrder { get; set; } = "asc";
+
+    [Parameter]
+    public EventCallback OnToggleNameSort { get; set; }
+
+    [Parameter]
+    public EventCallback OnTogglePositionSort { get; set; }
+
+    [Parameter]
+    public EventCallback<ShoppingListCategoryItemViewModel> OnMoveUp { get; set; }
+
+    [Parameter]
+    public EventCallback<ShoppingListCategoryItemViewModel> OnMoveDown { get; set; }
+
+    [Parameter]
+    public EventCallback<ShoppingListCategoryItemViewModel> OnDeactivate { get; set; }
+
+    [Parameter]
+    public EventCallback<ShoppingListCategoryItemViewModel> OnRestore { get; set; }
+
+    [Parameter]
+    public EventCallback<ShoppingListCategoryItemViewModel> OnPermanentlyDelete { get; set; }
+
+    private int ActiveCount => Categories.Count(category => category.IsActive);
+
+    private bool CanShowReorder =>
+        CanReorder &&
+        string.Equals(SortBy, "position", StringComparison.Ordinal) &&
+        string.Equals(SortOrder, "asc", StringComparison.Ordinal);
+
+    private IEnumerable<ShoppingListCategoryItemViewModel> OrderedCategories =>
+        (SortBy, SortOrder) switch
+        {
+            ("name", "desc") => Categories.OrderByDescending(
+                category => category.Name,
+                StringComparer.CurrentCultureIgnoreCase),
+            ("name", _) => Categories.OrderBy(
+                category => category.Name,
+                StringComparer.CurrentCultureIgnoreCase),
+            (_, "desc") => Categories.OrderByDescending(category => category.Position),
+            _ => Categories.OrderBy(category => category.Position)
+        };
+
+    private string SortIcon => SortOrder == "asc"
+        ? Icons.Material.Filled.ArrowUpward
+        : Icons.Material.Filled.ArrowDownward;
+
+    private string GetAriaSort(string column)
+    {
+        if (!string.Equals(SortBy, column, StringComparison.Ordinal))
+        {
+            return "none";
+        }
+
+        return SortOrder == "asc" ? "ascending" : "descending";
+    }
+
+    private int GetActiveIndex(Guid categoryId)
+    {
+        ShoppingListCategoryItemViewModel[] activeCategories = Categories
+            .Where(category => category.IsActive)
+            .OrderBy(category => category.Position)
+            .ToArray();
+        return Array.FindIndex(activeCategories, category => category.Id == categoryId);
+    }
+}

@@ -1,34 +1,37 @@
-@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
+@using RecipeManager.UI.Features.MealPlanner.Categories.Models
 @inject IStringLocalizer<MealCategoriesView> Localizer
 
 @if (Item.Actions.CanSoftDelete)
 {
-    <MudButton Color="Color.Warning"
-               Variant="Variant.Text"
-               Disabled="@Disabled"
-               OnClick="@(() => OnSoftDelete.InvokeAsync(Item))">
-        @Localizer["SoftDelete"]
-    </MudButton>
+    <MudTooltip Text="@Localizer["Deactivate"]">
+        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                       Color="Color.Warning"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OnSoftDelete.InvokeAsync(Item))"
+                       aria-label="@Localizer["Deactivate"]" />
+    </MudTooltip>
 }
 
 @if (Item.Actions.CanRestore)
 {
-    <MudButton Color="Color.Primary"
-               Variant="Variant.Text"
-               Disabled="@Disabled"
-               OnClick="@(() => OnRestore.InvokeAsync(Item))">
-        @Localizer["Restore"]
-    </MudButton>
+    <MudTooltip Text="@Localizer["Restore"]">
+        <MudIconButton Icon="@Icons.Material.Filled.RestoreFromTrash"
+                       Color="Color.Primary"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OnRestore.InvokeAsync(Item))"
+                       aria-label="@Localizer["Restore"]" />
+    </MudTooltip>
 }
 
 @if (Item.Actions.CanHardDelete && !Item.IsInUse)
 {
-    <MudButton Color="Color.Error"
-               Variant="Variant.Text"
-               Disabled="@Disabled"
-               OnClick="@(() => OnHardDelete.InvokeAsync(Item))">
-        @Localizer["HardDelete"]
-    </MudButton>
+    <MudTooltip Text="@Localizer["Delete"]">
+        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                       Color="Color.Error"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OnHardDelete.InvokeAsync(Item))"
+                       aria-label="@Localizer["Delete"]" />
+    </MudTooltip>
 }
 else if (Item.IsInUse)
 {
@@ -37,17 +40,17 @@ else if (Item.IsInUse)
 
 @code {
     [Parameter, EditorRequired]
-    public MealCategoryItem Item { get; set; } = null!;
+    public MealCategoryItemViewModel Item { get; set; } = null!;
 
     [Parameter]
     public bool Disabled { get; set; }
 
     [Parameter]
-    public EventCallback<MealCategoryItem> OnSoftDelete { get; set; }
+    public EventCallback<MealCategoryItemViewModel> OnSoftDelete { get; set; }
 
     [Parameter]
-    public EventCallback<MealCategoryItem> OnRestore { get; set; }
+    public EventCallback<MealCategoryItemViewModel> OnRestore { get; set; }
 
     [Parameter]
-    public EventCallback<MealCategoryItem> OnHardDelete { get; set; }
+    public EventCallback<MealCategoryItemViewModel> OnHardDelete { get; set; }
 }

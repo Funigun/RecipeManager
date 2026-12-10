@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddScoped(serviceProvider => new MealCategoriesApiClient(
             new HttpClient { BaseAddress = coreApiBaseAddress },
             serviceProvider.GetRequiredService<UiAuthenticationStateProvider>()));
+        services.AddScoped<MealCategoryApiPolicies>();
 
         return services;
     }

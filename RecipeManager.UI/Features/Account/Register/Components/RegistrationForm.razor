@@ -1,47 +1,39 @@
 @using RecipeManager.UI.Features.Account.Register.Models
 @inject IStringLocalizer<AuthenticationDialog> Localizer
 
-<EditForm EditContext="@EditContext" OnSubmit="@OnSubmit">
+<MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
     <div class="rm-auth-form">
         <MudTextField T="string"
-                      @bind-Value="Model.UserName"
+                      Value="@Model.UserName"
+                      ValueChanged="@SetUserNameAsync"
                       For="@(() => Model.UserName)"
                       Label="@Localizer["Username"]"
-                      Required="true"
-                      RequiredError="@Localizer["UsernameRequired"]"
                       MaxLength="15"
                       Disabled="@IsSubmitting" />
-        <ValidationMessage For="@(() => Model.UserName)" class="rm-auth-validation" />
 
         <MudTextField T="string"
-                      @bind-Value="Model.Email"
+                      Value="@Model.Email"
+                      ValueChanged="@SetEmailAsync"
                       For="@(() => Model.Email)"
                       Label="@Localizer["Email"]"
                       InputType="InputType.Email"
-                      Required="true"
-                      RequiredError="@Localizer["EmailRequired"]"
                       Disabled="@IsSubmitting" />
-        <ValidationMessage For="@(() => Model.Email)" class="rm-auth-validation" />
 
         <MudTextField T="string"
-                      @bind-Value="Model.Password"
+                      Value="@Model.Password"
+                      ValueChanged="@SetPasswordAsync"
                       For="@(() => Model.Password)"
                       Label="@Localizer["Password"]"
                       InputType="InputType.Password"
-                      Required="true"
-                      RequiredError="@Localizer["PasswordRequired"]"
                       Disabled="@IsSubmitting" />
-        <ValidationMessage For="@(() => Model.Password)" class="rm-auth-validation" />
 
         <MudTextField T="string"
-                      @bind-Value="Model.ConfirmPassword"
+                      Value="@Model.ConfirmPassword"
+                      ValueChanged="@SetConfirmPasswordAsync"
                       For="@(() => Model.ConfirmPassword)"
                       Label="@Localizer["ConfirmPassword"]"
                       InputType="InputType.Password"
-                      Required="true"
-                      RequiredError="@Localizer["ConfirmPasswordRequired"]"
                       Disabled="@IsSubmitting" />
-        <ValidationMessage For="@(() => Model.ConfirmPassword)" class="rm-auth-validation" />
 
         @if (!string.IsNullOrWhiteSpace(ErrorMessage))
         {
@@ -50,8 +42,8 @@
 
         <MudButton Color="Color.Primary"
                    Variant="Variant.Filled"
-                   ButtonType="ButtonType.Submit"
                    Disabled="@IsSubmitting"
+                   OnClick="SubmitAsync"
                    aria-busy="@IsSubmitting">
             @if (IsSubmitting)
             {
@@ -71,14 +63,11 @@
             </MudButton>
         </div>
     </div>
-</EditForm>
+</MudForm>
 
 @code {
     [Parameter, EditorRequired]
     public RegistrationFormModel Model { get; set; } = null!;
-
-    [Parameter, EditorRequired]
-    public EditContext EditContext { get; set; } = null!;
 
     [Parameter]
     public bool IsSubmitting { get; set; }
@@ -87,8 +76,64 @@
     public string? ErrorMessage { get; set; }
 
     [Parameter]
-    public EventCallback<EditContext> OnSubmit { get; set; }
+    public EventCallback<RegistrationFormModel> OnSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnFieldChanged { get; set; }
 
     [Parameter]
     public EventCallback OnSwitchToSignIn { get; set; }
+
+    private MudForm _form = null!;
+    private RegistrationFormModelValidator _validator = null!;
+    private bool _hasValidated;
+
+    protected override void OnInitialized()
+    {
+        _validator = new RegistrationFormModelValidator(Localizer);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (IsSubmitting)
+        {
+            return;
+        }
+
+        await _form.Validate();
+        _hasValidated = true;
+        if (_form.IsValid)
+        {
+            await OnSubmit.InvokeAsync(Model);
+        }
+    }
+
+    private Task SetUserNameAsync(string value)
+    {
+        Model.UserName = value;
+        return OnFieldChanged.InvokeAsync();
+    }
+
+    private Task SetEmailAsync(string value)
+    {
+        Model.Email = value;
+        return OnFieldChanged.InvokeAsync();
+    }
+
+    private async Task SetPasswordAsync(string value)
+    {
+        Model.Password = value;
+        if (_hasValidated)
+        {
+            await _form.Validate();
+        }
+
+        await OnFieldChanged.InvokeAsync();
+    }
+
+    private Task SetConfirmPasswordAsync(string value)
+    {
+        Model.ConfirmPassword = value;
+        return OnFieldChanged.InvokeAsync();
+    }
 }

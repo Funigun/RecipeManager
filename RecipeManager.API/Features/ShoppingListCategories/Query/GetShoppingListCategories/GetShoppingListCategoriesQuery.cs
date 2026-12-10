@@ -84,20 +84,21 @@ public sealed class GetShoppingListCategoriesQueryHandler(
         List<ShoppingListCategory> categories = await categoryQuery
             .OrderBy(category => category.Position)
             .ToListAsync(cancellationToken);
-        Guid[] categoryIds = categories.Select(category => category.Id.Value).ToArray();
         List<Guid> globalAssignments = await dbContext.GlobalIngredients.AsNoTracking()
-            .Where(ingredient => ingredient.ShoppingListCategory != null
-                && categoryIds.Contains(ingredient.ShoppingListCategory.Id.Value))
+            .Where(ingredient => ingredient.ShoppingListCategory != null)
             .Select(ingredient => ingredient.ShoppingListCategory!.Id.Value)
             .Distinct()
             .ToListAsync(cancellationToken);
         List<Guid> privateAssignments = await dbContext.PrivateIngredients.AsNoTracking()
-            .Where(ingredient => ingredient.ShoppingListCategory != null
-                && categoryIds.Contains(ingredient.ShoppingListCategory.Id.Value))
+            .Where(ingredient => ingredient.ShoppingListCategory != null)
             .Select(ingredient => ingredient.ShoppingListCategory!.Id.Value)
             .Distinct()
             .ToListAsync(cancellationToken);
-        HashSet<Guid> assignedIds = globalAssignments.Concat(privateAssignments).ToHashSet();
+        HashSet<Guid> categoryIds = categories.Select(category => category.Id.Value).ToHashSet();
+        HashSet<Guid> assignedIds = globalAssignments
+            .Concat(privateAssignments)
+            .Where(categoryIds.Contains)
+            .ToHashSet();
         IReadOnlyList<GetShoppingListCategoryDto> categoryDtos = categories
             .Select(category => GetShoppingListCategoryDto.FromCategory(
                 category,

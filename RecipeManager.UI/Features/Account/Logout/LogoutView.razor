@@ -1,26 +1,27 @@
 @inject IStringLocalizer<MainLayout> Localizer
 @inject LogoutApiClient LogoutApiClient
 @inject UiAuthenticationStateProvider AuthenticationState
+@inject AuthenticationApiPolicies Policies
+@inject ApiRequestExecutor Requests
 @inject NavigationManager Navigation
-@inject ISnackbar Snackbar
 
 @if (IsMenuItem)
 {
     <MudMenuItem Class="rm-mobile-logout"
-                 Disabled="@_isLoggingOut"
+                 Disabled="@_request.IsRunning"
                  OnClick="LogoutAsync">
-        @Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]
+        @Localizer[_request.IsRunning ? "LoggingOut" : "Logout"]
     </MudMenuItem>
 }
 else
 {
-    <MudTooltip Text="@Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]">
+    <MudTooltip Text="@Localizer[_request.IsRunning ? "LoggingOut" : "Logout"]">
         <MudIconButton Class="rm-desktop-logout"
                        Icon="@Icons.Material.Filled.Logout"
                        Color="Color.Inherit"
-                       Disabled="@_isLoggingOut"
+                       Disabled="@_request.IsRunning"
                        OnClick="LogoutAsync"
-                       aria-label="@Localizer[_isLoggingOut ? "LoggingOut" : "Logout"]" />
+                       aria-label="@Localizer[_request.IsRunning ? "LoggingOut" : "Logout"]" />
     </MudTooltip>
 }
 
@@ -28,34 +29,27 @@ else
     [Parameter]
     public bool IsMenuItem { get; set; }
 
-    private bool _isLoggingOut;
+    private readonly ApiRequestState _request = new();
 
     private async Task LogoutAsync()
     {
         if (string.IsNullOrWhiteSpace(AuthenticationState.AccessToken))
         {
-            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
+            await Requests.RunAsync(
+                () => Task.FromResult(
+                    ApiResults.Failure<bool>(ApiErrorKind.Unauthorized)),
+                Policies.Logout);
             return;
         }
 
-        _isLoggingOut = true;
-        try
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => LogoutApiClient.LogoutAsync(AuthenticationState.AccessToken),
+            _request,
+            Policies.Logout);
+        if (result.IsSuccess)
         {
-            await LogoutApiClient.LogoutAsync(AuthenticationState.AccessToken);
             AuthenticationState.ClearSession();
             Navigation.NavigateTo(UiRoutes.Home);
-        }
-        catch (HttpRequestException)
-        {
-            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
-        }
-        catch (TaskCanceledException)
-        {
-            Snackbar.Add(Localizer["LogoutFailed"], Severity.Error);
-        }
-        finally
-        {
-            _isLoggingOut = false;
         }
     }
 }

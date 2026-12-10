@@ -11,6 +11,7 @@ using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Ingredients;
 using RecipeManager.UI.Features.MealPlanner;
 using RecipeManager.UI.Features.Units.Shared;
+using RecipeManager.UI.Shared.Api;
 using RecipeManager.UI.Shared.Appearance;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -25,6 +26,7 @@ builder.Services.AddScoped<UnitsApiClient>(services =>
     new UnitsApiClient(
         new HttpClient { BaseAddress = coreApiBaseAddress },
         services.GetRequiredService<UiAuthenticationStateProvider>()));
+builder.Services.AddScoped<UnitApiPolicies>();
 builder.Services.AddScoped<SignInApiClient>();
 builder.Services.AddScoped<LogoutApiClient>();
 builder.Services.AddScoped<RegistrationApiClient>();
@@ -36,6 +38,8 @@ builder.Services.AddScoped<AuthenticationStateProvider>(services =>
 builder.Services.AddMealPlanner(builder.HostEnvironment.BaseAddress);
 builder.Services.AddMudServices();
 builder.Services.AddLocalization();
+builder.Services.AddScoped<ApiRequestExecutor>();
+builder.Services.AddScoped<AuthenticationApiPolicies>();
 builder.Services.AddScoped<ThemeService>();
 
 if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))

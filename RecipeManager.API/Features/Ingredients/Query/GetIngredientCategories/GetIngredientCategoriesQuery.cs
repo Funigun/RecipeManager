@@ -106,23 +106,22 @@ public sealed class GetIngredientCategoriesQueryHandler(
 
         int totalCount = await categories.CountAsync(cancellationToken);
 
-        IQueryable<IngredientCategoryListProjection> projection = categories.Select(category =>
-            new IngredientCategoryListProjection(
+        int skip = (int)Math.Min(((long)page - 1) * pageSize, int.MaxValue);
+        IOrderedQueryable<IngredientCategory> orderedCategories =
+            request.SortDirection!.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? categories.OrderBy(category => category.Name)
+                : categories.OrderByDescending(category => category.Name);
+        List<IngredientCategoryListProjection> pageRows = await orderedCategories
+            .Skip(skip)
+            .Take(pageSize)
+            .Select(category => new IngredientCategoryListProjection(
                 category.Id.Value,
                 category.Name,
                 category.Status,
                 dbContext.GlobalIngredients.Any(ingredient =>
                     ingredient.Categories.Any(assignedCategory => assignedCategory.Id == category.Id)),
                 dbContext.PrivateIngredients.Any(ingredient =>
-                    ingredient.Categories.Any(assignedCategory => assignedCategory.Id == category.Id))));
-
-        int skip = (int)Math.Min(((long)page - 1) * pageSize, int.MaxValue);
-        List<IngredientCategoryListProjection> pageRows = await (
-            request.SortDirection!.Equals("asc", StringComparison.OrdinalIgnoreCase)
-                ? projection.OrderBy(row => row.Name)
-                : projection.OrderByDescending(row => row.Name))
-            .Skip(skip)
-            .Take(pageSize)
+                    ingredient.Categories.Any(assignedCategory => assignedCategory.Id == category.Id))))
             .ToListAsync(cancellationToken);
 
         IReadOnlyList<IngredientCategoryItemDto> items = pageRows

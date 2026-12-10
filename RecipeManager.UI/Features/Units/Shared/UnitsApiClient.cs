@@ -1,72 +1,76 @@
-using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text.Json;
 using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Units.Models;
+using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Units.Shared;
 
 public sealed class UnitsApiClient(HttpClient httpClient, UiAuthenticationStateProvider authenticationState) : IDisposable
 {
-    public async Task<UnitsCatalog> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<ApiResult<UnitsCatalog>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         using HttpResponseMessage response = await SendAsync(HttpMethod.Get, "api/units", null, cancellationToken);
-        UnitCollectionResponse? catalog = await response.Content.ReadFromJsonAsync<UnitCollectionResponse>(cancellationToken);
-        if (catalog is null)
+        if (!response.IsSuccessStatusCode)
         {
-            throw new JsonException("The unit catalog response was empty.");
+            return await ApiResponse.ReadFailureAsync<UnitsCatalog>(response, cancellationToken);
         }
 
-        return new UnitsCatalog(
-            catalog.Actions.CanAdd,
-            catalog.Units.Select(unit => new UnitListItemViewModel(
-                unit.UnitId,
-                unit.Name,
-                unit.Group,
-                unit.IsReferenceUnit,
-                unit.ConversionFactor,
-                unit.Actions.CanEdit,
-                unit.Actions.CanDelete)).ToArray());
+        UnitCollectionResponse? catalog = await response.Content.ReadFromJsonAsync<UnitCollectionResponse>(cancellationToken);
+        return catalog is null
+            ? ApiResults.Failure<UnitsCatalog>(ApiErrorKind.Unexpected)
+            : ApiResults.Success(new UnitsCatalog(
+                catalog.Actions.CanAdd,
+                catalog.Units.Select(unit => new UnitListItemViewModel(
+                    unit.UnitId,
+                    unit.Name,
+                    unit.Group,
+                    unit.IsReferenceUnit,
+                    unit.ConversionFactor,
+                    unit.Actions.CanEdit,
+                    unit.Actions.CanDelete)).ToArray()));
     }
 
-    public async Task<UnitFormModel> GetByIdAsync(Guid unitId, CancellationToken cancellationToken = default)
+    public async Task<ApiResult<UnitFormModel>> GetByIdAsync(
+        Guid unitId,
+        CancellationToken cancellationToken = default)
     {
         using HttpResponseMessage response = await SendAsync(
             HttpMethod.Get,
             $"api/units/{unitId}",
             null,
             cancellationToken);
-        UnitResponse? unit = await response.Content.ReadFromJsonAsync<UnitResponse>(cancellationToken);
-        if (unit is null)
+        if (!response.IsSuccessStatusCode)
         {
-            throw new JsonException("The unit response was empty.");
+            return await ApiResponse.ReadFailureAsync<UnitFormModel>(response, cancellationToken);
         }
 
-        return ToFormModel(unit);
+        UnitResponse? unit = await response.Content.ReadFromJsonAsync<UnitResponse>(cancellationToken);
+        return unit is null
+            ? ApiResults.Failure<UnitFormModel>(ApiErrorKind.Unexpected)
+            : ApiResults.Success(ToFormModel(unit));
     }
 
-    public async Task CreateAsync(UnitFormModel model, CancellationToken cancellationToken = default)
+    public Task<ApiResult<bool>> CreateAsync(UnitFormModel model, CancellationToken cancellationToken = default)
     {
-        using HttpResponseMessage response = await SendAsync(
-            HttpMethod.Post,
-            "api/units",
-            ToRequest(model),
-            cancellationToken);
+        return SendMutationAsync(HttpMethod.Post, "api/units", ToRequest(model), cancellationToken);
     }
 
-    public async Task UpdateAsync(Guid unitId, UnitFormModel model, CancellationToken cancellationToken = default)
+    public Task<ApiResult<bool>> UpdateAsync(
+        Guid unitId,
+        UnitFormModel model,
+        CancellationToken cancellationToken = default)
     {
-        using HttpResponseMessage response = await SendAsync(
+        return SendMutationAsync(
             HttpMethod.Put,
             $"api/units/{unitId}",
             ToRequest(model),
             cancellationToken);
     }
 
-    public async Task DeleteAsync(Guid unitId, CancellationToken cancellationToken = default)
+    public Task<ApiResult<bool>> DeleteAsync(Guid unitId, CancellationToken cancellationToken = default)
     {
-        using HttpResponseMessage response = await SendAsync(
+        return SendMutationAsync(
             HttpMethod.Delete,
             $"api/units/{unitId}",
             null,
@@ -112,27 +116,16 @@ public sealed class UnitsApiClient(HttpClient httpClient, UiAuthenticationStateP
         };
     }
 
-    private static async Task ThrowApiExceptionAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    private async Task<ApiResult<bool>> SendMutationAsync(
+        HttpMethod method,
+        string requestUri,
+        object? body,
+        CancellationToken cancellationToken)
     {
-        IReadOnlyDictionary<string, string[]> errors = new Dictionary<string, string[]>();
-        try
-        {
-            if (response.StatusCode == HttpStatusCode.BadRequest)
-            {
-                ValidationProblemResponse? problem =
-                    await response.Content.ReadFromJsonAsync<ValidationProblemResponse>(cancellationToken);
-                if (problem?.Errors is not null)
-                {
-                    errors = problem.Errors;
-                }
-            }
-        }
-        finally
-        {
-            response.Dispose();
-        }
-
-        throw new UnitsApiException(response.StatusCode, errors);
+        using HttpResponseMessage response = await SendAsync(method, requestUri, body, cancellationToken);
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
     }
 
     private async Task<HttpResponseMessage> SendAsync(
@@ -152,17 +145,10 @@ public sealed class UnitsApiClient(HttpClient httpClient, UiAuthenticationStateP
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
         }
 
-        HttpResponseMessage response = await httpClient.SendAsync(
+        return await httpClient.SendAsync(
             request,
             HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            await ThrowApiExceptionAsync(response, cancellationToken);
-        }
-
-        return response;
     }
 
 }

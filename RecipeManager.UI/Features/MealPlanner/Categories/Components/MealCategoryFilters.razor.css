@@ -1,0 +1,7 @@
+.rm-meal-category-controls {
+    display: grid;
+}
+
+.rm-meal-category-controls ::deep .mud-input-control {
+    width: min(100%, 32rem);
+}

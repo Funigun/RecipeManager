@@ -3,22 +3,23 @@
 
 <MudPaper Class="pa-4 mb-4" Elevation="1">
     <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["CreateHeading"]</MudText>
-    <EditForm EditContext="@EditContext" OnSubmit="@OnSubmit">
+    <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
         <div class="d-flex flex-column flex-sm-row align-start gap-3">
             <MudTextField T="string"
-                          @bind-Value="Model.Name"
+                          Value="@Model.Name"
+                          ValueChanged="@SetNameAsync"
                           For="@(() => Model.Name)"
                           Label="@Localizer["CategoryName"]"
-                          Required="true"
-                          RequiredError="@Localizer["NameRequired"]"
                           MaxLength="100"
-                          Immediate="true"
                           Disabled="@IsSubmitting"
+                          Error="@(!string.IsNullOrWhiteSpace(NameError))"
+                          ErrorText="@NameError"
+                          aria-label="@Localizer["CategoryName"]"
                           Class="flex-grow-1" />
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
-                       ButtonType="ButtonType.Submit"
                        Disabled="@(!CanAdd || IsSubmitting)"
+                       OnClick="SubmitAsync"
                        aria-busy="@IsSubmitting">
                 @if (IsSubmitting)
                 {
@@ -27,16 +28,12 @@
                 @Localizer["CreateAction"]
             </MudButton>
         </div>
-        <ValidationMessage For="@(() => Model.Name)" />
-    </EditForm>
+    </MudForm>
 </MudPaper>
 
 @code {
     [Parameter, EditorRequired]
     public CreateShoppingListCategoryFormModel Model { get; set; } = null!;
-
-    [Parameter, EditorRequired]
-    public EditContext EditContext { get; set; } = null!;
 
     [Parameter]
     public bool CanAdd { get; set; }
@@ -45,5 +42,44 @@
     public bool IsSubmitting { get; set; }
 
     [Parameter]
-    public EventCallback<EditContext> OnSubmit { get; set; }
+    public string? NameError { get; set; }
+
+    [Parameter]
+    public EventCallback<CreateShoppingListCategoryFormModel> OnSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnNameChanged { get; set; }
+
+    private MudForm _form = null!;
+    private CreateShoppingListCategoryFormModelValidator _validator = null!;
+
+    protected override void OnInitialized()
+    {
+        _validator = new CreateShoppingListCategoryFormModelValidator(Localizer);
+    }
+
+    public void ResetValidation()
+    {
+        _form.ResetValidation();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (!CanAdd || IsSubmitting)
+        {
+            return;
+        }
+
+        await _form.Validate();
+        if (_form.IsValid)
+        {
+            await OnSubmit.InvokeAsync(Model);
+        }
+    }
+
+    private async Task SetNameAsync(string value)
+    {
+        Model.Name = value;
+        await OnNameChanged.InvokeAsync();
+    }
 }

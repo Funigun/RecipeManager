@@ -72,20 +72,21 @@ public sealed class ReorderShoppingListCategoriesCommandHandler(
         List<ShoppingListCategory> orderedCategories = categories.OrderBy(item => item.Position).ToList();
         await ShoppingListCategoryPersistence.ReindexAsync(dbContext, orderedCategories, cancellationToken);
 
-        Guid[] categoryIds = orderedCategories.Select(item => item.Id.Value).ToArray();
         List<Guid> globalAssignments = await dbContext.GlobalIngredients.AsNoTracking()
-            .Where(ingredient => ingredient.ShoppingListCategory != null
-                && categoryIds.Contains(ingredient.ShoppingListCategory.Id.Value))
+            .Where(ingredient => ingredient.ShoppingListCategory != null)
             .Select(ingredient => ingredient.ShoppingListCategory!.Id.Value)
             .Distinct()
             .ToListAsync(cancellationToken);
         List<Guid> privateAssignments = await dbContext.PrivateIngredients.AsNoTracking()
-            .Where(ingredient => ingredient.ShoppingListCategory != null
-                && categoryIds.Contains(ingredient.ShoppingListCategory.Id.Value))
+            .Where(ingredient => ingredient.ShoppingListCategory != null)
             .Select(ingredient => ingredient.ShoppingListCategory!.Id.Value)
             .Distinct()
             .ToListAsync(cancellationToken);
-        HashSet<Guid> assignedIds = globalAssignments.Concat(privateAssignments).ToHashSet();
+        HashSet<Guid> categoryIds = orderedCategories.Select(item => item.Id.Value).ToHashSet();
+        HashSet<Guid> assignedIds = globalAssignments
+            .Concat(privateAssignments)
+            .Where(categoryIds.Contains)
+            .ToHashSet();
 
         return orderedCategories
             .Select(item => ReorderShoppingListCategoryResponse.FromCategory(

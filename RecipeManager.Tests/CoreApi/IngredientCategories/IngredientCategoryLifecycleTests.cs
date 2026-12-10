@@ -178,16 +178,19 @@ public sealed class IngredientCategoryLifecycleTests : BaseIntegrationTest
         IngredientCategory category = await DbContext.IngredientCategories.FirstAsync(
             candidate => candidate.Id == new IngredientCategoryId(created.CategoryId),
             TestContext.Current.CancellationToken);
+        ShoppingListCategory shoppingListCategory = await DbContext.ShoppingListCategories.SingleAsync(
+            shoppingCategory => shoppingCategory.Name == "Test Shopping List Category",
+            TestContext.Current.CancellationToken);
         GlobalIngredient globalIngredient = GlobalIngredient.Create(
             $"Global-{suffix}",
             unit,
-            ShoppingListCategory.Create($"Global-list-{suffix}", 1));
+            shoppingListCategory);
         globalIngredient.AddCategory(category);
         PrivateIngredient privateIngredient = PrivateIngredient.Create(
             "category-test-owner",
             $"Private-{suffix}",
             unit,
-            ShoppingListCategory.Create($"Private-list-{suffix}", 1));
+            shoppingListCategory);
         privateIngredient.AddCategory(category);
         DbContext.GlobalIngredients.Add(globalIngredient);
         DbContext.PrivateIngredients.Add(privateIngredient);

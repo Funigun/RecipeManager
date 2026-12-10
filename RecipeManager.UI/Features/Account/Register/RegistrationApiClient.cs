@@ -1,14 +1,15 @@
 using System.Net.Http.Json;
+using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Account.Register;
 
 public sealed class RegistrationApiClient(HttpClient httpClient)
 {
-    public async Task<bool> RegisterAsync(RegistrationRequest request)
+    public async Task<ApiResult<bool>> RegisterAsync(RegistrationRequest request)
     {
         using HttpResponseMessage response = await httpClient.PostAsJsonAsync("api/account/register", request);
-        return response.IsSuccessStatusCode;
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response);
     }
 }
-
-public sealed record RegistrationRequest(string UserName, string Password, string Email);

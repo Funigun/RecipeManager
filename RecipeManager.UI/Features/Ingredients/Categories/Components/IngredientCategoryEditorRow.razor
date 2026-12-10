@@ -1,0 +1,110 @@
+@using RecipeManager.UI.Features.Ingredients.Categories.Models
+@inject IStringLocalizer<IngredientCategoriesView> Localizer
+
+<tr class="category-editor-row">
+    <td data-label="@Localizer["Name"]">
+        <div class="category-editor-field">
+            <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
+                <MudTextField T="string"
+                              Value="@Model.Name"
+                              ValueChanged="@SetNameAsync"
+                              For="@(() => Model.Name)"
+                              Label="@Localizer["CategoryName"]"
+                              Variant="Variant.Outlined"
+                              Immediate="true"
+                              Disabled="@IsSubmitting"
+                              Error="@HasServerError"
+                              ErrorText="@ServerError"
+                              aria-label="@Localizer["CategoryName"]" />
+            </MudForm>
+        </div>
+    </td>
+    <td data-label="@Localizer["Status"]">
+        @if (Category?.IsInactive == true)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Warning">
+                @Localizer["Deprecated"]
+            </MudChip>
+        }
+        else
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Success">
+                @Localizer["Active"]
+            </MudChip>
+        }
+    </td>
+    <td data-label="@Localizer["Actions"]">
+        <div class="category-actions">
+            <MudTooltip Text="@Localizer["Save"]">
+                <MudIconButton Icon="@Icons.Material.Filled.Save"
+                               Color="Color.Primary"
+                               Disabled="@IsSubmitting"
+                               OnClick="SaveAsync"
+                               aria-label="@Localizer["Save"]" />
+            </MudTooltip>
+            <MudTooltip Text="@Localizer["Cancel"]">
+                <MudIconButton Icon="@Icons.Material.Filled.Cancel"
+                               Disabled="@IsSubmitting"
+                               OnClick="@OnCancel"
+                               aria-label="@Localizer["Cancel"]" />
+            </MudTooltip>
+        </div>
+    </td>
+</tr>
+
+@code {
+    private MudForm _form = null!;
+    private IngredientCategoryFormModelValidator _validator = null!;
+
+    [Parameter]
+    public IngredientCategoryCatalogItemViewModel? Category { get; set; }
+
+    [Parameter, EditorRequired]
+    public IngredientCategoryFormModel Model { get; set; } = null!;
+
+    [Parameter]
+    public IReadOnlyList<string> ValidationMessages { get; set; } = [];
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public EventCallback OnNameChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private bool HasServerError => ValidationMessages.Count > 0;
+
+    private string? ServerError => HasServerError
+        ? string.Join(Environment.NewLine, ValidationMessages)
+        : null;
+
+    protected override void OnInitialized()
+    {
+        _validator = new IngredientCategoryFormModelValidator(Localizer);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (IsSubmitting)
+        {
+            return;
+        }
+
+        await _form.Validate();
+        if (_form.IsValid)
+        {
+            await OnSave.InvokeAsync();
+        }
+    }
+
+    private async Task SetNameAsync(string value)
+    {
+        Model.Name = value;
+        await OnNameChanged.InvokeAsync();
+    }
+}

@@ -1,0 +1,39 @@
+.rm-meal-category-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 55%);
+}
+
+.rm-meal-category-dialog {
+    display: grid;
+    gap: 1rem;
+    width: min(100%, 32rem);
+    padding: 1.5rem;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+    box-shadow: var(--mud-elevation-16);
+}
+
+.rm-meal-category-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .rm-meal-category-dialog-backdrop {
+        padding: 0;
+    }
+
+    .rm-meal-category-dialog {
+        width: 100%;
+        min-height: 100dvh;
+        align-content: center;
+        border-radius: 0;
+    }
+}

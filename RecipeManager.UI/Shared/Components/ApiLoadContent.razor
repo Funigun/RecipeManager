@@ -1,0 +1,44 @@
+@typeparam TItem where TItem : class
+@using RecipeManager.UI.Shared.Api
+@inject IStringLocalizer<IApiLoadContentResources> Localizer
+
+@if (State.ErrorMessage is { Length: > 0 } message)
+{
+    <MudAlert Severity="Severity.Error" role="alert">
+        @message
+        <MudButton Color="Color.Inherit"
+                   Variant="Variant.Text"
+                   Disabled="@State.IsRunning"
+                   OnClick="@OnRetry">
+            @Localizer["Retry"]
+        </MudButton>
+    </MudAlert>
+}
+
+@if (State.IsRunning && State.Value is null)
+{
+    <div class="rm-api-loading" aria-live="polite">
+        <MudProgressCircular Indeterminate="true" aria-label="@Localizer["Loading"]" />
+        <MudText>@Localizer["Loading"]</MudText>
+    </div>
+}
+else if (State.Value is { } value)
+{
+    @if (State.IsRunning)
+    {
+        <MudProgressLinear Indeterminate="true" aria-label="@Localizer["Refreshing"]" />
+    }
+
+    @ChildContent(value)
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ApiLoadState<TItem> State { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> ChildContent { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+}

@@ -1,3 +1,4 @@
+using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Domain.Units;
 using RecipeManager.Api.Domain.Units.Enums;
 using RecipeManager.Api.Persistance;
@@ -26,6 +27,8 @@ internal static class DatabaseSeeder
         ];
 
         dbContext.Units.AddRange(units);
+        dbContext.ShoppingListCategories.Add(
+            ShoppingListCategory.Create("Test Shopping List Category", 0));
         await dbContext.SaveChangesAsync();
     }
 }

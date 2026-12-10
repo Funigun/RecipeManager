@@ -1,18 +1,8 @@
-using System.Net;
 using RecipeManager.UI.Features.Units.Models;
 
 namespace RecipeManager.UI.Features.Units.Shared;
 
 public sealed record UnitsCatalog(bool CanAdd, IReadOnlyList<UnitListItemViewModel> Units);
-
-public sealed class UnitsApiException(
-    HttpStatusCode statusCode,
-    IReadOnlyDictionary<string, string[]> validationErrors) : Exception
-{
-    public HttpStatusCode StatusCode { get; } = statusCode;
-
-    public IReadOnlyDictionary<string, string[]> ValidationErrors { get; } = validationErrors;
-}
 
 public sealed record UnitCollectionResponse(CollectionActionsResponse Actions, IReadOnlyList<UnitResponse> Units);
 
@@ -39,5 +29,3 @@ public sealed record UnitRequest(
     int Group,
     bool IsReferenceUnit,
     decimal ConversionFactor);
-
-public sealed record ValidationProblemResponse(Dictionary<string, string[]>? Errors);

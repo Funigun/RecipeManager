@@ -5,7 +5,7 @@
 
 <MudDialog>
     <DialogContent>
-        <EditForm Model="@Model" OnSubmit="@SubmitAsync">
+        <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
             @if (!string.IsNullOrWhiteSpace(State.FormError))
             {
                 <MudAlert Severity="Severity.Error" Class="mb-4">@State.FormError</MudAlert>
@@ -78,7 +78,7 @@
             <div class="unit-reference-help">
                 <MudText Typo="Typo.body2">@Localizer["ReferenceUnitHelp"]</MudText>
             </div>
-        </EditForm>
+        </MudForm>
     </DialogContent>
     <DialogActions>
         <div class="unit-dialog-actions">
@@ -113,7 +113,14 @@
     [Parameter]
     public EventCallback<UnitFormModel> OnSubmit { get; set; }
 
+    private MudForm _form = null!;
+    private UnitFormModelValidator _validator = null!;
     private bool _isSubmitting;
+
+    protected override void OnInitialized()
+    {
+        _validator = new UnitFormModelValidator(Localizer);
+    }
 
     private bool HasError(string fieldName) => State.FieldErrors.ContainsKey(fieldName);
 
@@ -124,8 +131,14 @@
             return;
         }
 
-        _isSubmitting = true;
         State.Clear();
+        await _form.Validate();
+        if (!_form.IsValid)
+        {
+            return;
+        }
+
+        _isSubmitting = true;
         try
         {
             await OnSubmit.InvokeAsync(Model);

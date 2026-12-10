@@ -1,0 +1,165 @@
+@using RecipeManager.UI.Features.Ingredients.Categories.Models
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<IngredientCategoriesView> Localizer
+
+<div class="category-table-wrap">
+    <MudSimpleTable Class="category-table" Hover="true" Dense="true">
+        <thead>
+            <tr>
+                <th scope="col" aria-sort="@(Filter.Order == "asc" ? "ascending" : "descending")">
+                    <MudButton Variant="Variant.Text"
+                               Class="category-sort-button"
+                               OnClick="@OnToggleSort"
+                               Disabled="@(IsLoading || IsEditorOpen)">
+                        @Localizer["Name"]
+                        <MudIcon Icon="@(Filter.Order == "asc"
+                            ? Icons.Material.Filled.ArrowUpward
+                            : Icons.Material.Filled.ArrowDownward)"
+                                 aria-hidden="true" />
+                    </MudButton>
+                </th>
+                <th scope="col">@Localizer["Status"]</th>
+                <th scope="col">@Localizer["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Categories.Count == 0)
+            {
+                <tr>
+                    <td colspan="3">
+                        <MudAlert Severity="Severity.Info" Dense="true" role="status">
+                            @Localizer["NoCategories"]
+                        </MudAlert>
+                    </td>
+                </tr>
+            }
+
+            @foreach (IngredientCategoryCatalogItemViewModel category in Categories)
+            {
+                @if (EditingCategoryId == category.Id)
+                {
+                    <IngredientCategoryEditorRow Category="@category"
+                                                Model="@EditorModel"
+                                                ValidationMessages="@EditorValidationMessages"
+                                                IsSubmitting="@IsSubmitting"
+                                                OnNameChanged="@OnEditorNameChanged"
+                                                OnSave="@OnSaveEditor"
+                                                OnCancel="@OnCancelEditor" />
+                }
+                else
+                {
+                    <tr @key="category.Id">
+                        <td data-label="@Localizer["Name"]">@category.Name</td>
+                        <td data-label="@Localizer["Status"]">
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="@(category.IsInactive ? Color.Warning : Color.Success)">
+                                @Localizer[category.IsInactive ? "Deprecated" : "Active"]
+                            </MudChip>
+                        </td>
+                        <td data-label="@Localizer["Actions"]">
+                            <div class="category-actions">
+                                @if (category.CanEdit)
+                                {
+                                    <MudTooltip Text="@Localizer["Edit"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Color="Color.Primary"
+                                                       Disabled="@IsActionDisabled"
+                                                       OnClick="@(() => OnEdit.InvokeAsync(category))"
+                                                       aria-label="@Localizer["Edit"]" />
+                                    </MudTooltip>
+                                }
+                                @if (category.CanDelete)
+                                {
+                                    <MudTooltip Text="@Localizer["SoftDelete"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                                       Color="Color.Warning"
+                                                       Disabled="@IsActionDisabled"
+                                                       OnClick="@(() => OnSoftDelete.InvokeAsync(category))"
+                                                       aria-label="@Localizer["SoftDelete"]" />
+                                    </MudTooltip>
+                                }
+                                @if (category.CanRestore)
+                                {
+                                    <MudTooltip Text="@Localizer["Restore"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.RestoreFromTrash"
+                                                       Color="Color.Primary"
+                                                       Disabled="@IsActionDisabled"
+                                                       OnClick="@(() => OnRestore.InvokeAsync(category))"
+                                                       aria-label="@Localizer["Restore"]" />
+                                    </MudTooltip>
+                                }
+                                @if (category.CanHardDelete)
+                                {
+                                    <MudTooltip Text="@Localizer["PermanentlyDelete"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                       Color="Color.Error"
+                                                       Disabled="@IsActionDisabled"
+                                                       OnClick="@(() => OnHardDelete.InvokeAsync(category))"
+                                                       aria-label="@Localizer["PermanentlyDelete"]" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </MudSimpleTable>
+</div>
+
+<nav class="category-pagination" aria-label="@Localizer["PaginationLabel"]">
+    <MudSelect T="int"
+               Value="@PageState.PageSize"
+               ValueChanged="@OnPageSizeChanged"
+               Label="@Localizer["PageSize"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Disabled="@(IsLoading || IsEditorOpen)">
+        <MudSelectItem T="int" Value="5">5</MudSelectItem>
+        <MudSelectItem T="int" Value="10">10</MudSelectItem>
+        <MudSelectItem T="int" Value="20">20</MudSelectItem>
+    </MudSelect>
+    <MudPagination Count="@Math.Max(1, PageState.TotalPages)"
+                   Selected="@PageState.CurrentPage"
+                   SelectedChanged="@OnPageChanged"
+                   Disabled="@(IsLoading || IsEditorOpen)"
+                   ShowFirstButton="true"
+                   ShowLastButton="true" />
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<IngredientCategoryCatalogItemViewModel> Categories { get; set; } = [];
+
+    [Parameter, EditorRequired] public IngredientCategoryFormModel EditorModel { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<string> EditorValidationMessages { get; set; } = [];
+
+    [Parameter] public Guid? EditingCategoryId { get; set; }
+
+    [Parameter, EditorRequired] public IngredientCategoriesFilterModel Filter { get; set; } = null!;
+
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public bool IsSubmitting { get; set; }
+    [Parameter] public bool IsEditorOpen { get; set; }
+
+    [Parameter, EditorRequired] public PageState PageState { get; set; } = null!;
+
+    [Parameter] public EventCallback OnToggleSort { get; set; }
+    [Parameter] public EventCallback OnEditorNameChanged { get; set; }
+    [Parameter] public EventCallback OnSaveEditor { get; set; }
+    [Parameter] public EventCallback OnCancelEditor { get; set; }
+
+    [Parameter] public EventCallback<IngredientCategoryCatalogItemViewModel> OnEdit { get; set; }
+    [Parameter] public EventCallback<IngredientCategoryCatalogItemViewModel> OnSoftDelete { get; set; }
+    [Parameter] public EventCallback<IngredientCategoryCatalogItemViewModel> OnRestore { get; set; }
+    [Parameter] public EventCallback<IngredientCategoryCatalogItemViewModel> OnHardDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    private bool IsActionDisabled => IsLoading || IsSubmitting || IsEditorOpen;
+}

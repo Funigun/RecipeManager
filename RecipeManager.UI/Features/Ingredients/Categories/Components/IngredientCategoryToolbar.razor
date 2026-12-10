@@ -1,0 +1,73 @@
+@using RecipeManager.UI.Features.Ingredients.Categories.Models
+@inject IStringLocalizer<IngredientCategoriesView> Localizer
+
+<div class="category-toolbar">
+    <div class="category-filters">
+        <div class="category-filter-field">
+            <MudTextField T="string"
+                          Value="@Filter.Name"
+                          ValueChanged="@SetNameFilterAsync"
+                          Label="@Localizer["NameFilterLabel"]"
+                          InputType="InputType.Search"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Immediate="true"
+                          DebounceInterval="500"
+                          OnDebounceIntervalElapsed="@OnSearchDebouncedAsync"
+                          Disabled="@IsDisabled"
+                          FullWidth="true" />
+        </div>
+        <div class="category-filter-field">
+            <MudSelect T="string"
+                       Value="@Filter.Status"
+                       ValueChanged="@SetStatusFilterAsync"
+                       Label="@Localizer["StatusFilterLabel"]"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       Disabled="@IsDisabled"
+                       FullWidth="true"
+                       aria-label="@Localizer["StatusFilterLabel"]">
+                <MudSelectItem T="string" Value="@("all")">@Localizer["AllStatuses"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("active")">@Localizer["Active"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("inactive")">@Localizer["Inactive"]</MudSelectItem>
+            </MudSelect>
+            </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IngredientCategoriesFilterModel Filter { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<IngredientCategoriesFilterModel> FilterChanged { get; set; }
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public bool IsEditorOpen { get; set; }
+
+    [Parameter]
+    public EventCallback OnSearch { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnStatusChanged { get; set; }
+
+    private bool IsDisabled => IsLoading || IsEditorOpen;
+
+    private Task SetNameFilterAsync(string value)
+    {
+        return FilterChanged.InvokeAsync(Filter with { Name = value });
+    }
+
+    private Task SetStatusFilterAsync(string value)
+    {
+        return OnStatusChanged.InvokeAsync(value);
+    }
+
+    private Task OnSearchDebouncedAsync(string _)
+    {
+        return OnSearch.InvokeAsync();
+    }
+}

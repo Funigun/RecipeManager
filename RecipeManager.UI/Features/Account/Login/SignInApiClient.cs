@@ -1,21 +1,21 @@
 using System.Net.Http.Json;
+using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Account.Login;
 
 public sealed class SignInApiClient(HttpClient httpClient)
 {
-    public async Task<SignInResponse?> SignInAsync(SignInRequest request)
+    public async Task<ApiResult<SignInResponse>> SignInAsync(SignInRequest request)
     {
         using HttpResponseMessage response = await httpClient.PostAsJsonAsync("api/auth/login", request);
         if (!response.IsSuccessStatusCode)
         {
-            return null;
+            return await ApiResponse.ReadFailureAsync<SignInResponse>(response);
         }
 
-        return await response.Content.ReadFromJsonAsync<SignInResponse>();
+        SignInResponse? value = await response.Content.ReadFromJsonAsync<SignInResponse>();
+        return value is null
+            ? ApiResults.Failure<SignInResponse>(ApiErrorKind.Unexpected)
+            : ApiResults.Success(value);
     }
 }
-
-public sealed record SignInRequest(string UserName, string Password);
-
-public sealed record SignInResponse(string Token, string RefreshToken, DateTime ExpirationDate);

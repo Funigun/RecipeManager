@@ -1,0 +1,98 @@
+@using RecipeManager.UI.Features.MealPlanner.Categories.Models
+@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
+@inject IStringLocalizer<MealCategoriesView> Localizer
+
+<div class="rm-meal-category-list">
+    @if (Items.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" role="status">@EmptyMessage</MudAlert>
+    }
+    else
+    {
+        <div class="rm-meal-category-table">
+            <MudSimpleTable Class="rm-meal-category-table-content" Hover="true" Dense="true">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@(Order == "asc" ? "ascending" : "descending")">
+                            <MudButton Variant="Variant.Text"
+                                       Class="rm-meal-category-sort-button"
+                                       OnClick="@OnToggleSort"
+                                       Disabled="@IsSortDisabled"
+                                       aria-label="@Localizer["ToggleSort"]">
+                                @Localizer["CategoryName"]
+                                <MudIcon Icon="@(Order == "asc"
+                                    ? Icons.Material.Filled.ArrowUpward
+                                    : Icons.Material.Filled.ArrowDownward)"
+                                         aria-hidden="true" />
+                            </MudButton>
+                        </th>
+                        <th scope="col">@Localizer["Status"]</th>
+                        <th scope="col">@Localizer["Usage"]</th>
+                        <th scope="col">@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (MealCategoryItemViewModel item in Items)
+                    {
+                        <tr @key="item.Id">
+                            <td data-label="@Localizer["CategoryName"]">@item.Name</td>
+                            <td data-label="@Localizer["Status"]">
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Color="@(item.IsActive ? Color.Success : Color.Default)">
+                                    @(item.IsActive ? Localizer["Active"] : Localizer["SoftDeleted"])
+                                </MudChip>
+                            </td>
+                            <td data-label="@Localizer["Usage"]">
+                                @(item.IsInUse ? Localizer["InUse"] : Localizer["NotInUse"])
+                            </td>
+                            <td data-label="@Localizer["Actions"]">
+                                <MealCategoryActionButtons Item="@item"
+                                                           Disabled="@IsActionsDisabled"
+                                                           OnSoftDelete="@OnSoftDelete"
+                                                           OnRestore="@OnRestore"
+                                                           OnHardDelete="@OnHardDelete" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MealCategoryItemViewModel> Items { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string EmptyMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public Guid? BusyCategoryId { get; set; }
+
+    [Parameter]
+    public bool IsCreating { get; set; }
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public string Order { get; set; } = "asc";
+
+    [Parameter]
+    public EventCallback OnToggleSort { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItemViewModel> OnSoftDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItemViewModel> OnRestore { get; set; }
+
+    [Parameter]
+    public EventCallback<MealCategoryItemViewModel> OnHardDelete { get; set; }
+
+    private bool IsActionsDisabled => BusyCategoryId.HasValue || IsCreating;
+
+    private bool IsSortDisabled => IsLoading || IsCreating;
+}

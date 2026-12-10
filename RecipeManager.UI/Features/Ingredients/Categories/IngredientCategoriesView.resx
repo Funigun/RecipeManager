@@ -36,17 +36,14 @@
   <data name="Inactive" xml:space="preserve">
     <value>Inactive</value>
   </data>
-  <data name="ApplyFilters" xml:space="preserve">
-    <value>Apply filters</value>
-  </data>
   <data name="AddCategory" xml:space="preserve">
     <value>Add category</value>
   </data>
+  <data name="CreateHeading" xml:space="preserve">
+    <value>Add a category</value>
+  </data>
   <data name="CategoryName" xml:space="preserve">
     <value>Category name</value>
-  </data>
-  <data name="ActiveAfterSave" xml:space="preserve">
-    <value>Active after save</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Save</value>
@@ -77,12 +74,6 @@
   </data>
   <data name="Name" xml:space="preserve">
     <value>Name</value>
-  </data>
-  <data name="AscendingSort" xml:space="preserve">
-    <value>A-Z</value>
-  </data>
-  <data name="DescendingSort" xml:space="preserve">
-    <value>Z-A</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>Status</value>

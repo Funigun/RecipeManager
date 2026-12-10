@@ -1,0 +1,11 @@
+.category-editor-field {
+    display: grid;
+    min-width: 12rem;
+}
+
+.category-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+

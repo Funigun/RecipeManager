@@ -1,301 +1,92 @@
 @namespace RecipeManager.UI.Features.Ingredients.Categories
+@using RecipeManager.UI.Features.Ingredients.Categories.Components
+@using RecipeManager.UI.Features.Ingredients.Categories.Models
+@using RecipeManager.UI.Features.Ingredients.Categories.Shared
+@using RecipeManager.UI.Features.Shared.Models
 @inject IStringLocalizer<IngredientCategoriesView> Localizer
 @inject IngredientCategoriesApiClient ApiClient
-
-<PageHeading Title="@Localizer["Heading"]" />
+@inject IngredientCategoryApiPolicies Policies
+@inject ApiRequestExecutor Requests
 
 <section class="ingredient-category-catalog" aria-label="@Localizer["CatalogLabel"]">
-    <form class="category-filters" @onsubmit="ApplyFiltersAsync" @onsubmit:preventDefault>
-        <div class="category-filter-field">
-            <label for="category-name-filter">@Localizer["NameFilterLabel"]</label>
-            <input id="category-name-filter"
-                   type="search"
-                   @bind="NameFilter"
-                   disabled="@(IsLoading || IsEditorOpen)"
-                   aria-label="@Localizer["NameFilterLabel"]" />
+    <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync" Context="catalog">
+        <div class="d-flex flex-column gap-4 mt-4">
+            <IngredientCategoryToolbar Filter="@Filter"
+                                       FilterChanged="SetFilter"
+                                       IsLoading="@_catalog.IsRunning"
+                                       IsEditorOpen="@IsEditorOpen"
+                                       OnSearch="ApplyFiltersAsync"
+                                       OnStatusChanged="OnStatusChangedAsync" />
+
+            @if (catalog.CanAdd)
+            {
+                <IngredientCategoryCreateForm @ref="_createForm"
+                                              Model="@CreateModel"
+                                              CanAdd="@catalog.CanAdd"
+                                              IsSubmitting="@(_catalog.IsRunning || IsSubmitting || IsEditorOpen)"
+                                              ErrorMessage="@_createRequest.ErrorMessage"
+                                              NameError="@_createNameError"
+                                              OnSubmit="CreateCategoryAsync"
+                                              OnNameChanged="ClearCreateErrors" />
+            }
+
+            @if (_editorRequest.ErrorMessage is { } editorError)
+            {
+                <MudAlert Severity="Severity.Error" role="alert">@editorError</MudAlert>
+            }
+
+            <IngredientCategoryTable Categories="@catalog.Categories"
+                                     EditorModel="@EditorModel"
+                                     EditorValidationMessages="@EditorValidationMessages"
+                                     EditingCategoryId="@EditingCategoryId"
+                                     Filter="@Filter"
+                                     IsLoading="@_catalog.IsRunning"
+                                     IsSubmitting="@IsSubmitting"
+                                     IsEditorOpen="@IsEditorOpen"
+                                     PageState="@PageState"
+                                     OnToggleSort="ToggleSortAsync"
+                                     OnEditorNameChanged="ClearEditorErrors"
+                                     OnSaveEditor="SaveEditorAsync"
+                                     OnCancelEditor="CancelEditor"
+                                     OnEdit="BeginEdit"
+                                     OnSoftDelete="SoftDeleteAsync"
+                                     OnRestore="RestoreAsync"
+                                     OnHardDelete="PermanentlyDeleteAsync"
+                                     OnPageSizeChanged="ChangePageSizeAsync"
+                                     OnPageChanged="ChangePageAsync" />
         </div>
-        <div class="category-filter-field">
-            <label for="category-status-filter">@Localizer["StatusFilterLabel"]</label>
-            <select id="category-status-filter"
-                    @bind="StatusFilter"
-                    disabled="@(IsLoading || IsEditorOpen)"
-                    aria-label="@Localizer["StatusFilterLabel"]">
-                <option value="all">@Localizer["AllStatuses"]</option>
-                <option value="active">@Localizer["Active"]</option>
-                <option value="inactive">@Localizer["Inactive"]</option>
-            </select>
-        </div>
-        <MudButton ButtonType="ButtonType.Submit"
-                   Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@(IsLoading || IsEditorOpen)">
-            @Localizer["ApplyFilters"]
-        </MudButton>
-    </form>
-
-    @if (Catalog?.CanAdd == true && !IsEditorOpen)
-    {
-        <div class="category-create-actions">
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       Disabled="@(IsLoading || IsSubmitting)"
-                       OnClick="BeginCreate">
-                @Localizer["AddCategory"]
-            </MudButton>
-        </div>
-    }
-
-    @if (EditorErrorMessage is not null)
-    {
-        <MudAlert Severity="Severity.Error" role="alert">@EditorErrorMessage</MudAlert>
-    }
-
-    @if (IsLoading && Catalog is null)
-    {
-        <div class="category-loading" role="status">
-            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
-            <span>@Localizer["Loading"]</span>
-        </div>
-    }
-
-    @if (LoadErrorMessage is not null)
-    {
-        <MudAlert Severity="Severity.Error" role="alert">@LoadErrorMessage</MudAlert>
-    }
-
-    @if (ActionErrorMessage is not null)
-    {
-        <MudAlert Severity="Severity.Error" role="alert">@ActionErrorMessage</MudAlert>
-    }
-
-    @if (Catalog is not null &&
-         Catalog.Categories.Count == 0 &&
-         LoadErrorMessage is null &&
-         !IsCreating)
-    {
-        <p class="category-empty-state">@Localizer["NoCategories"]</p>
-    }
-    else if (Catalog is not null && (Catalog.Categories.Count > 0 || IsCreating))
-    {
-        <div class="category-table-wrap">
-            <table class="category-table">
-                <thead>
-                    <tr>
-                        <th scope="col">
-                            <button type="button"
-                                    class="category-sort-button"
-                                    @onclick="ToggleSortAsync"
-                                    disabled="@(IsLoading || IsEditorOpen)">
-                                @Localizer["Name"]
-                                <span aria-hidden="true">
-                                    @Localizer[SortDirection == "asc" ? "AscendingSort" : "DescendingSort"]
-                                </span>
-                            </button>
-                        </th>
-                        <th scope="col">@Localizer["Status"]</th>
-                        <th scope="col">@Localizer["Actions"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (IsCreating)
-                    {
-                        <tr class="category-editor-row">
-                            <td data-label="@Localizer["Name"]">
-                                <div class="category-filter-field">
-                                    <label for="category-editor-name">@Localizer["CategoryName"]</label>
-                                    <input id="category-editor-name"
-                                           type="text"
-                                           @bind="EditorName"
-                                           @bind:event="oninput"
-                                           @bind:after="ClearEditorErrors"
-                                           disabled="@IsSubmitting" />
-                                    @foreach (string message in EditorValidationMessages)
-                                    {
-                                        <span class="category-field-error" role="alert">@message</span>
-                                    }
-                                </div>
-                            </td>
-                            <td data-label="@Localizer["Status"]">@Localizer["ActiveAfterSave"]</td>
-                            <td data-label="@Localizer["Actions"]">
-                                <div class="category-actions">
-                                    <MudButton Variant="Variant.Filled"
-                                               Color="Color.Primary"
-                                               Disabled="@IsSubmitting"
-                                               OnClick="SaveEditorAsync">
-                                        @Localizer["Save"]
-                                    </MudButton>
-                                    <MudButton Variant="Variant.Outlined"
-                                               Disabled="@IsSubmitting"
-                                               OnClick="CancelEditor">
-                                        @Localizer["Cancel"]
-                                    </MudButton>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-
-                    @foreach (IngredientCategoryCatalogItem category in Catalog.Categories)
-                    {
-                        <tr @key="category.Id">
-                            <td data-label="@Localizer["Name"]">
-                                @if (EditingCategoryId == category.Id)
-                                {
-                                    <div class="category-filter-field">
-                                        <label class="visually-hidden" for="category-editor-name">@Localizer["CategoryName"]</label>
-                                        <input id="category-editor-name"
-                                               type="text"
-                                               @bind="EditorName"
-                                               @bind:event="oninput"
-                                               @bind:after="ClearEditorErrors"
-                                               disabled="@IsSubmitting" />
-                                        @foreach (string message in EditorValidationMessages)
-                                        {
-                                            <span class="category-field-error" role="alert">@message</span>
-                                        }
-                                    </div>
-                                }
-                                else
-                                {
-                                    @category.Name
-                                }
-                            </td>
-                            <td data-label="@Localizer["Status"]">
-                                @if (category.IsInactive)
-                                {
-                                    <span class="category-status category-status-inactive">@Localizer["Deprecated"]</span>
-                                }
-                                else
-                                {
-                                    <span class="category-status">@Localizer["Active"]</span>
-                                }
-                            </td>
-                            <td data-label="@Localizer["Actions"]">
-                                <div class="category-actions">
-                                    @if (EditingCategoryId == category.Id)
-                                    {
-                                        <MudButton Variant="Variant.Filled"
-                                                   Color="Color.Primary"
-                                                   Disabled="@IsSubmitting"
-                                                   OnClick="SaveEditorAsync">
-                                            @Localizer["Save"]
-                                        </MudButton>
-                                        <MudButton Variant="Variant.Outlined"
-                                                   Disabled="@IsSubmitting"
-                                                   OnClick="CancelEditor">
-                                            @Localizer["Cancel"]
-                                        </MudButton>
-                                    }
-                                    else
-                                    {
-                                        @if (category.CanEdit)
-                                        {
-                                            <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Primary"
-                                                       Disabled="@(IsLoading || IsSubmitting || IsEditorOpen)"
-                                                       OnClick="@(() => BeginEdit(category))">
-                                                @Localizer["Edit"]
-                                            </MudButton>
-                                        }
-                                        @if (category.CanDelete)
-                                        {
-                                            <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Warning"
-                                                       Disabled="@(IsLoading || IsSubmitting || IsEditorOpen)"
-                                                       OnClick="@(() => ExecuteActionAsync(category, CategoryAction.SoftDelete))">
-                                                @Localizer["SoftDelete"]
-                                            </MudButton>
-                                        }
-                                        @if (category.CanRestore)
-                                        {
-                                            <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Primary"
-                                                       Disabled="@(IsLoading || IsSubmitting || IsEditorOpen)"
-                                                       OnClick="@(() => ExecuteActionAsync(category, CategoryAction.Restore))">
-                                                @Localizer["Restore"]
-                                            </MudButton>
-                                        }
-                                        @if (category.CanHardDelete)
-                                        {
-                                            <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Error"
-                                                       Disabled="@(IsLoading || IsSubmitting || IsEditorOpen)"
-                                                       OnClick="@(() => ExecuteActionAsync(category, CategoryAction.PermanentlyDelete))">
-                                                @Localizer["PermanentlyDelete"]
-                                            </MudButton>
-                                        }
-                                    }
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-
-    @if (Catalog is not null)
-    {
-        <nav class="category-pagination" aria-label="@Localizer["PaginationLabel"]">
-            <div class="category-page-size">
-                <label for="category-page-size">@Localizer["PageSize"]</label>
-                <select id="category-page-size"
-                        @bind="PageSize"
-                        @bind:after="ApplyFiltersAsync"
-                        disabled="@(IsLoading || IsEditorOpen)">
-                    <option value="5">5</option>
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                </select>
-            </div>
-            <div class="category-page-controls">
-                <MudButton Variant="Variant.Outlined"
-                           Disabled="@(IsLoading || IsEditorOpen || Page <= 1)"
-                           OnClick="GoToPreviousPageAsync">
-                    @Localizer["Previous"]
-                </MudButton>
-                <span>@Localizer["Page"] @Page @Localizer["Of"] @Math.Max(1, Catalog.TotalPages)</span>
-                <MudButton Variant="Variant.Outlined"
-                           Disabled="@(IsLoading || IsEditorOpen || Page >= Catalog.TotalPages)"
-                           OnClick="GoToNextPageAsync">
-                    @Localizer["Next"]
-                </MudButton>
-            </div>
-        </nav>
-    }
+    </ApiLoadContent>
 </section>
 
 @code {
-    private IngredientCategoriesCatalog? Catalog { get; set; }
+    private readonly ApiLoadState<IngredientCategoriesCatalogViewModel> _catalog = new();
+    private readonly ApiRequestState _createRequest = new();
+    private readonly ApiRequestState _editorRequest = new();
+    private readonly ApiRequestState _actionRequest = new();
 
-    private string NameFilter { get; set; } = string.Empty;
+    private IngredientCategoriesFilterModel Filter { get; set; } = new();
 
-    private string StatusFilter { get; set; } = "all";
-
-    private string SortDirection { get; set; } = "asc";
-
-    private int Page { get; set; } = 1;
-
-    private int PageSize { get; set; } = 5;
-
-    private bool IsLoading { get; set; }
-
-    private bool IsSubmitting { get; set; }
-
-    private bool IsCreating { get; set; }
+    private PageState PageState { get; set; } = new(1, 5, 0);
 
     private Guid? EditingCategoryId { get; set; }
 
-    private string EditorName { get; set; } = string.Empty;
+    private IngredientCategoryFormModel CreateModel { get; } = new();
+
+    private IngredientCategoryFormModel EditorModel { get; } = new();
 
     private string[] EditorValidationMessages { get; set; } = [];
 
-    private string? EditorErrorMessage { get; set; }
+    private IngredientCategoryCreateForm? _createForm;
+    private string? _createNameError;
 
-    private bool IsEditorOpen => IsCreating || EditingCategoryId is not null;
+    private IngredientCategoriesCatalogViewModel? Catalog => _catalog.Value;
 
-    private string? LoadErrorMessage { get; set; }
+    private bool IsEditorOpen => EditingCategoryId is not null;
 
-    private string? ActionErrorMessage { get; set; }
+    private bool IsSubmitting =>
+        _createRequest.IsRunning ||
+        _editorRequest.IsRunning ||
+        _actionRequest.IsRunning;
 
     protected override Task OnInitializedAsync()
     {
@@ -304,148 +95,146 @@
 
     private async Task ApplyFiltersAsync()
     {
-        Page = 1;
+        PageState = PageState.WithCurrentPage(1);
         await LoadCatalogAsync();
     }
 
-    private void BeginCreate()
+    private async Task OnStatusChangedAsync(string status)
     {
-        if (IsLoading || IsSubmitting || IsEditorOpen || Catalog?.CanAdd != true)
-        {
-            return;
-        }
-
-        IsCreating = true;
-        EditingCategoryId = null;
-        EditorName = string.Empty;
-        ClearEditorErrors();
+        Filter = Filter with { Status = status };
+        await ApplyFiltersAsync();
     }
 
-    private void BeginEdit(IngredientCategoryCatalogItem category)
+    private Task SetFilter(IngredientCategoriesFilterModel filter)
     {
-        if (IsLoading || IsSubmitting || IsEditorOpen || !category.CanEdit)
+        Filter = filter;
+        return Task.CompletedTask;
+    }
+
+    private async Task ChangePageSizeAsync(int pageSize)
+    {
+        PageState = PageState.WithPageSize(pageSize);
+        await ApplyFiltersAsync();
+    }
+
+    private void BeginEdit(IngredientCategoryCatalogItemViewModel category)
+    {
+        if (_catalog.IsRunning || IsSubmitting || IsEditorOpen || !category.CanEdit)
         {
             return;
         }
 
-        IsCreating = false;
         EditingCategoryId = category.Id;
-        EditorName = category.Name;
+        EditorModel.Name = category.Name;
         ClearEditorErrors();
     }
 
     private void CancelEditor()
     {
-        IsCreating = false;
         EditingCategoryId = null;
-        EditorName = string.Empty;
+        EditorModel.Name = string.Empty;
         ClearEditorErrors();
     }
 
     private void ClearEditorErrors()
     {
         EditorValidationMessages = [];
-        EditorErrorMessage = null;
+        _editorRequest.ClearError();
+    }
+
+    private void ClearCreateErrors()
+    {
+        _createNameError = null;
+        _createRequest.ClearError();
     }
 
     private async Task SaveEditorAsync()
     {
-        if (IsSubmitting || IsLoading || !IsEditorOpen)
+        if (IsSubmitting || _catalog.IsRunning || EditingCategoryId is not Guid categoryId)
         {
             return;
         }
 
         ClearEditorErrors();
-        IngredientCategoryNameValidationError? validationError =
-            IngredientCategoryFormValidator.ValidateName(EditorName);
-        if (validationError is not null)
+
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.RenameAsync(categoryId, EditorModel.ToApiRequest()),
+            _editorRequest,
+            Policies.Save);
+
+        if (!result.IsSuccess)
         {
-            EditorValidationMessages =
-            [
-                Localizer[validationError == IngredientCategoryNameValidationError.Required
-                    ? "NameRequired"
-                    : "NameTooLong"]
-            ];
+            if (result.Error?.Kind == ApiErrorKind.Validation)
+            {
+                SetEditorValidationErrors(result.Error);
+            }
             return;
         }
 
-        IsSubmitting = true;
-        try
+        CancelEditor();
+        await LoadCatalogAsync();
+    }
+
+    private async Task CreateCategoryAsync(IngredientCategoryFormModel model)
+    {
+        _createNameError = null;
+        if (IsSubmitting || _catalog.IsRunning)
         {
-            IngredientCategoriesApiError? error;
-            if (IsCreating)
+            return;
+        }
+
+        if (Catalog?.CanAdd != true)
+        {
+            _createRequest.SetError(Localizer["ActionForbidden"]);
+            return;
+        }
+
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.CreateAsync(model.ToApiRequest()),
+            _createRequest,
+            Policies.Save);
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Kind == ApiErrorKind.Validation)
             {
-                if (Catalog?.CanAdd != true)
+                string[] nameErrors = GetCategoryNameErrors(result.Error);
+                if (nameErrors.Length > 0)
                 {
-                    EditorErrorMessage = Localizer["ActionForbidden"];
-                    return;
+                    _createNameError = string.Join(Environment.NewLine, nameErrors);
                 }
-
-                error = await ApiClient.CreateAsync(EditorName);
-            }
-            else if (EditingCategoryId is Guid categoryId)
-            {
-                error = await ApiClient.RenameAsync(categoryId, EditorName);
-            }
-            else
-            {
-                return;
+                else
+                {
+                    _createRequest.SetError(Localizer["NameValidationFailed"]);
+                }
             }
 
-            if (error is not null)
-            {
-                SetEditorApiError(error);
-                return;
-            }
-
-            CancelEditor();
-            await LoadCatalogAsync();
+            return;
         }
-        finally
-        {
-            IsSubmitting = false;
-        }
+
+        model.Name = string.Empty;
+        _createForm?.ResetValidation();
+        await LoadCatalogAsync();
     }
 
-    private void SetEditorApiError(IngredientCategoriesApiError error)
+    private void SetEditorValidationErrors(ApiError error)
     {
-        switch (error.Kind)
-        {
-            case IngredientCategoriesApiErrorKind.Unauthorized:
-                EditorErrorMessage = Localizer["SignInRequired"];
-                break;
-            case IngredientCategoriesApiErrorKind.Forbidden:
-                EditorErrorMessage = Localizer["ActionForbidden"];
-                break;
-            case IngredientCategoriesApiErrorKind.NotFound:
-                EditorErrorMessage = Localizer["CategoryNotFound"];
-                break;
-            case IngredientCategoriesApiErrorKind.Validation:
-                SetEditorValidationErrors(error);
-                break;
-            case IngredientCategoriesApiErrorKind.Network:
-                EditorErrorMessage = Localizer["NetworkError"];
-                break;
-            default:
-                EditorErrorMessage = Localizer["UnexpectedError"];
-                break;
-        }
-    }
-
-    private void SetEditorValidationErrors(IngredientCategoriesApiError error)
-    {
-        string[] nameErrors = error.ValidationErrors?
-            .Where(entry => entry.Key.Equals("Name", StringComparison.OrdinalIgnoreCase))
-            .SelectMany(entry => entry.Value)
-            .Select(MapCategoryNameError)
-            .ToArray() ?? [];
+        string[] nameErrors = GetCategoryNameErrors(error);
         if (nameErrors.Length == 0)
         {
-            EditorErrorMessage = Localizer["NameValidationFailed"];
+            _editorRequest.SetError(Localizer["NameValidationFailed"]);
             return;
         }
 
         EditorValidationMessages = nameErrors;
+    }
+
+    private string[] GetCategoryNameErrors(ApiError error)
+    {
+        return error.ValidationErrors?
+            .Where(entry => entry.Key.Equals("Name", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(entry => entry.Value)
+            .Select(MapCategoryNameError)
+            .ToArray() ?? [];
     }
 
     private string MapCategoryNameError(string error)
@@ -470,147 +259,85 @@
 
     private async Task ToggleSortAsync()
     {
-        SortDirection = SortDirection == "asc" ? "desc" : "asc";
-        Page = 1;
+        Filter = Filter.ToggleOrder();
+        PageState = PageState.WithCurrentPage(1);
         await LoadCatalogAsync();
     }
 
-    private async Task GoToPreviousPageAsync()
+    private async Task ChangePageAsync(int page)
     {
-        if (Page > 1)
+        if (Catalog is not null &&
+            page >= 1 &&
+            page <= Math.Max(1, PageState.TotalPages) &&
+            page != PageState.CurrentPage)
         {
-            Page--;
-            await LoadCatalogAsync();
-        }
-    }
-
-    private async Task GoToNextPageAsync()
-    {
-        if (Catalog is not null && Page < Catalog.TotalPages)
-        {
-            Page++;
+            PageState = PageState.WithCurrentPage(page);
             await LoadCatalogAsync();
         }
     }
 
     private async Task LoadCatalogAsync()
     {
-        if (IsLoading)
+        if (_catalog.IsRunning)
         {
             return;
         }
 
-        IsLoading = true;
-        LoadErrorMessage = null;
-        try
+        for (int attempt = 0; attempt < 2; attempt++)
         {
-            for (int attempt = 0; attempt < 2; attempt++)
+            ApiResult<IngredientCategoriesCatalogViewModel> result = await Requests.LoadAsync(
+                () => ApiClient.GetCategoriesAsync(Filter, PageState),
+                _catalog,
+                Policies.Load);
+            if (!result.IsSuccess || result.Value is not { } catalog)
             {
-                IngredientCategoriesCatalogResult result = await ApiClient.GetCategoriesAsync(
-                    NameFilter,
-                    StatusFilter,
-                    Page,
-                    PageSize,
-                    SortDirection);
-                if (!result.IsSuccess)
-                {
-                    LoadErrorMessage = GetLoadErrorMessage(result.Error!);
-                    return;
-                }
-
-                IngredientCategoriesCatalog catalog = result.Catalog!;
-                if (Page > Math.Max(1, catalog.TotalPages))
-                {
-                    Page = Math.Max(1, catalog.TotalPages);
-                    continue;
-                }
-
-                Catalog = catalog;
                 return;
             }
 
-            LoadErrorMessage = Localizer["UnexpectedError"];
-        }
-        finally
-        {
-            IsLoading = false;
+            if (PageState.CurrentPage > Math.Max(1, catalog.PageState.TotalPages))
+            {
+                PageState = PageState.WithCurrentPage(Math.Max(1, catalog.PageState.TotalPages));
+                continue;
+            }
+
+            PageState = catalog.PageState;
+            return;
         }
     }
 
     private async Task ExecuteActionAsync(
-        IngredientCategoryCatalogItem category,
-        CategoryAction action)
+        Func<Task<ApiResult<bool>>> operation)
     {
-        if (IsSubmitting || IsLoading || IsEditorOpen)
+        if (IsSubmitting || _catalog.IsRunning || IsEditorOpen)
         {
             return;
         }
 
-        IsSubmitting = true;
-        ActionErrorMessage = null;
-        try
+        ApiResult<bool> result = await Requests.RunAsync(
+            operation,
+            _actionRequest,
+            Policies.Action);
+        if (result.IsSuccess)
         {
-            IngredientCategoriesApiError? error = action switch
-            {
-                CategoryAction.SoftDelete => await ApiClient.SoftDeleteAsync(category.Id),
-                CategoryAction.Restore => await ApiClient.RestoreAsync(category.Id),
-                CategoryAction.PermanentlyDelete => await ApiClient.PermanentlyDeleteAsync(category.Id),
-                _ => new IngredientCategoriesApiError(IngredientCategoriesApiErrorKind.Unexpected)
-            };
-
-            if (error is not null)
-            {
-                ActionErrorMessage = GetActionErrorMessage(error);
-                return;
-            }
-
             await LoadCatalogAsync();
         }
-        finally
-        {
-            IsSubmitting = false;
-        }
     }
 
-    private string GetLoadErrorMessage(IngredientCategoriesApiError error)
+    private Task SoftDeleteAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return error.Kind switch
-        {
-            IngredientCategoriesApiErrorKind.Unauthorized => Localizer["SignInRequired"],
-            IngredientCategoriesApiErrorKind.Forbidden => Localizer["CatalogForbidden"],
-            IngredientCategoriesApiErrorKind.Validation => Localizer["InvalidListQuery"],
-            IngredientCategoriesApiErrorKind.Network => Localizer["NetworkError"],
-            _ => Localizer["UnexpectedError"]
-        };
+        return ExecuteActionAsync(
+            () => ApiClient.SoftDeleteAsync(category.Id));
     }
 
-    private string GetActionErrorMessage(IngredientCategoriesApiError error)
+    private Task RestoreAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return error.Kind switch
-        {
-            IngredientCategoriesApiErrorKind.Unauthorized => Localizer["SignInRequired"],
-            IngredientCategoriesApiErrorKind.Forbidden => Localizer["ActionForbidden"],
-            IngredientCategoriesApiErrorKind.NotFound => Localizer["CategoryNotFound"],
-            IngredientCategoriesApiErrorKind.Validation when IsAssignedCategoryError(error) =>
-                Localizer["AssignedCategory"],
-            IngredientCategoriesApiErrorKind.Validation => Localizer["InvalidCategoryState"],
-            IngredientCategoriesApiErrorKind.Network => Localizer["NetworkError"],
-            _ => Localizer["UnexpectedError"]
-        };
+        return ExecuteActionAsync(
+            () => ApiClient.RestoreAsync(category.Id));
     }
 
-    private static bool IsAssignedCategoryError(IngredientCategoriesApiError error)
+    private Task PermanentlyDeleteAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return error.ValidationErrors?.Values
-                   .SelectMany(messages => messages)
-                   .Any(message => message.Contains("assigned to ingredients", StringComparison.OrdinalIgnoreCase))
-               == true;
-    }
-
-    private enum CategoryAction
-    {
-        SoftDelete,
-        Restore,
-        PermanentlyDelete
+        return ExecuteActionAsync(
+            () => ApiClient.PermanentlyDeleteAsync(category.Id));
     }
 }

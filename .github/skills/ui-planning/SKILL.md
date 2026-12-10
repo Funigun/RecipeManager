@@ -14,9 +14,11 @@ Turn a Story (and an approved contract, when one exists) into an ordered, implem
 3. Resolve the backend API to consume, in this order:
    1. `<Context>/<feature-slug>/<feature-slug>-contracts.md` beside the Story (must be `status: approved`).
    2. The OpenAPI document, when the project profile or solution provides one.
-   3. Endpoint files in the owning API project (for example, `RecipeManager.API/Features/<Domain>` or `RecipeManager.Identity.API/Features/<Domain>`), their DTOs, and relevant validators in Shared Contracts or the API project.
+   3. Endpoint files in the owning API project (for example, `RecipeManager.API/Features/<Domain>` or `RecipeManager.Identity.API/Features/<Domain>`), their DTOs, and API-owned validators to understand request constraints.
 4. If a required endpoint, field or link does not exist, record a `Backend gap` and stop planning the dependent tasks. Never invent an endpoint. Suggest running `backend-planning` or `contract-design` for it.
 5. Reuse existing components, services and pages; inspect the UI projects before planning new ones.
+6. Plan the view's component boundaries and model mapping responsibilities. Treat the view as the composition container and workflow orchestrator, not as a single component for all feature markup. Identify cohesive presentation components needed for areas such as filters/sorting, forms, responsive lists/tables, and dialogs. Keep API orchestration and workflow state in the slice root; child components receive data and callbacks. Put API-contract conversions on UI models, not as field-by-field mapping in views or clients. Do not omit a component boundary just to minimize planned files.
+7. Identify filter, paging, and workflow-state models in the plan. Keep filter models feature-specific unless their meaning and lifecycle are genuinely shared; preserve separate draft and applied state when the UI has an explicit Apply action. Reuse shared `PageState` for paged features and derive `TotalPages` from `TotalCount` and `PageSize`.
 
 ## Plan format
 
@@ -76,8 +78,11 @@ depends_on: [<repo-relative path to contract>]   # omit when there is no contrac
 - The file structure is a concrete implementation map, not a scaffold manifest: list every file expected to be created, modified, or deleted, once, with repository-relative paths and `[create]`, `[modify]`, or `[delete]` markers. Do not list unaffected files or generic folders as changes.
 - Use exact paths and component/resource/test names supported by the repository and the Story. Every planned file must appear in at least one task, and every task's file references must appear in the file structure. Do not invent file names or routes to fill gaps; record unresolved choices under Risks and open questions.
 - Every acceptance criterion of the target Story is covered by at least one task and test row. Report any that are not.
+- Plan cohesive presentation components explicitly in the file structure and tasks. A view should compose these components while owning workflow orchestration; do not plan one monolithic view for substantial feature markup. Avoid creating components for markup with no distinct presentation or responsibility.
+- Name the ownership and scope of filter and workflow-state models in the file structure. Do not plan generic shared state for feature-specific values or duplicate state that can be derived.
+- Place API response/request mapping methods on the relevant UI models and include those model files in the plan when mapping is needed; API clients handle transport and deserialization.
 - Inspect the existing UI test infrastructure. If there is no UI/component test harness, label the checks as manual browser verification instead of implying automated tests or inventing a test project.
-- Use shared validators from Shared Contracts; do not duplicate validation rules in the UI.
+- Plan UI-owned form validators where client-side feedback is useful. They may mirror API constraints, but must not reference or share API validator classes; the API remains authoritative.
 - Cover loading, empty, error and validation states for each screen.
 
 ## Finishing

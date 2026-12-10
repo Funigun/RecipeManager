@@ -107,8 +107,9 @@ public sealed class DeleteUnitTests : BaseIntegrationTest
             1m);
         DbContext.Units.Add(targetUnit);
         Unit gram = await DbContext.Units.SingleAsync(unit => unit.Name == "Gram", TestContext.Current.CancellationToken);
-        ShoppingListCategory category = ShoppingListCategory.Create($"Delete unit test {usage}", 1);
-        DbContext.ShoppingListCategories.Add(category);
+        ShoppingListCategory category = await DbContext.ShoppingListCategories.SingleAsync(
+            shoppingCategory => shoppingCategory.Name == "Test Shopping List Category",
+            TestContext.Current.CancellationToken);
 
         if (usage == "global-primary")
         {

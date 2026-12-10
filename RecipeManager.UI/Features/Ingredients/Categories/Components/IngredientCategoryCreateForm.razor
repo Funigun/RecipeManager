@@ -1,0 +1,94 @@
+@using RecipeManager.UI.Features.Ingredients.Categories.Models
+@inject IStringLocalizer<IngredientCategoriesView> Localizer
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["CreateHeading"]</MudText>
+    <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
+        <div class="d-flex flex-column flex-sm-row align-start gap-3">
+            <MudTextField T="string"
+                          Value="@Model.Name"
+                          ValueChanged="@SetNameAsync"
+                          For="@(() => Model.Name)"
+                          Label="@Localizer["CategoryName"]"
+                          MaxLength="100"
+                          Disabled="@IsDisabled"
+                          Error="@(!string.IsNullOrWhiteSpace(NameError))"
+                          ErrorText="@NameError"
+                          aria-label="@Localizer["CategoryName"]"
+                          Class="flex-grow-1" />
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Disabled="@IsDisabled"
+                       OnClick="SubmitAsync"
+                       aria-busy="@IsSubmitting">
+                @if (IsSubmitting)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                }
+                @Localizer["AddCategory"]
+            </MudButton>
+        </div>
+    </MudForm>
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Severity="Severity.Error" role="alert" Class="mt-3">@ErrorMessage</MudAlert>
+    }
+</MudPaper>
+
+@code {
+    private MudForm _form = null!;
+    private IngredientCategoryFormModelValidator _validator = null!;
+
+    [Parameter, EditorRequired]
+    public IngredientCategoryFormModel Model { get; set; } = null!;
+
+    [Parameter]
+    public bool CanAdd { get; set; }
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public string? NameError { get; set; }
+
+    [Parameter]
+    public EventCallback<IngredientCategoryFormModel> OnSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnNameChanged { get; set; }
+
+    private bool IsDisabled => !CanAdd || IsSubmitting;
+
+    protected override void OnInitialized()
+    {
+        _validator = new IngredientCategoryFormModelValidator(Localizer);
+    }
+
+    public void ResetValidation()
+    {
+        _form.ResetValidation();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (IsDisabled)
+        {
+            return;
+        }
+
+        await _form.Validate();
+        if (_form.IsValid)
+        {
+            await OnSubmit.InvokeAsync(Model);
+        }
+    }
+
+    private async Task SetNameAsync(string value)
+    {
+        Model.Name = value;
+        await OnNameChanged.InvokeAsync();
+    }
+}

@@ -1,0 +1,56 @@
+.rm-meal-category-table ::deep table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rm-meal-category-table ::deep th,
+.rm-meal-category-table ::deep td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--mud-palette-divider);
+    text-align: left;
+}
+
+.rm-meal-category-table ::deep .rm-meal-category-sort-button {
+    min-width: 0;
+    padding: 0;
+}
+
+@media (max-width: 640px) {
+    .rm-meal-category-table ::deep table,
+    .rm-meal-category-table ::deep tbody,
+    .rm-meal-category-table ::deep tr,
+    .rm-meal-category-table ::deep td {
+        display: block;
+        width: 100%;
+    }
+
+    .rm-meal-category-table ::deep thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .rm-meal-category-table ::deep tr {
+        margin-bottom: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 0.35rem;
+    }
+
+    .rm-meal-category-table ::deep td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 0;
+    }
+
+    .rm-meal-category-table ::deep td::before {
+        content: attr(data-label);
+        flex: 0 0 5.5rem;
+        font-weight: 600;
+    }
+}

@@ -1,0 +1,25 @@
+.category-toolbar {
+    display: grid;
+    gap: 1rem;
+}
+
+.category-filters {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(9rem, 1fr);
+    align-items: end;
+    gap: 1rem;
+}
+
+.category-filter-field {
+    min-width: 0;
+}
+
+.category-filter-field ::deep .mud-input-control {
+    width: 100%;
+}
+
+@media (max-width: 640px) {
+    .category-filters {
+        grid-template-columns: 1fr;
+    }
+}

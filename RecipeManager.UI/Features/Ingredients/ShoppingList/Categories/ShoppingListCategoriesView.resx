@@ -51,6 +51,24 @@
   <data name="CategoryName" xml:space="preserve">
     <value>Category name</value>
   </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="PositionLabel" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ToggleNameSort" xml:space="preserve">
+    <value>Toggle name sort direction</value>
+  </data>
+  <data name="TogglePositionSort" xml:space="preserve">
+    <value>Toggle position sort direction</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
   <data name="NameRequired" xml:space="preserve">
     <value>Enter a category name.</value>
   </data>

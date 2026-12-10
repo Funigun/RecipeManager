@@ -1,0 +1,38 @@
+@using RecipeManager.UI.Features.MealPlanner.Categories.Models
+@inject IStringLocalizer<MealCategoriesView> Localizer
+
+<div class="rm-meal-category-controls">
+    <MudTextField T="string"
+                  Value="@Model.Name"
+                  ValueChanged="@SetNameAsync"
+                  Label="@Localizer["FilterByName"]"
+                  InputType="InputType.Search"
+                  Variant="Variant.Outlined"
+                  Immediate="true"
+                  DebounceInterval="500"
+                  OnDebounceIntervalElapsed="@OnSearchDebouncedAsync"
+                  Disabled="@IsLoading"
+                  FullWidth="true" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MealCategoryFilterModel Model { get; set; } = null!;
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public EventCallback OnSearch { get; set; }
+
+    private Task SetNameAsync(string value)
+    {
+        Model.Name = value;
+        return Task.CompletedTask;
+    }
+
+    private Task OnSearchDebouncedAsync(string _)
+    {
+        return OnSearch.InvokeAsync();
+    }
+}

@@ -1,0 +1,27 @@
+@namespace RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Components
+@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
+
+<div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between gap-3">
+    <MudSelect T="string"
+               Value="@Status"
+               ValueChanged="@OnStatusChanged"
+               Label="@Localizer["Filter"]"
+               Variant="Variant.Outlined"
+               Disabled="@IsLoading"
+               Class="category-filter">
+        <MudSelectItem Value="@("All")">@Localizer["All"]</MudSelectItem>
+        <MudSelectItem Value="@("Active")">@Localizer["Active"]</MudSelectItem>
+        <MudSelectItem Value="@("Inactive")">@Localizer["Inactive"]</MudSelectItem>
+    </MudSelect>
+</div>
+
+@code {
+    [Parameter]
+    public string Status { get; set; } = "All";
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnStatusChanged { get; set; }
+}

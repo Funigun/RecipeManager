@@ -1,403 +1,138 @@
 @using RecipeManager.UI.Features.MealPlanner.Categories.Shared
 @using RecipeManager.UI.Features.MealPlanner.Categories.Components
+@using RecipeManager.UI.Features.MealPlanner.Categories.Models
 @inject MealCategoriesApiClient ApiClient
+@inject MealCategoryApiPolicies Policies
+@inject ApiRequestExecutor Requests
 @inject IStringLocalizer<MealCategoriesView> Localizer
-@implements IAsyncDisposable
 
 <section class="rm-meal-category-catalog" aria-labelledby="meal-category-catalog-heading">
-    <MudText Typo="Typo.h5" id="meal-category-catalog-heading">@Localizer["CatalogHeading"]</MudText>
+    <ApiLoadContent State="@_categories" OnRetry="@LoadCategoriesAsync" Context="catalog">
+        <MealCategoryFilters Model="@_filterModel"
+                             IsLoading="@_categories.IsRunning"
+                             OnSearch="ApplyFilterAsync" />
 
-    @if (!string.IsNullOrWhiteSpace(_loadError))
-    {
-        <MudAlert Severity="Severity.Error" role="alert">
-            @_loadError
-            <MudButton Color="Color.Inherit" Variant="Variant.Text" OnClick="LoadCategoriesAsync">
-                @Localizer["Retry"]
-            </MudButton>
-        </MudAlert>
-    }
-
-    @if (_isLoading && _catalog is null)
-    {
-        <div class="rm-meal-category-loading" aria-live="polite">
-            <MudProgressCircular Indeterminate="true" aria-label="@Localizer["Loading"]" />
-            <MudText>@Localizer["Loading"]</MudText>
-        </div>
-    }
-    else if (_catalog is not null)
-    {
-        @if (_isLoading)
+        @if (catalog.CanAdd)
         {
-            <MudProgressLinear Indeterminate="true" aria-label="@Localizer["Refreshing"]" />
+            <MealCategoryCreateForm @ref="_createForm"
+                                    Model="@_createModel"
+                                    IsSubmitting="@_createRequest.IsRunning"
+                                    ErrorMessage="@_createRequest.ErrorMessage"
+                                    NameError="@_createNameError"
+                                    OnSubmit="CreateCategoryAsync"
+                                    OnNameChanged="ClearCreateErrors" />
         }
 
-        <div class="rm-meal-category-controls">
-            <EditForm Model="@_filterModel" OnSubmit="ApplyFilterAsync">
-                <div class="rm-meal-category-filter">
-                    <MudTextField T="string"
-                                  @bind-Value="_filterName"
-                                  Label="@Localizer["FilterByName"]"
-                                  Immediate="true"
-                                  Disabled="@_isLoading" />
-                    <MudButton ButtonType="ButtonType.Submit"
-                               Variant="Variant.Outlined"
-                               StartIcon="@Icons.Material.Filled.Search"
-                               Disabled="@_isLoading">
-                        @Localizer["Filter"]
-                    </MudButton>
-                </div>
-            </EditForm>
-            <MudButton Variant="Variant.Outlined"
-                       StartIcon="@( _sortAscending ? Icons.Material.Filled.ArrowDownward : Icons.Material.Filled.ArrowUpward)"
-                       OnClick="ToggleSortAsync"
-                       Disabled="@_isLoading"
-                       aria-label="@Localizer["ToggleSort"]">
-                @(_sortAscending ? Localizer["SortAscending"] : Localizer["SortDescending"])
-            </MudButton>
-        </div>
+        <MealCategoryList Items="@catalog.Items"
+                          EmptyMessage="@(!string.IsNullOrWhiteSpace(_appliedFilter.Name)
+                              ? Localizer["NoMatches"].Value
+                              : Localizer["EmptyCatalog"].Value)"
+                          BusyCategoryId="@_busyCategoryId"
+                          IsCreating="@_createRequest.IsRunning"
+                          IsLoading="@_categories.IsRunning"
+                          Order="@_appliedFilter.Order"
+                          OnToggleSort="ToggleSortAsync"
+                          OnSoftDelete="SoftDeleteAsync"
+                          OnRestore="RestoreAsync"
+                          OnHardDelete="OpenDeleteDialog" />
+    </ApiLoadContent>
 
-        @if (_catalog.Actions.CanAdd)
-        {
-            <EditForm EditContext="@_createEditContext" OnSubmit="CreateCategoryAsync">
-                <div class="rm-meal-category-create">
-                    <MudTextField T="string"
-                                  @bind-Value="_createModel.Name"
-                                  For="@(() => _createModel.Name)"
-                                  Label="@Localizer["NewCategoryName"]"
-                                  Disabled="@_isCreating"
-                                  aria-label="@Localizer["NewCategoryName"]" />
-                    <ValidationMessage For="@(() => _createModel.Name)" class="rm-meal-category-validation" />
-                    <MudButton Color="Color.Primary"
-                               Variant="Variant.Filled"
-                               ButtonType="ButtonType.Submit"
-                               Disabled="@_isCreating"
-                               aria-busy="@_isCreating">
-                        @if (_isCreating)
-                        {
-                            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
-                        }
-                        @Localizer["AddCategory"]
-                    </MudButton>
-                </div>
-            </EditForm>
-            @if (!string.IsNullOrWhiteSpace(_createError))
-            {
-                <MudAlert Severity="Severity.Error" role="alert">@_createError</MudAlert>
-            }
-        }
-
-        @if (!string.IsNullOrWhiteSpace(_actionError))
-        {
-            <MudAlert Severity="Severity.Error" role="alert">@_actionError</MudAlert>
-        }
-
-        @if (_catalog.Items.Count == 0)
-        {
-            <MudPaper Class="rm-meal-category-empty" Elevation="0">
-                <MudText>
-                    @(!string.IsNullOrWhiteSpace(_appliedFilter)
-                        ? Localizer["NoMatches"]
-                        : Localizer["EmptyCatalog"])
-                </MudText>
-            </MudPaper>
-        }
-        else
-        {
-            <div class="rm-meal-category-table">
-                <MudTable Items="@_catalog.Items" Hover="true" Dense="true" Elevation="0">
-                    <HeaderContent>
-                        <MudTh>@Localizer["CategoryName"]</MudTh>
-                        <MudTh>@Localizer["Status"]</MudTh>
-                        <MudTh>@Localizer["Usage"]</MudTh>
-                        <MudTh>@Localizer["Actions"]</MudTh>
-                    </HeaderContent>
-                    <RowTemplate Context="item">
-                        <MudTd DataLabel="@Localizer["CategoryName"]">@item.Name</MudTd>
-                        <MudTd DataLabel="@Localizer["Status"]">
-                            <MudChip T="string" Size="Size.Small" Color="@(IsActive(item) ? Color.Success : Color.Default)">
-                                @(IsActive(item) ? Localizer["Active"] : Localizer["SoftDeleted"])
-                            </MudChip>
-                        </MudTd>
-                        <MudTd DataLabel="@Localizer["Usage"]">
-                            @(item.IsInUse ? Localizer["InUse"] : Localizer["NotInUse"])
-                        </MudTd>
-                        <MudTd DataLabel="@Localizer["Actions"]">
-                            <MealCategoryActionButtons Item="@item"
-                                                       Disabled="@(_busyCategoryId.HasValue || _isCreating)"
-                                                       OnSoftDelete="SoftDeleteAsync"
-                                                       OnRestore="RestoreAsync"
-                                                       OnHardDelete="OpenDeleteDialog" />
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </div>
-
-            <div class="rm-meal-category-cards">
-                @foreach (MealCategoryItem item in _catalog.Items)
-                {
-                    <MudPaper Class="rm-meal-category-card" Elevation="1" @key="item.Id">
-                        <div class="rm-meal-category-card-heading">
-                            <MudText Typo="Typo.subtitle1">@item.Name</MudText>
-                            <MudChip T="string" Size="Size.Small" Color="@(IsActive(item) ? Color.Success : Color.Default)">
-                                @(IsActive(item) ? Localizer["Active"] : Localizer["SoftDeleted"])
-                            </MudChip>
-                        </div>
-                        <MudText Typo="Typo.body2">
-                            @Localizer["Usage"]: @(item.IsInUse ? Localizer["InUse"] : Localizer["NotInUse"])
-                        </MudText>
-                        <div class="rm-meal-category-card-actions">
-                            <MealCategoryActionButtons Item="@item"
-                                                       Disabled="@(_busyCategoryId.HasValue || _isCreating)"
-                                                       OnSoftDelete="SoftDeleteAsync"
-                                                       OnRestore="RestoreAsync"
-                                                       OnHardDelete="OpenDeleteDialog" />
-                        </div>
-                    </MudPaper>
-                }
-            </div>
-        }
-    }
-
-    <MealCategoryActionDialog IsOpen="@(_hardDeleteCandidate is not null)"
-                              Item="@_hardDeleteCandidate"
-                              IsBusy="@(_busyCategoryId == _hardDeleteCandidate?.Id)"
-                              ErrorMessage="@_dialogError"
+    <MealCategoryActionDialog IsOpen="@(_hardDeleteCandidate is not null)" Item="@_hardDeleteCandidate" 
+                              IsBusy="@(_busyCategoryId == _hardDeleteCandidate?.Id)" 
+                              ErrorMessage="@_hardDeleteRequest.ErrorMessage"
                               OnConfirm="HardDeleteAsync"
                               OnCancel="CloseDeleteDialog" />
 </section>
 
-<style>
-    .rm-meal-category-catalog {
-        display: grid;
-        gap: 1rem;
-    }
-
-    .rm-meal-category-controls,
-    .rm-meal-category-filter,
-    .rm-meal-category-create {
-        display: flex;
-        align-items: end;
-        gap: 1rem;
-    }
-
-    .rm-meal-category-filter {
-        flex: 1;
-    }
-
-    .rm-meal-category-filter .mud-input-control {
-        flex: 1;
-    }
-
-    .rm-meal-category-create .mud-input-control {
-        flex: 1;
-        max-width: 32rem;
-    }
-
-    .rm-meal-category-validation {
-        color: var(--mud-palette-error);
-    }
-
-    .rm-meal-category-loading,
-    .rm-meal-category-empty {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        padding: 2rem;
-    }
-
-    .rm-meal-category-cards {
-        display: none;
-    }
-
-    .rm-meal-category-card {
-        display: grid;
-        gap: 0.75rem;
-        padding: 1rem;
-    }
-
-    .rm-meal-category-card-heading,
-    .rm-meal-category-card-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
-
-    @@media (max-width: 600px) {
-        .rm-meal-category-controls,
-        .rm-meal-category-filter,
-        .rm-meal-category-create {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        .rm-meal-category-table {
-            display: none;
-        }
-
-        .rm-meal-category-cards {
-            display: grid;
-            gap: 0.75rem;
-        }
-    }
-</style>
-
 @code {
     private readonly CreateMealCategoryFormModel _createModel = new();
-    private readonly FilterMealCategoriesFormModel _filterModel = new();
-    private EditContext _createEditContext = null!;
-    private ValidationMessageStore _createValidationMessages = null!;
-    private MealCategoryCatalog? _catalog;
-    private MealCategoryItem? _hardDeleteCandidate;
-    private string _filterName = string.Empty;
-    private string _appliedFilter = string.Empty;
-    private string? _loadError;
-    private string? _createError;
-    private string? _actionError;
-    private string? _dialogError;
+    private readonly ApiLoadState<MealCategoryCatalogViewModel> _categories = new();
+    private readonly ApiRequestState _createRequest = new();
+    private readonly ApiRequestState _hardDeleteRequest = new();
+    private MealCategoryFilterModel _filterModel = new();
+    private MealCategoryFilterModel _appliedFilter = new();
+    private MealCategoryCreateForm? _createForm;
+    private MealCategoryItemViewModel? _hardDeleteCandidate;
+    private string? _createNameError;
     private Guid? _busyCategoryId;
-    private bool _sortAscending = true;
-    private bool _isLoading;
-    private bool _isCreating;
-
-    protected override void OnInitialized()
-    {
-        _createEditContext = new EditContext(_createModel);
-        _createValidationMessages = new ValidationMessageStore(_createEditContext);
-        _createEditContext.OnFieldChanged += OnCreateFieldChanged;
-    }
 
     protected override Task OnInitializedAsync()
     {
         return LoadCategoriesAsync();
     }
 
-    public ValueTask DisposeAsync()
+    private Task LoadCategoriesAsync()
     {
-        _createEditContext.OnFieldChanged -= OnCreateFieldChanged;
-        return ValueTask.CompletedTask;
-    }
-
-    private async Task LoadCategoriesAsync()
-    {
-        _isLoading = true;
-        _loadError = null;
-        try
-        {
-            MealCategoryApiResult<MealCategoryCatalog> result = await ApiClient.GetAsync(
-                _appliedFilter,
-                _sortAscending ? "asc" : "desc");
-            if (result.IsSuccess && result.Value is not null)
-            {
-                _catalog = result.Value;
-            }
-            else
-            {
-                _loadError = GetErrorMessage(result.Error, isHardDelete: false);
-            }
-        }
-        finally
-        {
-            _isLoading = false;
-        }
+        return Requests.LoadAsync(
+            () => ApiClient.GetAsync(_appliedFilter),
+            _categories,
+            Policies.Load);
     }
 
     private async Task ApplyFilterAsync()
     {
-        _appliedFilter = _filterName.Trim();
+        _appliedFilter = _filterModel.ToAppliedFilter();
         await LoadCategoriesAsync();
     }
 
     private async Task ToggleSortAsync()
     {
-        _sortAscending = !_sortAscending;
+        _appliedFilter = _appliedFilter.ToggleOrder();
+        _filterModel = _filterModel with { Order = _appliedFilter.Order };
         await LoadCategoriesAsync();
     }
 
-    private async Task CreateCategoryAsync()
+    private async Task CreateCategoryAsync(CreateMealCategoryFormModel model)
     {
-        _createValidationMessages.Clear();
-        _createError = null;
-        _createEditContext.NotifyValidationStateChanged();
-        _isCreating = true;
-        try
+        _createNameError = null;
+        ApiResult<MealCategoryItemViewModel> result = await Requests.RunAsync(
+            () => ApiClient.CreateAsync(model.ToApiRequest()),
+            _createRequest,
+            Policies.Create);
+        if (!result.IsSuccess)
         {
-            MealCategoryApiResult<MealCategoryItem> result = await ApiClient.CreateAsync(_createModel.Name);
-            if (!result.IsSuccess)
+            if (result.ValidationErrorsFor(nameof(_createModel.Name)).Count > 0)
             {
-                if (result.Error == MealCategoryApiError.Validation &&
-                    result.ValidationErrors?.Any(pair =>
-                        pair.Key.Equals(nameof(_createModel.Name), StringComparison.OrdinalIgnoreCase) &&
-                        pair.Value.Length > 0) == true)
-                {
-                    _createValidationMessages.Add(
-                        _createEditContext.Field(nameof(_createModel.Name)),
-                        Localizer["NameRejected"]);
-                    _createEditContext.NotifyValidationStateChanged();
-                }
-                else
-                {
-                    _createError = GetErrorMessage(result.Error, isHardDelete: false);
-                }
-
-                return;
+                _createNameError = Localizer["NameRejected"];
             }
 
-            _createModel.Name = string.Empty;
-            _createEditContext.NotifyFieldChanged(_createEditContext.Field(nameof(_createModel.Name)));
-            await LoadCategoriesAsync();
+            return;
         }
-        finally
-        {
-            _isCreating = false;
-        }
+
+        model.Name = string.Empty;
+        _createForm?.ResetValidation();
+        await LoadCategoriesAsync();
     }
 
-    private async Task SoftDeleteAsync(MealCategoryItem item)
+    private async Task SoftDeleteAsync(MealCategoryItemViewModel item)
     {
-        _actionError = null;
         await RunItemActionAsync(item, () => ApiClient.SoftDeleteAsync(item.Id));
     }
 
-    private async Task RestoreAsync(MealCategoryItem item)
+    private async Task RestoreAsync(MealCategoryItemViewModel item)
     {
-        _actionError = null;
         await RunItemActionAsync(item, () => ApiClient.RestoreAsync(item.Id));
     }
 
     private async Task RunItemActionAsync(
-        MealCategoryItem item,
-        Func<Task<MealCategoryApiResult<MealCategoryItem>>> operation)
+        MealCategoryItemViewModel item,
+        Func<Task<ApiResult<MealCategoryItemViewModel>>> operation)
     {
         _busyCategoryId = item.Id;
-        try
+        ApiResult<MealCategoryItemViewModel> result = await Requests.RunAsync(
+            operation,
+            Policies.ChangeState);
+        _busyCategoryId = null;
+        if (result.IsSuccess || Policies.ChangeState.ShouldRefresh(result))
         {
-            MealCategoryApiResult<MealCategoryItem> result = await operation();
-            if (result.IsSuccess)
-            {
-                await LoadCategoriesAsync();
-            }
-            else
-            {
-                _actionError = GetErrorMessage(result.Error, isHardDelete: false);
-                if (result.Error is MealCategoryApiError.Conflict or MealCategoryApiError.NotFound)
-                {
-                    await LoadCategoriesAsync();
-                }
-            }
-        }
-        finally
-        {
-            _busyCategoryId = null;
+            await LoadCategoriesAsync();
         }
     }
 
-    private void OpenDeleteDialog(MealCategoryItem item)
+    private void OpenDeleteDialog(MealCategoryItemViewModel item)
     {
         _hardDeleteCandidate = item;
-        _dialogError = null;
+        _hardDeleteRequest.ClearError();
     }
 
     private void CloseDeleteDialog()
@@ -405,7 +140,7 @@
         if (!_busyCategoryId.HasValue)
         {
             _hardDeleteCandidate = null;
-            _dialogError = null;
+            _hardDeleteRequest.ClearError();
         }
     }
 
@@ -417,71 +152,34 @@
         }
 
         _busyCategoryId = item.Id;
-        _dialogError = null;
-        try
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.HardDeleteAsync(item.Id),
+            _hardDeleteRequest,
+            Policies.HardDelete);
+        _busyCategoryId = null;
+
+        bool shouldRefresh = Policies.HardDelete.ShouldRefresh(result);
+        if (shouldRefresh)
         {
-            MealCategoryApiResult<bool> result = await ApiClient.HardDeleteAsync(item.Id);
-            if (result.IsSuccess)
-            {
-                _hardDeleteCandidate = null;
-                await LoadCategoriesAsync();
-            }
-            else
-            {
-                _dialogError = GetErrorMessage(result.Error, isHardDelete: true);
-                if (result.Error == MealCategoryApiError.Conflict)
-                {
-                    await LoadCategoriesAsync();
-                    _hardDeleteCandidate = _catalog?.Items.FirstOrDefault(category => category.Id == item.Id) ?? item;
-                }
-                else if (result.Error == MealCategoryApiError.NotFound)
-                {
-                    await LoadCategoriesAsync();
-                    _hardDeleteCandidate = null;
-                    _actionError = GetErrorMessage(result.Error, isHardDelete: true);
-                }
-            }
+            await LoadCategoriesAsync();
         }
-        finally
+
+        if (result.IsSuccess || Policies.HardDelete.ShouldClose(result))
         {
-            _busyCategoryId = null;
+            _hardDeleteCandidate = null;
+            return;
+        }
+
+        if (shouldRefresh)
+        {
+            _hardDeleteCandidate = _categories.Value?.Items.FirstOrDefault(
+                category => category.Id == item.Id) ?? item;
         }
     }
 
-    private string GetErrorMessage(MealCategoryApiError error, bool isHardDelete)
+    private void ClearCreateErrors()
     {
-        return error switch
-        {
-            MealCategoryApiError.Validation => Localizer["RequestValidationFailed"],
-            MealCategoryApiError.Unauthorized => Localizer["SessionExpired"],
-            MealCategoryApiError.Forbidden => Localizer["AdminAccessRequired"],
-            MealCategoryApiError.NotFound => Localizer["CategoryNotFound"],
-            MealCategoryApiError.Conflict when isHardDelete => Localizer["CategoryInUse"],
-            MealCategoryApiError.Conflict => Localizer["CategoryStateChanged"],
-            MealCategoryApiError.RequestFailed => Localizer["RequestFailed"],
-            _ => Localizer["UnexpectedError"]
-        };
-    }
-
-    private void OnCreateFieldChanged(object? sender, FieldChangedEventArgs eventArgs)
-    {
-        _createValidationMessages.Clear(eventArgs.FieldIdentifier);
-        _createEditContext.NotifyValidationStateChanged();
-        _createError = null;
-    }
-
-    private static bool IsActive(MealCategoryItem item)
-    {
-        return item.Status.Equals("Active", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private sealed class CreateMealCategoryFormModel
-    {
-        public string Name { get; set; } = string.Empty;
-    }
-
-    private sealed class FilterMealCategoriesFormModel
-    {
-        public string Name { get; set; } = string.Empty;
+        _createRequest.ClearError();
+        _createNameError = null;
     }
 }

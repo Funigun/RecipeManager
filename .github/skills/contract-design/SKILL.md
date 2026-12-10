@@ -11,7 +11,7 @@ Settle the backend/UI contract before either side is planned. The output is the 
 
 1. Read the target Story and every Story in its `depends_on`. Read related Stories in the same ProductBacklog context when the Story is silent about a detail the contract needs.
 2. Read the affected aggregates in the domain document named by the Story's owning PRD, plus existing endpoints under `RecipeManager.API/Features/<Domain>` and DTOs in API Shared. Reuse existing endpoints and DTOs when they fit.
-3. Read existing validators in the Shared Contracts project; request validation lives there and is shared by backend and UI.
+3. Read existing request validators in the owning API project to establish server-side validation rules. The UI owns its form validators separately; do not design a shared validator class or project dependency between the API and UI.
 4. Record every fact taken from a Story other than the target one as a cross-story source (see Provenance).
 
 ## Contract content
@@ -36,8 +36,8 @@ story: <repo-relative path of target Story>
 ## DTOs
 <field, type, nullability, validation rule per DTO>
 
-## Validators (Shared Contracts)
-<validators to add or change, with rules>
+## Request validation
+<API-owned request validators to add or change, with rules. The UI may mirror these rules in UI-owned FluentValidation validators for client-side feedback; the API remains authoritative.>
 
 ## Action DTOs
 <collection-level and item-level action DTOs returned by each response, including each boolean field and the condition that makes it true>

@@ -1,0 +1,63 @@
+.shopping-category-table-wrap ::deep table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.shopping-category-table-wrap ::deep th,
+.shopping-category-table-wrap ::deep td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--mud-palette-divider);
+    text-align: left;
+}
+
+.shopping-category-table-wrap ::deep .shopping-category-sort-button {
+    min-width: 0;
+    padding: 0;
+}
+
+.shopping-category-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+@media (max-width: 640px) {
+    .shopping-category-table-wrap ::deep table,
+    .shopping-category-table-wrap ::deep tbody,
+    .shopping-category-table-wrap ::deep tr,
+    .shopping-category-table-wrap ::deep td {
+        display: block;
+        width: 100%;
+    }
+
+    .shopping-category-table-wrap ::deep thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .shopping-category-table-wrap ::deep tr {
+        margin-bottom: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 0.35rem;
+    }
+
+    .shopping-category-table-wrap ::deep td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 0;
+    }
+
+    .shopping-category-table-wrap ::deep td::before {
+        content: attr(data-label);
+        flex: 0 0 5.5rem;
+        font-weight: 600;
+    }
+}
