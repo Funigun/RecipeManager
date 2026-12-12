@@ -91,8 +91,6 @@ public sealed class RecipeDomainValidator : IDomainModelValidator<Recipe>
         }
 
         if (entity.Ingredients.Any(ingredient =>
-            entity.PreparedGlobalIngredients.Any(prepared =>
-                ingredient.GlobalIngredient is not null && prepared.Id == ingredient.GlobalIngredient.Id) ||
             entity.PreparedPrivateIngredients.Any(prepared =>
                 ingredient.PrivateIngredient is not null && prepared.Id == ingredient.PrivateIngredient.Id)))
         {
@@ -102,12 +100,6 @@ public sealed class RecipeDomainValidator : IDomainModelValidator<Recipe>
         if (entity.OutputAmount.Unit.Group != entity.Nutrition.BasisUnit.Group)
         {
             throw new DomainValidationException("Recipe nutrition basis unit must be convertible to the output unit.");
-        }
-
-        if (entity.PreparedGlobalIngredients.Any(ingredient =>
-            !IsConvertibleToPrimaryUnit(entity.OutputAmount.Unit, ingredient.PrimaryUnit, ingredient)))
-        {
-            throw new DomainValidationException("Recipe output unit must be convertible to each prepared global ingredient's primary unit.");
         }
 
         if (entity.PreparedPrivateIngredients.Any(ingredient =>

@@ -12,9 +12,9 @@ public sealed class GlobalIngredientDomainValidator : IDomainModelValidator<Glob
             throw new DomainValidationException("Global ingredient name is required and must not exceed 100 characters.");
         }
 
-        if (entity.PreparationRecipe is null && entity.ShoppingListCategory is null)
+        if (entity.ShoppingListCategory is null)
         {
-            throw new DomainValidationException("An ingredient without a preparation recipe requires a shopping-list category.");
+            throw new DomainValidationException("A global ingredient requires a shopping-list category.");
         }
 
         if (entity.Conversions.Any(conversion =>

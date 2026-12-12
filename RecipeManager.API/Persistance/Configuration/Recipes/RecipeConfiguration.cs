@@ -168,9 +168,6 @@ public sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         builder.Navigation(recipe => recipe.Categories)
                .HasField("_categories")
                .UsePropertyAccessMode(PropertyAccessMode.Field);
-        builder.Navigation(recipe => recipe.PreparedGlobalIngredients)
-               .HasField("_preparedGlobalIngredients")
-               .UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Navigation(recipe => recipe.PreparedPrivateIngredients)
                .HasField("_preparedPrivateIngredients")
                .UsePropertyAccessMode(PropertyAccessMode.Field);

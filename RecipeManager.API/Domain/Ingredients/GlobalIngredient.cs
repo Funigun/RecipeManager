@@ -1,5 +1,4 @@
 using RecipeManager.Api.Domain.Common.Abstractions;
-using RecipeManager.Api.Domain.Recipes;
 using RecipeManager.Api.Domain.Units;
 
 namespace RecipeManager.Api.Domain.Ingredients;
@@ -19,8 +18,6 @@ public sealed class GlobalIngredient : AuditableEntity, IEntity<GlobalIngredient
 
     public ShoppingListCategory? ShoppingListCategory { get; set; }
 
-    public Recipe? PreparationRecipe { get; set; }
-
     public IReadOnlyList<IngredientCategory> Categories => _categories;
 
     public IReadOnlyList<GlobalIngredientConversion> Conversions => _conversions;
@@ -29,14 +26,13 @@ public sealed class GlobalIngredient : AuditableEntity, IEntity<GlobalIngredient
     {
     }
 
-    public static GlobalIngredient Create(string name, Unit primaryUnit, ShoppingListCategory? shoppingListCategory, Recipe? preparationRecipe = null)
+    public static GlobalIngredient Create(string name, Unit primaryUnit, ShoppingListCategory? shoppingListCategory)
     {
         return new()
         {
             Name = name,
             PrimaryUnit = primaryUnit,
             ShoppingListCategory = shoppingListCategory,
-            PreparationRecipe = preparationRecipe,
             Status = IngredientStatus.Active
         };
     }

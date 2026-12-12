@@ -6,7 +6,7 @@ source: decisions.md
 # Shopping Lists
 
 ## Summary
-Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Shopping-list categories come from an admin-maintained global catalog with an admin-defined default order. Users may sort the current generated view without persisting a preference. Expand preparation ingredients, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
+Generate shopping lists on demand from planned Dishes or directly selected Recipes. Use the selected preparation Recipe for a planned Dish when present; otherwise list the Dish under a system-managed category. Shopping-list categories come from an admin-maintained global catalog with an admin-defined default order. Users may sort the current generated view without persisting a preference. Expand private ingredients with preparation recipes, normalize quantities when applicable conversions exist, retain unconverted amounts separately, and explain how totals were calculated.
 
 ## Users and permissions
 See the shared roles and permissions in the [domain redesign overview](../overview.md#users-and-permissions).
@@ -17,7 +17,7 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 
 - **R-04 — Shopping-list categories** *(Entities: Ingredient, shopping-list category; Source: D-04, D-25)*
   - Shopping-list categories come from an admin-maintained global catalog.
-  - An ingredient without a preparation recipe must have an assigned shopping-list category.
+  - Every Global Ingredient must have an assigned shopping-list category; a Private Ingredient without a preparation recipe must have one.
   - Admins define the default category positions.
   - Users may choose default, alphabetical, or item-count ordering for the current generated view; the choice is not persisted.
   - Users cannot create custom shopping-list categories.
@@ -32,9 +32,9 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 
 ### Shopping-list generation
 
-- **R-17 — Prepared-ingredient shopping behavior** *(Entities: Ingredient, preparation recipe, shopping list; Source: D-17)*
-  - Shopping lists expand ingredients that have preparation recipes into those recipes' ingredients.
-  - Ingredients without preparation recipes remain shopping-list items and require a shopping-list category (R-04).
+- **R-17 — Prepared-ingredient shopping behavior** *(Entities: Private Ingredient, preparation recipe, shopping list; Source: D-17)*
+  - Shopping lists expand Private Ingredients that have preparation recipes into those recipes' ingredients.
+  - Global Ingredients and Private Ingredients without preparation recipes remain shopping-list items and require a shopping-list category (R-04).
 - **R-18 — Plan-based shopping quantities** *(Entities: Meal-plan entry, Dish, Recipe, shopping list; Source: D-16, D-18)*
   - Each Dish entry in a day represents one serving.
   - For a planned Dish with a selected Recipe, a plan-based shopping list uses that Recipe's ingredients and scales saved quantities to planned servings divided by the Recipe's saved serving count.
@@ -43,7 +43,7 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
 - **R-20 — Shopping-list conversion explanation** *(Entities: Ingredient, unit conversion, shopping list; Source: D-20; assumption)*
   - Shopping-list amounts normalize to a global ingredient's primary unit when an applicable conversion is available.
   - The list includes supporting information explaining conversions used; its detailed presentation is deferred.
-- **R-30 — Preparation-recipe scaling** *(Entities: Ingredient, preparation recipe, recipe; Source: D-29)*
+- **R-30 — Preparation-recipe scaling** *(Entities: Private Ingredient, preparation recipe, recipe; Source: D-29)*
   - A preparation recipe's saved ingredient amounts scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount.
   - Serving count does not determine this physical output conversion.
 - **R-31 — Shopping-list persistence** *(Entities: Shopping list; Source: D-28)*
@@ -86,10 +86,10 @@ As a user, I want a shopping list from a directly selected recipe so that it use
 **Related domain rules:** R-19
 
 ### US-13 — Expand prepared ingredients in shopping lists
-As a user, I want ingredients with preparation recipes expanded into their component ingredients so that a shopping list reflects what must be prepared.
+As a user, I want private ingredients with preparation recipes expanded into their component ingredients so that a shopping list reflects what must be prepared.
 
 **Acceptance criteria**
-- **AC-20:** Given an ingredient has a preparation recipe, when it is included in a shopping list, then it is expanded into that recipe's ingredients with saved amounts scaled by the required prepared-ingredient amount divided by the preparation recipe's total output amount; an ingredient without a preparation recipe appears as a shopping-list item and requires a shopping-list category.
+- **AC-20:** Given a private ingredient has a preparation recipe, when it is included in a shopping list, then it is expanded into that recipe's ingredients with saved amounts scaled by the required prepared-ingredient amount divided by the preparation recipe's total output amount; a global ingredient or a private ingredient without a preparation recipe appears as a shopping-list item and requires a shopping-list category.
 
 **Related domain rules:** R-17, R-30, R-04
 

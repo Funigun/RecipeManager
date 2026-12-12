@@ -16,7 +16,7 @@ namespace RecipeManager.Unit.Tests.CoreApi.Domain;
 public sealed class TargetDomainInvariantTests
 {
     [Fact]
-    public void Ingredient_Without_Preparation_Requires_Shopping_List_Category()
+    public void Global_Ingredient_Requires_Shopping_List_Category()
     {
         GlobalIngredient ingredient = GlobalIngredient.Create(
             "Flour",

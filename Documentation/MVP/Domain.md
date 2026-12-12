@@ -74,15 +74,14 @@ A shared catalog ingredient maintained by admins.
 ##### Relationships
 
 - Has zero or more ingredient classification categories.
-- May have one shopping-list category.
-- May be produced by one preparation recipe.
+- Has one shopping-list category.
 - Contains zero or more Global Ingredient Conversions.
 - May be referenced by recipe ingredient entries.
 
 ##### Rules
 
 - Admins maintain the global ingredient catalog.
-- If it has no preparation recipe, it must have a shopping-list category from the global catalog maintained by admins.
+- It must have a shopping-list category from the global catalog maintained by admins.
 - Ingredient classification categories and shopping-list categories are separate.
 - Ingredient data has no package information or ingredient-level nutrition.
 - If recipe ingredient entries reference it, it must be archived rather than deleted. Existing entries remain valid, archived ingredients cannot be added to new entries, and permanent deletion is allowed once no entries reference it.
@@ -133,7 +132,7 @@ An ingredient owned by one user for their private catalog.
 - References one owning User aggregate.
 - May have zero or more ingredient classification categories.
 - May have one shopping-list category.
-- May be produced by one Recipe aggregate.
+- May be produced by one Recipe aggregate owned by the same User.
 - May be referenced by Recipe Ingredient entities.
 
 ##### Rules
@@ -195,7 +194,7 @@ A global category used to group ingredients on shopping lists.
 ##### Rules
 
 - Shopping-list categories are maintained by admins; users cannot create custom categories.
-- An ingredient without a preparation recipe must have a shopping-list category.
+- Every Global Ingredient and every Private Ingredient without a preparation recipe must have a shopping-list category.
 - Admin-defined position is the default category order.
 - Administrators can create, reorder, soft-delete, restore, and permanently delete categories.
 - Soft deletion is allowed even while Global or Private Ingredients reference the category. It changes the category to `Inactive`, excludes it from new assignment choices, and moves it to the end of the inactive group while all positions remain unique.
@@ -258,7 +257,7 @@ A user-owned recipe with instructions and ingredient amounts, a stated serving y
 - Contains zero or more Recipe Ingredient entities and Recipe Sections.
 - References Recipe Category aggregates.
 - A Recipe Section contains ordered Recipe Steps.
-- May be referenced as the preparation recipe by an Ingredient aggregate.
+- May be referenced as the preparation recipe by a Private Ingredient owned by the same User.
 - May be associated with at most one Dish as one of that Dish's alternative preparations.
 
 ##### Rules
@@ -267,7 +266,7 @@ A user-owned recipe with instructions and ingredient amounts, a stated serving y
 - `OutputAmount` is the physical amount produced by the saved ingredients for all `NumberOfServings`; one serving therefore represents `OutputAmount / NumberOfServings`.
 - Recipe nutrition is mandatory and complete.
 - Preparation-recipe quantities scale by required ingredient amount divided by the preparation recipe's output amount.
-- When a Recipe is associated with an Ingredient as its preparation recipe, `OutputAmount.Unit` must be convertible to the Ingredient's primary unit.
+- When a Recipe is associated with a Private Ingredient as its preparation recipe, `OutputAmount.Unit` must be convertible to the ingredient's primary unit.
 - Recipe visibility, sharing, permissions, and independent copies are not part of this model.
 
 #### Recipe Ingredient (Child Entity)
@@ -574,7 +573,7 @@ A shopping list is a derived result generated on demand; it is not a persisted a
 - A planned Dish with a selected Recipe contributes that Recipe's ingredients, scaled by planned servings divided by the Recipe's saved serving count. Each Dish entry represents one serving.
 - If no Recipe is selected for a planned Dish, list the Dish under a dedicated "Dishes" category. This category is a fixed, code-defined constant rather than an admin-managed catalog entry, and it is not shown on the admin shopping-list category UI.
 - A list generated from directly selected Recipes uses their saved ingredient amounts without scaling.
-- An ingredient with a preparation recipe is expanded into that recipe's ingredients. The amounts scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount; expansion may continue through nested preparation recipes.
+- A Private Ingredient with a preparation recipe is expanded into that recipe's ingredients. The amounts scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount; expansion may continue through nested preparation recipes.
 - When an applicable conversion is available, amounts normalize to the global ingredient's primary unit and the result includes information about the conversions used.
 - When no applicable conversion is available, the original amount and unit are retained, the amount is marked unconverted, and it is not combined with amounts in other units.
 
@@ -586,7 +585,7 @@ The identity account model and its email/password lifecycle are defined by the a
 
 Aggregate members reference other aggregate roots by identity; they do not contain those aggregates.
 
-- Global and Private Ingredients reference Units, ingredient classification categories, and shopping-list categories. Private Ingredients may also reference a Global Ingredient; a preparation recipe is a Recipe reference.
+- Global and Private Ingredients reference Units, ingredient classification categories, and shopping-list categories. Private Ingredients may also reference a Global Ingredient and an owner-matched Recipe as a preparation recipe. Global Ingredients do not reference Recipes.
 - Shopping-list categories have admin-defined display positions and support non-persisted user view ordering. The "Dishes" category is a code-defined constant outside the managed catalog.
 - Recipe Ingredients reference a Global or Private Ingredient and a Unit. Recipes reference their owner and Recipe Categories.
 - Cookbook Categories reference Recipes.

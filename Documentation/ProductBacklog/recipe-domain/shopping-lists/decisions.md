@@ -10,7 +10,7 @@ topic: Domain redesign — Shopping lists
 
 - <u>D-04 — Shopping-list categories (User)</u>
 
-  **Decision:** Use a global shopping-list category catalog. An ingredient without a preparation recipe must have an assigned category. Admins define the default category positions. Users cannot create custom categories, but may order the current generated view by admin default, alphabetically, or by the number of items in each category. This view choice is not persisted.
+  **Decision:** Use a global shopping-list category catalog. Every Global Ingredient must have an assigned category; a Private Ingredient without a preparation recipe must also have one. Admins define the default category positions. Users cannot create custom categories, but may order the current generated view by admin default, alphabetically, or by the number of items in each category. This view choice is not persisted.
 
   **Reason:** This gives users a consistent admin-managed category set and flexible view presentation without adding user-preference persistence.
 
@@ -36,7 +36,7 @@ topic: Domain redesign — Shopping lists
 
 - <u>D-17 — Prepared-ingredient shopping behavior (Recommended)</u>
 
-  **Decision:** Continue expanding ingredients that have preparation recipes into their recipe ingredients. Ingredients without preparation recipes appear as shopping-list items and require a shopping-list category.
+  **Decision:** Expand Private Ingredients that have preparation recipes into their recipe ingredients. Global Ingredients and Private Ingredients without preparation recipes appear as shopping-list items and require a shopping-list category.
 
   **Reason:** This preserves the existing recursive shopping-list behavior and matches the category assignment rule.
 
@@ -54,7 +54,7 @@ topic: Domain redesign — Shopping lists
 
 - <u>D-29 — Preparation-recipe expansion (User)</u>
 
-  **Decision:** Scale a preparation recipe's saved ingredient amounts by the required prepared-ingredient amount divided by the preparation recipe's total output amount. Serving count applies to meal portions, not this physical output conversion.
+  **Decision:** Scale a Private Ingredient's preparation recipe saved ingredient amounts by the required prepared-ingredient amount divided by the preparation recipe's total output amount. Serving count applies to meal portions, not this physical output conversion.
 
   **Reason:** Proportional scaling preserves quantities when only part of a prepared ingredient is needed.
 

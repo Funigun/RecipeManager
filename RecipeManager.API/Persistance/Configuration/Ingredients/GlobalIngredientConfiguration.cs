@@ -12,7 +12,7 @@ public sealed class GlobalIngredientConfiguration : IEntityTypeConfiguration<Glo
         {
             table.HasCheckConstraint(
                 "CK_GlobalIngredient_ShoppingListCategory",
-                "[PreparationRecipeId] IS NOT NULL OR [ShoppingListCategoryId] IS NOT NULL");
+                "[ShoppingListCategoryId] IS NOT NULL");
             table.HasCheckConstraint(
                 "CK_GlobalIngredient_Status",
                 "[Status] IN (0, 1)");
@@ -37,15 +37,6 @@ public sealed class GlobalIngredientConfiguration : IEntityTypeConfiguration<Glo
                .WithMany()
                .HasForeignKey("ShoppingListCategoryId")
                .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(ingredient => ingredient.PreparationRecipe)
-               .WithMany(recipe => recipe.PreparedGlobalIngredients)
-               .HasForeignKey("PreparationRecipeId")
-               .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex("PreparationRecipeId")
-               .IsUnique()
-               .HasFilter("[PreparationRecipeId] IS NOT NULL");
 
         builder.HasMany(ingredient => ingredient.Categories)
                .WithMany()

@@ -11,7 +11,6 @@ public sealed class Recipe : AuditableEntity, IEntity<RecipeId>
     private readonly List<RecipeIngredient> _ingredients = [];
     private readonly List<RecipeSection> _sections = [];
     private readonly List<RecipeCategory> _categories = [];
-    private readonly List<GlobalIngredient> _preparedGlobalIngredients = [];
     private readonly List<PrivateIngredient> _preparedPrivateIngredients = [];
 
     public RecipeId Id { get; set; }
@@ -41,8 +40,6 @@ public sealed class Recipe : AuditableEntity, IEntity<RecipeId>
     public IReadOnlyList<RecipeSection> Sections => _sections;
 
     public IReadOnlyList<RecipeCategory> Categories => _categories;
-
-    public IReadOnlyList<GlobalIngredient> PreparedGlobalIngredients => _preparedGlobalIngredients;
 
     public IReadOnlyList<PrivateIngredient> PreparedPrivateIngredients => _preparedPrivateIngredients;
 

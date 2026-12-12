@@ -110,7 +110,8 @@ Friend management, recipe visibility, sharing permissions, and copying recipes b
   - Retain the admin-managed ingredient and recipe category catalogs.
 - **Ingredient organization**
   - Keep ingredient classification and shopping-list grouping as distinct concepts.
-  - Require a shopping-list category for ingredients without preparation recipes.
+  - Require every Global Ingredient to have a shopping-list category; a Private Ingredient requires one when it has no preparation recipe.
+  - Allow only a Private Ingredient to use its owner's Recipe as a preparation recipe.
   - Admins create, reorder, soft-delete, restore, and permanently delete shopping-list categories. Names are unique case-insensitively across active and inactive records. Positions are unique across both states, with active categories before inactive categories.
   - Soft-deleted categories remain valid for existing assignments and shopping-list grouping but cannot be selected for new assignments. Permanent deletion is allowed only when no Global or Private Ingredient references the category.
   - The admin catalog supports All, Active, and Inactive filters. Users may choose default, alphabetical, or item-count ordering for the current generated shopping-list view; the choice is not persisted.
@@ -135,7 +136,7 @@ Friend management, recipe visibility, sharing permissions, and copying recipes b
   - Use saved quantities for directly selected Recipes.
   - For a planned Dish with a selected Recipe, use that Recipe's ingredients and scale quantities by planned servings divided by the Recipe's saved serving count.
   - If no Recipe is selected, list the Dish under the dedicated "Dishes" category, a fixed, code-defined constant that is not shown or manageable on the admin shopping-list category UI.
-  - Expand preparation ingredients according to their required output amount.
+  - Expand Private Ingredients with preparation recipes according to their required output amount.
 - **Shopping-list quantities**
   - Normalize amounts when an applicable conversion is available.
   - Otherwise preserve the original unit, mark the amount unconverted, and do not combine it with amounts in other units.
@@ -149,7 +150,7 @@ Friend management, recipe visibility, sharing permissions, and copying recipes b
 - An ingredient referenced by a recipe remains available to existing recipes when archived and cannot be added to new recipes. It may be permanently deleted once no recipe references it.
 - A plan date has no time or timezone, and each Dish entry has exactly one meal category.
 - Meal-category names are required, trimmed before validation and storage, case-insensitively unique across active and soft-deleted categories, and limited to 100 characters. Admins may soft-delete any category; existing plan entries retain it, but new entries cannot select it until an admin restores it. A category may be hard-deleted only when no plan entry references it.
-- Preparation-recipe quantities scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount.
+- Private-ingredient preparation quantities scale by the required prepared-ingredient amount divided by the preparation recipe's total output amount.
 - Cookbook categories may nest to a maximum depth of 5 levels, including the root-level category.
 - Ingredients have no package information.
 - Meal plans are refactored to use Dishes without preserving or transitioning existing recipe-based meal-plan behavior.

@@ -33,7 +33,12 @@ public sealed class DomainPersistenceModelTests
         Assert.NotNull(globalIngredient.FindNavigation(nameof(GlobalIngredient.PrimaryUnit)));
         Assert.NotNull(globalIngredient.FindSkipNavigation(nameof(GlobalIngredient.Categories)));
         Assert.NotNull(globalIngredient.FindNavigation(nameof(GlobalIngredient.Conversions)));
+        Assert.DoesNotContain(globalIngredient.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(Recipe));
         Assert.Null(globalIngredient.FindProperty("PrimaryUnitId")!.PropertyInfo);
+
+        IEntityType privateIngredient = model.FindEntityType(typeof(PrivateIngredient))!;
+        Assert.NotNull(privateIngredient.FindNavigation(nameof(PrivateIngredient.PreparationRecipe)));
 
         IEntityType recipeIngredient = model.FindEntityType(typeof(RecipeIngredient))!;
         Assert.Contains(recipeIngredient.GetForeignKeys(), foreignKey =>
@@ -45,6 +50,10 @@ public sealed class DomainPersistenceModelTests
         Assert.All(
             recipeIngredient.GetForeignKeys().SelectMany(foreignKey => foreignKey.Properties),
             property => Assert.Null(property.PropertyInfo));
+
+        string script = dbContext.Database.GenerateCreateScript();
+        Assert.Contains("CK_GlobalIngredient_ShoppingListCategory", script, StringComparison.Ordinal);
+        Assert.Contains("[ShoppingListCategoryId] IS NOT NULL", script, StringComparison.Ordinal);
     }
 
     [Fact]

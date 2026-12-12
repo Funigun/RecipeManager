@@ -77,10 +77,10 @@ As a user, I want to map a private ingredient to a global ingredient so that it 
 **Related domain rules:** R-03, R-05, R-37
 
 ### US-04 — Categorize ingredients for shopping lists
-As a user, I want ingredients without preparation recipes to have a shopping-list category so that they can be included in shopping lists.
+As a user, I want global ingredients and private ingredients without preparation recipes to have a shopping-list category so that they can be included in shopping lists.
 
 **Acceptance criteria**
-- **AC-03:** Given an ingredient has no preparation recipe, when it is used for a shopping list, then it has an assigned category from the global shopping-list catalog.
+- **AC-03:** Given a global ingredient is used for a shopping list, then it has an assigned category from the global shopping-list catalog; given a private ingredient has no preparation recipe, when it is used for a shopping list, then it has an assigned category from that catalog.
 
 **Related domain rules:** R-04 (Shopping Lists), R-17 (Shopping Lists)
 
@@ -130,7 +130,7 @@ As an administrator, I want to maintain global ingredient classification categor
 - Classification categories remain separate from shopping-list categories. New entries are available for ingredient classification.
 
 ## Impact on existing system
-The current `Ingredient` model includes nutritional values, a base unit, an optional shopping-list category, package information, ingredient-level unit conversions, classification categories, and recipe links. The target introduces global and private catalog ownership, optional private-to-global mapping, global ingredient conversions, and a required shopping-list category for ingredients without preparation recipes. Ingredient classification categories remain distinct from shopping-list categories. Package information and ingredient-level nutrition are removed; each ingredient has a primary unit, and a mapped private ingredient uses its global ingredient's primary unit and conversions. Ingredients referenced by recipes are archived rather than permanently deleted, preserving existing recipe references while preventing new references. See [Shopping Lists](../shopping-lists/prd.md#domain-rules) for shopping-list categories and [Recipes](../recipes/prd.md) for recipe-owned nutrition.
+The current `Ingredient` model includes nutritional values, a base unit, an optional shopping-list category, package information, ingredient-level unit conversions, classification categories, and recipe links. The target introduces global and private catalog ownership, optional private-to-global mapping, global ingredient conversions, and a required shopping-list category for every Global Ingredient and every Private Ingredient without a preparation recipe. Only Private Ingredients may use an owner-matched Recipe as a preparation recipe. Ingredient classification categories remain distinct from shopping-list categories. Package information and ingredient-level nutrition are removed; each ingredient has a primary unit, and a mapped private ingredient uses its global ingredient's primary unit and conversions. Ingredients referenced by recipes are archived rather than permanently deleted, preserving existing recipe references while preventing new references. See [Shopping Lists](../shopping-lists/prd.md#domain-rules) for shopping-list categories and [Recipes](../recipes/prd.md) for recipe-owned nutrition.
 
 ## Documentation targets
 - Update the Ingredients sections in `Documentation/MVP/Domain.md`.

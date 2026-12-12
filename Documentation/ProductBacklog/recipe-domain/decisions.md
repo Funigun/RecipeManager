@@ -38,7 +38,7 @@ topic: Domain redesign
 - Shopping-list amounts normalize to global primary units when conversions are available; otherwise, they remain in their original units and are not combined across units.
 - Recipes own their ingredient lists, serving counts, nutrition, sections, and steps.
 - A recipe's saved ingredient amounts produce its stated number of servings; plan-based quantities scale by planned servings divided by that saved serving count.
-- Shopping lists recursively expand ingredients with preparation recipes; preparation quantities scale by the required output amount.
+- Shopping lists recursively expand private ingredients with preparation recipes; preparation quantities scale by the required output amount.
 
 ## Out of scope
 - UI design and implementation.

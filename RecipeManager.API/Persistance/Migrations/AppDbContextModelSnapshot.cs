@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210194938_AddIngredientCategoryStatus";
+    public override string LastMigrationId => "20261211193414_RemoveGlobalIngredientPreparationRecipe";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -219,9 +219,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
-                b.Property<Guid?>("PreparationRecipeId")
-                    .HasColumnType("uniqueidentifier");
-
                 b.Property<Guid>("PrimaryUnitId")
                     .HasColumnType("uniqueidentifier");
 
@@ -233,17 +230,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("PreparationRecipeId")
-                    .IsUnique()
-                    .HasFilter("[PreparationRecipeId] IS NOT NULL");
-
                 b.HasIndex("PrimaryUnitId");
 
                 b.HasIndex("ShoppingListCategoryId");
 
                 b.ToTable("GlobalIngredient", t =>
                     {
-                        t.HasCheckConstraint("CK_GlobalIngredient_ShoppingListCategory", "[PreparationRecipeId] IS NOT NULL OR [ShoppingListCategoryId] IS NOT NULL");
+                        t.HasCheckConstraint("CK_GlobalIngredient_ShoppingListCategory", "[ShoppingListCategoryId] IS NOT NULL");
 
                         t.HasCheckConstraint("CK_GlobalIngredient_Status", "[Status] IN (0, 1)");
                     });
@@ -871,11 +864,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("RecipeManager.Api.Domain.Ingredients.GlobalIngredient", b =>
             {
-                b.HasOne("RecipeManager.Api.Domain.Recipes.Recipe", "PreparationRecipe")
-                    .WithMany("PreparedGlobalIngredients")
-                    .HasForeignKey("PreparationRecipeId")
-                    .OnDelete(DeleteBehavior.Restrict);
-
                 b.HasOne("RecipeManager.Api.Domain.Units.Unit", "PrimaryUnit")
                     .WithMany()
                     .HasForeignKey("PrimaryUnitId")
@@ -886,8 +874,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("ShoppingListCategoryId")
                     .OnDelete(DeleteBehavior.Restrict);
-
-                b.Navigation("PreparationRecipe");
 
                 b.Navigation("PrimaryUnit");
 
@@ -1218,8 +1204,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("RecipeManager.Api.Domain.Recipes.Recipe", b =>
             {
                 b.Navigation("Ingredients");
-
-                b.Navigation("PreparedGlobalIngredients");
 
                 b.Navigation("PreparedPrivateIngredients");
             });

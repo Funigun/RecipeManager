@@ -171,7 +171,7 @@ Do not combine a schema refactor with shopping-list calculations in the same ses
 - Sessions: 3 - complete
 - Invoke: `backend-feature-slice` from the approved Specification/Domain. Use `contract-design` later, before replacing the Ingredient endpoint surface.
 - Tasks:
-  - Introduce global/private ingredients, owner/mapping/status/primary-unit, classification categories, shopping-list category, and preparation-recipe reference.
+  - Introduce global/private ingredients, owner/mapping/status/primary-unit, classification categories, shopping-list category, and a private-ingredient preparation-recipe reference.
   - Move conversions to global ingredient ownership.
   - Remove package and ingredient nutrition from the target model.
   - Update old Ingredient feature handlers just enough to compile and return the supported target fields.
@@ -266,7 +266,7 @@ Completed criteria:
 - Sessions: 2
 - Source: `maintain-global-ingredient-catalog.md`.
 - Contract prerequisites: Units, Ingredient-domain categories, and Recipe-domain categories.
-- Implement: admin-only create/update/read/list, required primary unit, active/archive status, no package/nutrition, preparation-recipe relationship.
+- Implement: admin-only create/update/read/list, required primary unit and shopping-list category, active/archive status, no package/nutrition, and no Recipe relationship.
 
 ### I-02 — Private ingredient CRUD and mapping
 
