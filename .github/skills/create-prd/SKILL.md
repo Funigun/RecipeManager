@@ -1,11 +1,11 @@
 ---
 name: create-prd
-description: Promote an approved `.work/<id>/decisions.md` (from grill-me) into a ProductBacklog context with `decisions.md` and `prd.md`. Use when the user says "create PRD" or after grill-me is approved. Writes requirements only; never plans or writes code. Refuses to run on a non-approved decisions file.
+description: Promote an approved `.work/<id>/decisions.md` (from grill-me) into a ProductBacklog context with `decisions.md` and a high-level `prd.md` story map. Use when the user says "create PRD" or after grill-me is approved. Writes requirements only; never plans or writes code. Refuses to run on a non-approved decisions file.
 ---
 
 # Create PRD
 
-Convert resolved decisions into a testable product requirements document and promote the approved requirements into `Documentation/ProductBacklog`. The PRD says **what and why**, never **how**. `domain-designer` may use it to update an explicitly named target-domain document; planning skills consume it later.
+Convert resolved decisions into a product requirements document and promote the approved requirements into `Documentation/ProductBacklog`. The PRD says **what and why**, never **how**. It maps likely user stories at a high level; `prd-to-items` works with the user later to define story behavior and acceptance criteria. `domain-designer` may use the PRD to update an explicitly named target-domain document; planning skills consume it later.
 
 ## Before writing
 
@@ -19,18 +19,19 @@ Convert resolved decisions into a testable product requirements document and pro
 
 ## Rules
 
-- Invent nothing. Anything not covered by decisions goes to **Open questions**; if material, send the user back to `grill-me`.
+- Invent nothing. Record unresolved product or domain decisions in **Open questions** and return to `grill-me` when they block approval. Leave story-level fields, UI interactions, and other detailed behavior for `prd-to-items` to resolve with the user.
 - Keep each PRD scoped to the feature or context represented by its decisions. Reference cross-context requirements and their owning PRDs instead of combining separate contexts into one PRD.
-- Every decision must appear in at least one section. Group domain rules under concise model/category headings that follow the decisions document; do not put domain rules in a table.
+- Every domain rule and scope constraint must appear in the PRD. Group domain rules under concise model/category headings that follow the decisions document; do not put domain rules in a table. Keep the approved `decisions.md` as the source for interaction-level decisions that are not repeated in the high-level PRD; `prd-to-items` must consult it during story preparation.
 - Give each domain rule a stable ID (`R-01`), a short title, its relevant entities, and source decision IDs; mark approved assumptions as assumptions. Keep each rule concise and use nested bullets when it contains distinct statements.
-- Keep existing `R-` and `AC-` IDs stable when updating an approved PRD. Never reuse or renumber them; moving an acceptance criterion to a product constraint does not change its ID.
-- Assign new `R-` and `AC-` IDs using the next unused number in each series; never recycle an ID that was removed or moved.
-- Acceptance criteria must be testable (Given/When/Then or a clear observable outcome).
-- Use concise, focused story cards with one user outcome per story. Split stories when actors or independently demonstrable outcomes differ; don't combine unrelated behavior just because it concerns the same model.
-- Capture approved UI actions and user-visible outcomes in the acceptance criteria of the relevant story cards. Keep **UI and UX needs** concise and context-local: summarize known screens and flows, and include role differences or states only when established. Do not turn this section into an exhaustive screen inventory or infer behavior from design references. Lower-level interaction details may be explored with the optional prototype; leave unresolved product behavior open rather than blocking on visual detail.
+- Keep existing `R-` and `AC-` IDs stable when updating an approved PRD. Never reuse or renumber them. Preserve existing approved acceptance criteria when maintaining a legacy PRD unless the user asks to revise them.
+- For new PRDs, do not create `AC-` criteria for candidate stories. `prd-to-items` gathers and writes concrete acceptance criteria with the user.
+- Use concise candidate story cards. Each card names one likely user outcome, its actor, a short value statement, and related `R-` rules. Split candidates when actors or independently demonstrable outcomes differ; don't combine unrelated behavior just because it concerns the same model.
+- For entity-management contexts, list likely separate candidates for browsing/listing, creating, editing, and each approved lifecycle action (such as archive, restore, or permanent delete). Include only operations supported by the decisions; leave their detailed behavior and the final story boundaries for `prd-to-items` to confirm with the user.
+- Story cards are a high-level map, not finalized backlog requirements. Do not specify field-by-field behavior, filtering, sorting, pagination, UI interaction patterns, confirmations, navigation, validation/error details, or API contracts. Do not decide whether a detail view is part of a list story or separate; leave that to story preparation with the user.
+- Keep **UI and UX needs** concise and context-local. Give only broad screen/flow context that is already established. Do not make an exhaustive screen inventory or infer behavior from design references. Leave lower-level interaction details for story preparation or optional prototyping.
 - Keep the PRD story format lightweight and consistent. Reference related `R-` rules rather than repeating their full text. Do not use the detailed work-item templates in `.github/templates/user story/` in the PRD; `prd-to-items` chooses those later.
-- Put deferred, scope, transition, and cross-cutting requirements that have no user outcome under **Product constraints (not user stories)** instead of forcing them into a User Story. Keep any existing `AC-` IDs and reference the related `R-` rules.
-- Include validation and edge-case criteria only when the decisions specify them. Do not invent field constraints, error behavior, security policy, or workflow mechanics; record unresolved behavior under **Open questions and assumptions**.
+- Put deferred, scope, transition, and cross-cutting requirements that have no user outcome under **Product constraints (not user stories)**. Keep existing `AC-` IDs and reference the related `R-` rules when updating a legacy PRD.
+- Do not invent field constraints, error behavior, security policy, or workflow mechanics. Record unresolved product decisions under **Open questions and assumptions**; leave detailed story behavior for `prd-to-items`.
 - No implementation detail: no class names, endpoints, table schemas or task breakdowns.
 - Use the glossary from `decisions.md` and the existing domain terms.
 
@@ -64,14 +65,11 @@ source: decisions.md
   - <Concise rule statement>
   - <Additional distinct rule statement, if needed>
 
-## 5. User stories
-Each card has one actor and outcome. Keep acceptance criteria observable and link the domain rules they depend on.
+## 5. Candidate user stories
+Each candidate has one actor and likely outcome. These are story candidates, not detailed requirements; `prd-to-items` will confirm the story set and gather behavior with the user.
 
-### US-01 — <user outcome>
+### US-01 — <likely user outcome>
 As a <role>, I want <capability> so that <value>.
-
-**Acceptance criteria**
-- **AC-01:** <testable behavior or outcome>
 
 **Related domain rules:** R-01, R-02
 
@@ -81,7 +79,7 @@ As a <role>, I want <capability> so that <value>.
 **Related domain rules:** R-03
 
 ## 6. UI and UX needs
-<Concise screens and flows for this PRD context. Reference related stories and acceptance criteria for behavior; include only established role differences and states. Leave lower-level interaction details for optional prototyping.>
+<Broad screen and flow context for this PRD. Reference candidate stories; include only established role differences and states. Leave field-level and interaction details for story preparation or optional prototyping.>
 
 ## 7. Non-functional requirements
 <Security, performance, availability, data retention, hosting or Azure constraints.>
@@ -97,7 +95,7 @@ As a <role>, I want <capability> so that <value>.
 
 ## Finishing
 
-1. Show a short summary: counts of rules, stories, criteria, product constraints, plus open questions.
+1. Show a short summary: counts of rules, candidate stories, product constraints, plus open questions.
 2. Ask for approval. On approval set `status: approved`; requested changes are applied and re-shown.
 3. When the PRD names a domain-document update, suggest `domain-designer`; otherwise suggest `prd-to-items` directly. If it names ADR updates, handle those separately from domain design.
 
