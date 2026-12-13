@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CatalogLabel" xml:space="preserve">
+    <value>Global recipe category catalog</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading recipe categories</value>
+  </data>
+  <data name="NameFilterLabel" xml:space="preserve">
+    <value>Filter by name</value>
+  </data>
+  <data name="StatusFilterLabel" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ToggleNameSort" xml:space="preserve">
+    <value>Sort by name</value>
+  </data>
+  <data name="PageSize" xml:space="preserve">
+    <value>Rows per page</value>
+  </data>
+  <data name="PaginationLabel" xml:space="preserve">
+    <value>Recipe category pages</value>
+  </data>
+  <data name="EmptyCatalog" xml:space="preserve">
+    <value>No recipe categories exist yet.</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>No recipe categories match these filters.</value>
+  </data>
+  <data name="SignInRequired" xml:space="preserve">
+    <value>Your session has ended. Sign in to view recipe categories.</value>
+  </data>
+  <data name="CatalogForbidden" xml:space="preserve">
+    <value>You are not allowed to view this catalog.</value>
+  </data>
+  <data name="InvalidListQuery" xml:space="preserve">
+    <value>The recipe category list request was not valid. Review the filters and try again.</value>
+  </data>
+  <data name="NetworkError" xml:space="preserve">
+    <value>The service could not be reached. Check your connection and try again.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something went wrong. Try again later.</value>
+  </data>
+</root>

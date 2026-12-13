@@ -1,0 +1,10 @@
+@page "/admin/recipe-categories"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@inject IStringLocalizer<ListRecipeCategoryCatalogPage> Localizer
+
+<PageTitle>@Localizer["PageTitle"]</PageTitle>
+
+<PageHeading Title="@Localizer["Heading"]" />
+
+<ListRecipeCategoryCatalogView />

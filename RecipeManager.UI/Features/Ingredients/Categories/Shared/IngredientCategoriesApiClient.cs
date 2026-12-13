@@ -18,6 +18,7 @@ public sealed class IngredientCategoriesApiClient(
     {
         string query = $"api/ingredient-categories?status={Uri.EscapeDataString(filter.Status)}" +
                        $"&page={pageState.CurrentPage}&pageSize={pageState.PageSize}" +
+                       "&sortBy=name" +
                        $"&sortDirection={Uri.EscapeDataString(filter.Order)}";
         if (!string.IsNullOrWhiteSpace(filter.Name))
         {

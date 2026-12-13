@@ -46,7 +46,7 @@ public sealed class IngredientCategoryLifecycleTests : BaseIntegrationTest
         Assert.True(created.Actions.CanDelete);
         Assert.False(created.Actions.CanHardDelete);
 
-        string listUrl = $"{IngredientsGroup.Route}?name={Uri.EscapeDataString(suffix)}&status=active&page=1&pageSize=5&sortDirection=asc";
+        string listUrl = $"{IngredientsGroup.Route}?name={Uri.EscapeDataString(suffix)}&status=active&page=1&pageSize=5&sortBy=name&sortDirection=asc";
         GetIngredientCategoriesResponse? listed = await HttpClient.GetFromJsonAsync<GetIngredientCategoriesResponse>(
             listUrl,
             JsonOptions,
@@ -74,7 +74,7 @@ public sealed class IngredientCategoryLifecycleTests : BaseIntegrationTest
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
         GetIngredientCategoriesResponse? inactiveList = await HttpClient.GetFromJsonAsync<GetIngredientCategoriesResponse>(
-            $"{IngredientsGroup.Route}?name={Uri.EscapeDataString(suffix)}&status=inactive&page=1&pageSize=5&sortDirection=asc",
+            $"{IngredientsGroup.Route}?name={Uri.EscapeDataString(suffix)}&status=inactive&page=1&pageSize=5&sortBy=name&sortDirection=asc",
             JsonOptions,
             TestContext.Current.CancellationToken);
         Assert.NotNull(inactiveList);
@@ -120,7 +120,7 @@ public sealed class IngredientCategoryLifecycleTests : BaseIntegrationTest
         Assert.Equal(HttpStatusCode.Forbidden, createResponse.StatusCode);
 
         using HttpResponseMessage listResponse = await HttpClient.GetAsync(
-            $"{IngredientsGroup.Route}?status=all&page=1&pageSize=5&sortDirection=asc",
+            $"{IngredientsGroup.Route}?status=all&page=1&pageSize=5&sortBy=name&sortDirection=asc",
             TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
         GetIngredientCategoriesResponse? listed = await listResponse.Content.ReadFromJsonAsync<GetIngredientCategoriesResponse>(

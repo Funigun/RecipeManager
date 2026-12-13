@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RecipeManager.Api.Application;
 using RecipeManager.Api.Presentation;
+using RecipeManager.Api.Shared.Contracts;
 using RecipeManager.Api.Shared.Endpoint;
 
 namespace RecipeManager.Api.Features.Ingredients.Query.GetIngredientCategories;
@@ -20,11 +21,15 @@ public sealed class GetIngredientCategoriesEndpoint : IEndpoint
     }
 
     private static async Task<Results<Ok<GetIngredientCategoriesResponse>, ValidationProblem, ProblemHttpResult>> Handle(
-        [AsParameters] GetIngredientCategoriesRequest request,
+        [FromQuery] string? name,
+        [FromQuery] string status,
+        [AsParameters] RequestParametersDto parameters,
         [FromServices] GetIngredientCategoriesQueryHandler queryHandler,
         CancellationToken cancellationToken)
     {
-        Result<GetIngredientCategoriesResponse> result = await queryHandler.Handle(request, cancellationToken);
+        Result<GetIngredientCategoriesResponse> result = await queryHandler.Handle(
+            new GetIngredientCategoriesRequest(name, status, parameters),
+            cancellationToken);
         return result.ToHttpResult(TypedResults.Ok);
     }
 }
