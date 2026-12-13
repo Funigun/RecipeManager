@@ -1,0 +1,138 @@
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Components
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
+@inject RecipeCategoryCatalogApiClient ApiClient
+@inject RecipeCategoryCatalogApiPolicies Policies
+@inject ApiRequestExecutor Requests
+
+<section class="recipe-category-catalog" aria-label="@Localizer["CatalogLabel"]">
+    <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync">
+        <ChildContent Context="catalog">
+            <div class="recipe-category-catalog-content">
+                <RecipeCategoryCatalogToolbar Filter="@Filter"
+                                              FilterChanged="@SetFilter"
+                                              IsLoading="@_catalog.IsRunning"
+                                              OnSearch="@ApplyNameFilterAsync"
+                                              OnStatusChanged="@OnStatusChangedAsync" />
+
+                <RecipeCategoryCatalogTable Categories="@catalog.Categories"
+                                            Filter="@AppliedFilter"
+                                            EmptyMessage="@GetEmptyMessage(catalog.TotalCount)"
+                                            PageState="@PageState"
+                                            IsLoading="@_catalog.IsRunning"
+                                            OnToggleSort="@ToggleSortAsync"
+                                            OnPageSizeChanged="@ChangePageSizeAsync"
+                                            OnPageChanged="@ChangePageAsync" />
+            </div>
+        </ChildContent>
+        <LoadingContent>
+            <RecipeCategoryCatalogSkeleton LoadingLabel="@Localizer["Loading"]" />
+        </LoadingContent>
+    </ApiLoadContent>
+</section>
+
+@code {
+    private readonly ApiLoadState<RecipeCategoryCatalogViewModel> _catalog = new();
+
+    private RecipeCategoryCatalogFilterModel Filter { get; set; } = new();
+
+    private RecipeCategoryCatalogFilterModel AppliedFilter { get; set; } = new();
+
+    private PageState PageState { get; set; } = new(1, 10, 0);
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadCatalogAsync();
+    }
+
+    private Task SetFilter(RecipeCategoryCatalogFilterModel filter)
+    {
+        Filter = filter;
+        return Task.CompletedTask;
+    }
+
+    private async Task ApplyNameFilterAsync()
+    {
+        AppliedFilter = Filter;
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task OnStatusChangedAsync(string status)
+    {
+        Filter = Filter with { Status = status };
+        AppliedFilter = AppliedFilter with { Status = status };
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task ToggleSortAsync()
+    {
+        string direction = Filter.ToggleSort().SortDirection;
+        Filter = Filter with { SortDirection = direction };
+        AppliedFilter = AppliedFilter with { SortDirection = direction };
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task ChangePageSizeAsync(int pageSize)
+    {
+        if (pageSize is not (5 or 10 or 20))
+        {
+            return;
+        }
+
+        PageState = PageState.WithPageSize(pageSize);
+        await LoadCatalogAsync();
+    }
+
+    private async Task ChangePageAsync(int page)
+    {
+        if (page >= 1 &&
+            page <= Math.Max(1, PageState.TotalPages) &&
+            page != PageState.CurrentPage)
+        {
+            PageState = PageState.WithCurrentPage(page);
+            await LoadCatalogAsync();
+        }
+    }
+
+    private async Task ResetPageAndLoadAsync()
+    {
+        PageState = PageState.WithCurrentPage(1);
+        await LoadCatalogAsync();
+    }
+
+    private async Task LoadCatalogAsync()
+    {
+        if (_catalog.IsRunning)
+        {
+            return;
+        }
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            ApiResult<RecipeCategoryCatalogViewModel> result = await Requests.LoadAsync(() => ApiClient.GetCatalogAsync(AppliedFilter, PageState), _catalog, Policies.Load);
+            if (!result.IsSuccess || result.Value is not { } catalog)
+            {
+                return;
+            }
+
+            int lastPage = Math.Max(1, catalog.PageState.TotalPages);
+            if (PageState.CurrentPage > lastPage)
+            {
+                PageState = PageState.WithCurrentPage(lastPage);
+                continue;
+            }
+
+            PageState = catalog.PageState;
+            return;
+        }
+    }
+
+    private string GetEmptyMessage(int totalCount)
+    {
+        bool hasFilters = !string.Equals(AppliedFilter.Status, "all", StringComparison.OrdinalIgnoreCase) ||
+                          !string.IsNullOrWhiteSpace(AppliedFilter.Name);
+        return Localizer[totalCount == 0 && hasFilters ? "NoMatches" : "EmptyCatalog"];
+    }
+}

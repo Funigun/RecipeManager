@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211193414_RemoveGlobalIngredientPreparationRecipe";
+    public override string LastMigrationId => "20261213175945_AddRecipeCategoryStatus";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -623,12 +623,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
+                b.Property<int>("Status")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
+
                 b.Property<int>("Type")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
 
-                b.ToTable("RecipeCategory");
+                b.ToTable("RecipeCategory", t =>
+                    {
+                        t.HasCheckConstraint("CK_RecipeCategory_Status", "[Status] IN (0, 1)");
+                    });
             });
 
         modelBuilder.Entity("RecipeManager.Api.Domain.Recipes.RecipeIngredient", b =>

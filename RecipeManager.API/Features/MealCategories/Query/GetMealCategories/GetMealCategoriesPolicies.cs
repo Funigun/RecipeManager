@@ -1,5 +1,3 @@
-using FluentValidation;
-using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Features.Validation;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 
@@ -18,8 +16,9 @@ public sealed class GetMealCategoriesValidationPolicy : BaseValidator<GetMealCat
 {
     public GetMealCategoriesValidationPolicy()
     {
-        RuleFor(query => query.SortDirection)
-            .Must(sortDirection => sortDirection is "asc" or "desc")
-            .WithMessage("Sort direction must be 'asc' or 'desc'.");
+        this.ValidateOrdering(
+            query => query.Parameters.SortBy,
+            query => query.Parameters.SortDirection,
+            "name");
     }
 }

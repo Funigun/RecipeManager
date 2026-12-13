@@ -1,7 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application.Abstractions;
-using RecipeManager.Api.Domain.MealPlan;
 
 namespace RecipeManager.Api.Features.Validation;
 

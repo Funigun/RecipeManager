@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Ingredients.Categories.Models;
 using RecipeManager.UI.Features.Shared.Models;
@@ -18,6 +17,7 @@ public sealed class IngredientCategoriesApiClient(
     {
         string query = $"api/ingredient-categories?status={Uri.EscapeDataString(filter.Status)}" +
                        $"&page={pageState.CurrentPage}&pageSize={pageState.PageSize}" +
+                       "&sortBy=name" +
                        $"&sortDirection={Uri.EscapeDataString(filter.Order)}";
         if (!string.IsNullOrWhiteSpace(filter.Name))
         {

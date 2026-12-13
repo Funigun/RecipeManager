@@ -1,5 +1,4 @@
 using FluentValidation;
-using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Features.Validation;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 

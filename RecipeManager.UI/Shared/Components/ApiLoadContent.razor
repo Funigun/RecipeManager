@@ -17,10 +17,17 @@
 
 @if (State.IsRunning && State.Value is null)
 {
-    <div class="rm-api-loading" aria-live="polite">
-        <MudProgressCircular Indeterminate="true" aria-label="@Localizer["Loading"]" />
-        <MudText>@Localizer["Loading"]</MudText>
-    </div>
+    @if (LoadingContent is not null)
+    {
+        @LoadingContent
+    }
+    else
+    {
+        <div class="rm-api-loading" aria-live="polite">
+            <MudProgressCircular Indeterminate="true" aria-label="@Localizer["Loading"]" />
+            <MudText>@Localizer["Loading"]</MudText>
+        </div>
+    }
 }
 else if (State.Value is { } value)
 {
@@ -38,6 +45,9 @@ else if (State.Value is { } value)
 
     [Parameter, EditorRequired]
     public RenderFragment<TItem> ChildContent { get; set; } = null!;
+
+    [Parameter]
+    public RenderFragment? LoadingContent { get; set; }
 
     [Parameter]
     public EventCallback OnRetry { get; set; }

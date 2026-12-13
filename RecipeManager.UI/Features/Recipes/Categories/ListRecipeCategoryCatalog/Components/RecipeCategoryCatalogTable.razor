@@ -1,0 +1,98 @@
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
+
+<div class="recipe-category-catalog-table-wrap">
+    <MudSimpleTable Class="recipe-category-catalog-table" Hover="true" Dense="true">
+        <thead>
+            <tr>
+                <th scope="col" aria-sort="@(Filter.SortDirection == "asc" ? "ascending" : "descending")">
+                    <MudButton Variant="Variant.Text"
+                               OnClick="@OnToggleSort"
+                               Disabled="@IsLoading"
+                               aria-label="@Localizer["ToggleNameSort"]">
+                        @Localizer["Name"]
+                        <MudIcon Icon="@(Filter.SortDirection == "asc"
+                            ? Icons.Material.Filled.ArrowUpward
+                            : Icons.Material.Filled.ArrowDownward)"
+                                 aria-hidden="true" />
+                    </MudButton>
+                </th>
+                <th scope="col">@Localizer["Type"]</th>
+                <th scope="col">@Localizer["Status"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Categories.Count == 0)
+            {
+                <tr class="recipe-category-catalog-empty">
+                    <td colspan="3">
+                        <MudAlert Severity="Severity.Info" Dense="true" role="status">@EmptyMessage</MudAlert>
+                    </td>
+                </tr>
+            }
+
+            @foreach (RecipeCategoryCatalogItemViewModel category in Categories)
+            {
+                <tr @key="category.Id">
+                    <td data-label="@Localizer["Name"]">@category.Name</td>
+                    <td data-label="@Localizer["Type"]">@category.TypeName</td>
+                    <td data-label="@Localizer["Status"]">
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Color="@(category.IsActive ? Color.Success : Color.Warning)">
+                            @Localizer[category.IsActive ? "Active" : "Inactive"]
+                        </MudChip>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+</div>
+
+<nav class="recipe-category-catalog-pagination" aria-label="@Localizer["PaginationLabel"]">
+    <MudSelect T="int"
+               Value="@PageState.PageSize"
+               ValueChanged="@OnPageSizeChanged"
+               Label="@Localizer["PageSize"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Disabled="@IsLoading">
+        <MudSelectItem T="int" Value="5">5</MudSelectItem>
+        <MudSelectItem T="int" Value="10">10</MudSelectItem>
+        <MudSelectItem T="int" Value="20">20</MudSelectItem>
+    </MudSelect>
+    <MudPagination Count="@Math.Max(1, PageState.TotalPages)"
+                   Selected="@PageState.CurrentPage"
+                   SelectedChanged="@OnPageChanged"
+                   Disabled="@IsLoading"
+                   ShowFirstButton="true"
+                   ShowLastButton="true" />
+</nav>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecipeCategoryCatalogItemViewModel> Categories { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public RecipeCategoryCatalogFilterModel Filter { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string EmptyMessage { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public PageState PageState { get; set; } = null!;
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggleSort { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+}

@@ -1,4 +1,3 @@
-using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 
 namespace RecipeManager.Api.Features.MealCategories.Command.RestoreMealCategory;

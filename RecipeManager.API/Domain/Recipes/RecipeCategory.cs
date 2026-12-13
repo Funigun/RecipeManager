@@ -11,6 +11,8 @@ public sealed class RecipeCategory : AuditableEntity, IEntity<RecipeCategoryId>
 
     public RecipeCategoryType Type { get; set; }
 
+    public RecipeCategoryStatus Status { get; set; } = RecipeCategoryStatus.Active;
+
     private RecipeCategory()
     {
     }

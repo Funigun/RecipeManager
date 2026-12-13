@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Models;
 using RecipeManager.UI.Shared.Api;

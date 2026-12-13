@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using RecipeManager.Api.Features.MealCategories;
 using RecipeManager.Api.Shared.Endpoint;
 
 namespace RecipeManager.Api.Features.MealCategories.Query.GetMealCategoriesForDropdown;

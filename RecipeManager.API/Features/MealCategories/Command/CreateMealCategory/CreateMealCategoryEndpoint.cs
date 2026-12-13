@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RecipeManager.Api.Application;
-using RecipeManager.Api.Features.MealCategories;
 using RecipeManager.Api.Presentation;
 using RecipeManager.Api.Shared.Endpoint;
 

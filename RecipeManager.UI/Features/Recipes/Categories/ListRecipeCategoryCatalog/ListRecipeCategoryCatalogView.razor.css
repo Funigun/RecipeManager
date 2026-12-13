@@ -1,0 +1,90 @@
+.recipe-category-catalog {
+    display: grid;
+    gap: 1rem;
+}
+
+.recipe-category-catalog-content {
+    display: grid;
+    gap: 1rem;
+}
+
+.recipe-category-catalog-toolbar {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.recipe-category-catalog-table-wrap {
+    overflow-x: auto;
+}
+
+.recipe-category-catalog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.recipe-category-catalog-skeleton {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 0;
+}
+
+.recipe-category-catalog-skeleton-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.recipe-category-catalog-skeleton-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
+@media (max-width: 600px) {
+    .recipe-category-catalog-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-category-catalog-pagination {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    ::deep .recipe-category-catalog-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    ::deep .recipe-category-catalog-table tbody tr:not(.recipe-category-catalog-empty) {
+        display: block;
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: var(--mud-default-borderradius);
+    }
+
+    ::deep .recipe-category-catalog-table tbody tr:not(.recipe-category-catalog-empty) td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--mud-palette-divider);
+        text-align: end;
+    }
+
+    ::deep .recipe-category-catalog-table tbody tr:not(.recipe-category-catalog-empty) td:last-child {
+        border-bottom: 0;
+    }
+
+    ::deep .recipe-category-catalog-table tbody tr:not(.recipe-category-catalog-empty) td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        text-align: start;
+    }
+}

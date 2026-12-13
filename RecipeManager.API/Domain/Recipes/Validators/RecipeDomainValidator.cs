@@ -1,5 +1,4 @@
 ﻿using RecipeManager.Api.Domain.Common.Abstractions;
-using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Shared.Contracts.Exceptions;
 
 namespace RecipeManager.Api.Domain.Recipes.Validators;
