@@ -26,3 +26,5 @@ public sealed record RecipeCategoryCatalogItemActionResponse(
     bool CanPermanentlyDelete);
 
 public sealed record RecipeCategoryTypeOptionResponse(string Id, string Name);
+
+public sealed record CreateRecipeCategoryRequest(string? Name, string? Type);

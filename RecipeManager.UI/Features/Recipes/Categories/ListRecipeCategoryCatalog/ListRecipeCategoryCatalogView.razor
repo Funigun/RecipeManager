@@ -13,15 +13,29 @@
             <div class="recipe-category-catalog-content">
                 <RecipeCategoryCatalogToolbar Filter="@Filter"
                                               FilterChanged="@SetFilter"
-                                              IsLoading="@_catalog.IsRunning"
+                                              IsLoading="@(_catalog.IsRunning || _createRequest.IsRunning)"
                                               OnSearch="@ApplyNameFilterAsync"
                                               OnStatusChanged="@OnStatusChangedAsync" />
+
+                @if (catalog.CanAdd)
+                {
+                    <RecipeCategoryCatalogCreateForm @ref="_createForm"
+                                                     Model="@CreateModel"
+                                                     TypeOptions="@catalog.TypeOptions"
+                                                     NameErrors="@_createNameErrors"
+                                                     TypeErrors="@_createTypeErrors"
+                                                     ErrorMessage="@_createRequest.ErrorMessage"
+                                                     IsSubmitting="@_createRequest.IsRunning"
+                                                     OnNameChanged="@ClearCreateNameError"
+                                                     OnTypeChanged="@ClearCreateTypeError"
+                                                     OnSave="@CreateCategoryAsync" />
+                }
 
                 <RecipeCategoryCatalogTable Categories="@catalog.Categories"
                                             Filter="@AppliedFilter"
                                             EmptyMessage="@GetEmptyMessage(catalog.TotalCount)"
                                             PageState="@PageState"
-                                            IsLoading="@_catalog.IsRunning"
+                                            IsLoading="@(_catalog.IsRunning || _createRequest.IsRunning)"
                                             OnToggleSort="@ToggleSortAsync"
                                             OnPageSizeChanged="@ChangePageSizeAsync"
                                             OnPageChanged="@ChangePageAsync" />
@@ -35,12 +49,19 @@
 
 @code {
     private readonly ApiLoadState<RecipeCategoryCatalogViewModel> _catalog = new();
+    private readonly ApiRequestState _createRequest = new();
 
     private RecipeCategoryCatalogFilterModel Filter { get; set; } = new();
 
     private RecipeCategoryCatalogFilterModel AppliedFilter { get; set; } = new();
 
     private PageState PageState { get; set; } = new(1, 10, 0);
+
+    private readonly CreateRecipeCategoryFormModel CreateModel = new();
+    private RecipeCategoryCatalogCreateForm? _createForm;
+
+    private string[] _createNameErrors = [];
+    private string[] _createTypeErrors = [];
 
     protected override Task OnInitializedAsync()
     {
@@ -51,6 +72,138 @@
     {
         Filter = filter;
         return Task.CompletedTask;
+    }
+
+    private void ClearCreateNameError()
+    {
+        _createNameErrors = [];
+        _createRequest.ClearError();
+    }
+
+    private void ClearCreateTypeError()
+    {
+        _createTypeErrors = [];
+        _createRequest.ClearError();
+    }
+
+    private async Task CreateCategoryAsync()
+    {
+        if (_catalog.IsRunning || _createRequest.IsRunning)
+        {
+            return;
+        }
+
+        _createNameErrors = [];
+        _createTypeErrors = [];
+        _createRequest.ClearError();
+
+        if (_catalog.Value?.CanAdd != true)
+        {
+            _createRequest.SetError(Localizer["CreateForbidden"]);
+            return;
+        }
+
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.CreateAsync(CreateModel.ToApiRequest()),
+            _createRequest,
+            Policies.Create);
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Kind == ApiErrorKind.Validation)
+            {
+                SetCreateValidationErrors(result.Error);
+            }
+
+            return;
+        }
+
+        CreateModel.Name = string.Empty;
+        CreateModel.Type = string.Empty;
+        _createForm?.ResetValidation();
+        await LoadCatalogAsync();
+    }
+
+    private void SetCreateValidationErrors(ApiError error)
+    {
+        bool hasNameField = false;
+        bool hasTypeField = false;
+        bool hasUnknownField = false;
+        List<string> nameErrors = [];
+        List<string> typeErrors = [];
+
+        if (error.ValidationErrors is { } validationErrors)
+        {
+            foreach ((string field, string[] messages) in validationErrors)
+            {
+                if (field.Equals("Name", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasNameField = true;
+                    nameErrors.AddRange(messages.Select(MapNameValidationError));
+                }
+                else if (field.Equals("Type", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasTypeField = true;
+                    typeErrors.AddRange(messages.Select(MapTypeValidationError));
+                }
+                else
+                {
+                    hasUnknownField = true;
+                }
+            }
+        }
+
+        _createNameErrors = [];
+        if (hasNameField)
+        {
+            _createNameErrors = nameErrors.Count > 0
+                ? nameErrors.Distinct().ToArray()
+                : [Localizer["NameValidationFailed"]];
+        }
+
+        _createTypeErrors = [];
+        if (hasTypeField)
+        {
+            _createTypeErrors = typeErrors.Count > 0
+                ? typeErrors.Distinct().ToArray()
+                : [Localizer["TypeValidationFailed"]];
+        }
+
+        if (hasUnknownField)
+        {
+            _createRequest.SetError(Localizer["CreateValidationFailed"]);
+        }
+    }
+
+    private string MapNameValidationError(string message)
+    {
+        if (ContainsAny(message, "duplicate", "already", "exists", "unique"))
+        {
+            return Localizer["DuplicateName"];
+        }
+
+        if (ContainsAny(message, "100", "length", "long"))
+        {
+            return Localizer["NameTooLong"];
+        }
+
+        if (ContainsAny(message, "required", "empty", "blank"))
+        {
+            return Localizer["NameRequired"];
+        }
+
+        return Localizer["NameValidationFailed"];
+    }
+
+    private string MapTypeValidationError(string message)
+    {
+        return ContainsAny(message, "required", "missing", "empty")
+            ? Localizer["TypeRequired"]
+            : Localizer["TypeInvalid"];
+    }
+
+    private static bool ContainsAny(string value, params string[] fragments)
+    {
+        return fragments.Any(fragment => value.Contains(fragment, StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task ApplyNameFilterAsync()

@@ -13,4 +13,14 @@ public sealed class RecipeCategoryCatalogApiPolicies(
             .WithMessage(ApiErrorKind.Validation, localizer["InvalidListQuery"])
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy Create { get; } =
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .MapValidationFor("Name", "Type")
+            .WithSuccessMessage(localizer["CreatedSuccessfully"])
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["CreateForbidden"])
+            .WithMessage(ApiErrorKind.Validation, localizer["CreateValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
 }

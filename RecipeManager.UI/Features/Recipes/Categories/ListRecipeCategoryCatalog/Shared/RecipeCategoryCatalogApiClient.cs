@@ -53,6 +53,29 @@ public sealed class RecipeCategoryCatalogApiClient(
             : ApiResults.Success(RecipeCategoryCatalogViewModel.FromApiResponse(catalog, typeOptions));
     }
 
+    public async Task<ApiResult<bool>> CreateAsync(
+        CreateRecipeCategoryRequest requestBody,
+        CancellationToken cancellationToken = default)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Post, "api/recipe-categories")
+        {
+            Content = JsonContent.Create(requestBody)
+        };
+        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
+        }
+
+        using HttpResponseMessage response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
+    }
+
     public void Dispose()
     {
         httpClient.Dispose();

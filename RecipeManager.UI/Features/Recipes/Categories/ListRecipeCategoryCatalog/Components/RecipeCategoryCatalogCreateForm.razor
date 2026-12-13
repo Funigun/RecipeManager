@@ -1,0 +1,135 @@
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
+@inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
+
+<MudPaper Class="pa-4" Elevation="1">
+    <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["CreateHeading"]</MudText>
+    <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
+        <div class="recipe-category-catalog-create-fields">
+            <MudTextField T="string"
+                          Value="@Model.Name"
+                          ValueChanged="@SetNameAsync"
+                          For="@(() => Model.Name)"
+                          Label="@Localizer["Name"]"
+                          Required="true"
+                          RequiredError="@Localizer["NameRequired"]"
+                          MaxLength="100"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          Disabled="@IsSubmitting"
+                          Error="@(NameErrors.Count > 0)"
+                          ErrorText="@GetErrorText(NameErrors)"
+                          aria-label="@Localizer["Name"]" />
+            <MudSelect T="string"
+                       Value="@Model.Type"
+                       ValueChanged="@SetTypeAsync"
+                       For="@(() => Model.Type)"
+                       Label="@Localizer["Type"]"
+                       Placeholder="@Localizer["SelectType"]"
+                       Required="true"
+                       RequiredError="@Localizer["TypeRequired"]"
+                       Variant="Variant.Outlined"
+                       Disabled="@IsSubmitting"
+                       Error="@(TypeErrors.Count > 0)"
+                       ErrorText="@GetErrorText(TypeErrors)"
+                       aria-label="@Localizer["Type"]">
+                @foreach (RecipeCategoryTypeOptionViewModel option in TypeOptions)
+                {
+                    <MudSelectItem T="string" Value="@option.Id">@option.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <div class="recipe-category-catalog-create-actions">
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Disabled="@IsSubmitting"
+                           OnClick="@SubmitAsync"
+                           aria-busy="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    }
+                    @Localizer["AddCategory"]
+                </MudButton>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <MudAlert Severity="Severity.Error" role="alert" Class="mt-3">@ErrorMessage</MudAlert>
+        }
+    </MudForm>
+</MudPaper>
+
+@code {
+    private MudForm _form = null!;
+    private CreateRecipeCategoryFormModelValidator _validator = null!;
+
+    [Parameter, EditorRequired]
+    public CreateRecipeCategoryFormModel Model { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecipeCategoryTypeOptionViewModel> TypeOptions { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<string> NameErrors { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<string> TypeErrors { get; set; } = [];
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public EventCallback OnNameChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnTypeChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _validator = new CreateRecipeCategoryFormModelValidator(
+            Localizer,
+            TypeOptions.Select(option => option.Id).ToArray());
+    }
+
+    public void ResetValidation()
+    {
+        _form.ResetValidation();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (IsSubmitting)
+        {
+            return;
+        }
+
+        await _form.Validate();
+        if (_form.IsValid)
+        {
+            await OnSave.InvokeAsync();
+        }
+    }
+
+    private async Task SetNameAsync(string value)
+    {
+        Model.Name = value;
+        await OnNameChanged.InvokeAsync();
+    }
+
+    private async Task SetTypeAsync(string value)
+    {
+        Model.Type = value;
+        await OnTypeChanged.InvokeAsync();
+    }
+
+    private static string? GetErrorText(IReadOnlyList<string> errors)
+    {
+        return errors.Count == 0 ? null : string.Join(Environment.NewLine, errors);
+    }
+}

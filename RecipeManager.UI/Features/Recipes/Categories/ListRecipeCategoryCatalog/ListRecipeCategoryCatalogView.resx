@@ -57,6 +57,45 @@
   <data name="NoMatches" xml:space="preserve">
     <value>No recipe categories match these filters.</value>
   </data>
+  <data name="AddCategory" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="CreateHeading" xml:space="preserve">
+    <value>Add recipe category</value>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>Select a type</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Enter a category name.</value>
+  </data>
+  <data name="NameTooLong" xml:space="preserve">
+    <value>Category name must not exceed 100 characters.</value>
+  </data>
+  <data name="TypeRequired" xml:space="preserve">
+    <value>Select a category type.</value>
+  </data>
+  <data name="TypeInvalid" xml:space="preserve">
+    <value>Select a supported category type.</value>
+  </data>
+  <data name="DuplicateName" xml:space="preserve">
+    <value>A recipe category with this name already exists.</value>
+  </data>
+  <data name="NameValidationFailed" xml:space="preserve">
+    <value>The category name could not be validated. Check it and try again.</value>
+  </data>
+  <data name="TypeValidationFailed" xml:space="preserve">
+    <value>The category type could not be validated. Select a type and try again.</value>
+  </data>
+  <data name="CreateValidationFailed" xml:space="preserve">
+    <value>The category could not be created. Review the form and try again.</value>
+  </data>
+  <data name="CreateForbidden" xml:space="preserve">
+    <value>You are not allowed to create recipe categories.</value>
+  </data>
+  <data name="CreatedSuccessfully" xml:space="preserve">
+    <value>Recipe category created.</value>
+  </data>
   <data name="SignInRequired" xml:space="preserve">
     <value>Your session has ended. Sign in to view recipe categories.</value>
   </data>

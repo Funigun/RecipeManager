@@ -1,0 +1,28 @@
+.recipe-category-catalog-create-fields {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr) auto;
+    align-items: start;
+    gap: 1rem;
+}
+
+.recipe-category-catalog-create-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+}
+
+@media (max-width: 600px) {
+    .recipe-category-catalog-create-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-category-catalog-create-actions {
+        justify-content: stretch;
+    }
+
+    .recipe-category-catalog-create-actions ::deep .mud-button-root {
+        flex: 1;
+    }
+}
