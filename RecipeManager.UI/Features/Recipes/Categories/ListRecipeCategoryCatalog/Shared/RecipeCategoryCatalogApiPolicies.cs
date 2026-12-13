@@ -23,4 +23,14 @@ public sealed class RecipeCategoryCatalogApiPolicies(
             .WithMessage(ApiErrorKind.Validation, localizer["CreateValidationFailed"])
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy Update { get; } =
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .MapValidationFor("Name", "Type")
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["EditForbidden"])
+            .WithMessage(ApiErrorKind.NotFound, localizer["EditNotFound"])
+            .WithMessage(ApiErrorKind.Validation, localizer["EditValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
 }

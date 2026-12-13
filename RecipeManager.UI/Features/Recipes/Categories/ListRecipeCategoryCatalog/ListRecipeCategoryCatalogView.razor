@@ -8,12 +8,17 @@
 @inject ApiRequestExecutor Requests
 
 <section class="recipe-category-catalog" aria-label="@Localizer["CatalogLabel"]">
+    @if (!string.IsNullOrWhiteSpace(_editSuccessMessage))
+    {
+        <MudAlert Severity="Severity.Success" role="status" aria-live="polite">@_editSuccessMessage</MudAlert>
+    }
+
     <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync">
         <ChildContent Context="catalog">
             <div class="recipe-category-catalog-content">
                 <RecipeCategoryCatalogToolbar Filter="@Filter"
                                               FilterChanged="@SetFilter"
-                                              IsLoading="@(_catalog.IsRunning || _createRequest.IsRunning)"
+                                              IsLoading="@IsCatalogInteractionDisabled"
                                               OnSearch="@ApplyNameFilterAsync"
                                               OnStatusChanged="@OnStatusChangedAsync" />
 
@@ -25,7 +30,7 @@
                                                      NameErrors="@_createNameErrors"
                                                      TypeErrors="@_createTypeErrors"
                                                      ErrorMessage="@_createRequest.ErrorMessage"
-                                                     IsSubmitting="@_createRequest.IsRunning"
+                                                     IsSubmitting="@(_createRequest.IsRunning || IsEditorOpen)"
                                                      OnNameChanged="@ClearCreateNameError"
                                                      OnTypeChanged="@ClearCreateTypeError"
                                                      OnSave="@CreateCategoryAsync" />
@@ -35,10 +40,21 @@
                                             Filter="@AppliedFilter"
                                             EmptyMessage="@GetEmptyMessage(catalog.TotalCount)"
                                             PageState="@PageState"
-                                            IsLoading="@(_catalog.IsRunning || _createRequest.IsRunning)"
+                                            IsLoading="@IsCatalogInteractionDisabled"
+                                            IsSubmitting="@_editRequest.IsRunning"
+                                            EditingCategoryId="@EditingCategoryId"
+                                            EditorModel="@EditorModel"
+                                            TypeOptions="@catalog.TypeOptions"
+                                            EditorNameErrors="@_editNameErrors"
+                                            EditorTypeErrors="@_editTypeErrors"
+                                            EditorErrorMessage="@_editRequest.ErrorMessage"
                                             OnToggleSort="@ToggleSortAsync"
                                             OnPageSizeChanged="@ChangePageSizeAsync"
-                                            OnPageChanged="@ChangePageAsync" />
+                                            OnPageChanged="@ChangePageAsync"
+                                            OnEdit="@BeginEdit"
+                                            OnEditorChanged="@ClearEditErrors"
+                                            OnSaveEditor="@SaveEditorAsync"
+                                            OnCancelEditor="@CancelEditor" />
             </div>
         </ChildContent>
         <LoadingContent>
@@ -50,6 +66,7 @@
 @code {
     private readonly ApiLoadState<RecipeCategoryCatalogViewModel> _catalog = new();
     private readonly ApiRequestState _createRequest = new();
+    private readonly ApiRequestState _editRequest = new();
 
     private RecipeCategoryCatalogFilterModel Filter { get; set; } = new();
 
@@ -59,9 +76,19 @@
 
     private readonly CreateRecipeCategoryFormModel CreateModel = new();
     private RecipeCategoryCatalogCreateForm? _createForm;
+    private readonly EditRecipeCategoryFormModel EditorModel = new();
+    private Guid? EditingCategoryId { get; set; }
 
     private string[] _createNameErrors = [];
     private string[] _createTypeErrors = [];
+    private string[] _editNameErrors = [];
+    private string[] _editTypeErrors = [];
+    private string? _editSuccessMessage;
+
+    private bool IsEditorOpen => EditingCategoryId is not null;
+
+    private bool IsCatalogInteractionDisabled =>
+        _catalog.IsRunning || _createRequest.IsRunning || _editRequest.IsRunning || IsEditorOpen;
 
     protected override Task OnInitializedAsync()
     {
@@ -86,9 +113,106 @@
         _createRequest.ClearError();
     }
 
+    private void BeginEdit(RecipeCategoryCatalogItemViewModel category)
+    {
+        if (IsCatalogInteractionDisabled || !category.CanEdit)
+        {
+            return;
+        }
+
+        EditingCategoryId = category.Id;
+        EditorModel.SetFromCategory(category);
+        ClearEditErrors();
+        _editSuccessMessage = null;
+    }
+
+    private void CancelEditor()
+    {
+        EditingCategoryId = null;
+        EditorModel.Name = string.Empty;
+        EditorModel.Type = string.Empty;
+        ClearEditErrors();
+    }
+
+    private void ClearEditErrors()
+    {
+        _editNameErrors = [];
+        _editTypeErrors = [];
+        _editRequest.ClearError();
+        _editSuccessMessage = null;
+    }
+
+    private async Task SaveEditorAsync()
+    {
+        if (_catalog.IsRunning ||
+            _editRequest.IsRunning ||
+            EditingCategoryId is not Guid categoryId ||
+            _catalog.Value is not { } catalog)
+        {
+            return;
+        }
+
+        ClearEditErrors();
+
+        RecipeCategoryCatalogItemViewModel? currentCategory =
+            catalog.Categories.FirstOrDefault(category => category.Id == categoryId);
+        if (currentCategory?.CanEdit != true)
+        {
+            _editRequest.SetError(Localizer["EditForbidden"]);
+            return;
+        }
+
+        ApiResult<RecipeCategoryCatalogItemViewModel> result = await Requests.RunAsync(
+            () => ApiClient.UpdateAsync(
+                categoryId,
+                EditorModel.ToApiRequest(),
+                catalog.TypeOptions),
+            _editRequest,
+            Policies.Update);
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Kind == ApiErrorKind.Validation)
+            {
+                SetEditValidationErrors(result.Error);
+            }
+
+            return;
+        }
+
+        if (result.Value is not { } updatedCategory)
+        {
+            _editRequest.SetError(Localizer["UnexpectedError"]);
+            return;
+        }
+
+        catalog.ReplaceCategory(updatedCategory);
+        CancelEditor();
+        _editSuccessMessage = Localizer["UpdatedSuccessfully"];
+    }
+
+    private void SetEditValidationErrors(ApiError error)
+    {
+        _editNameErrors = GetValidationErrors(error, "Name")
+            .Select(MapNameValidationError)
+            .Distinct()
+            .ToArray();
+        _editTypeErrors = GetValidationErrors(error, "Type")
+            .Select(MapTypeValidationError)
+            .Distinct()
+            .ToArray();
+    }
+
+    private static IReadOnlyList<string> GetValidationErrors(ApiError error, string field)
+    {
+        return error.ValidationErrors?
+            .Where(entry => entry.Key.Equals(field, StringComparison.OrdinalIgnoreCase))
+            .SelectMany(entry => entry.Value)
+            .ToArray() ?? [];
+    }
+
     private async Task CreateCategoryAsync()
     {
-        if (_catalog.IsRunning || _createRequest.IsRunning)
+        if (_catalog.IsRunning || _createRequest.IsRunning || IsEditorOpen)
         {
             return;
         }

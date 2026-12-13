@@ -16,6 +16,7 @@ using RecipeManager.Integration.Tests.CoreApi.TestFixtures;
 namespace RecipeManager.Integration.Tests.CoreApi.RecipeCategories;
 
 [Trait("Core.Api", "RecipeCategories")]
+[Collection("RecipeCategories")]
 public sealed class RecipeCategoryCatalogTests(WebApiFactory apiFactory) : BaseIntegrationTest(apiFactory)
 {
     [Fact]

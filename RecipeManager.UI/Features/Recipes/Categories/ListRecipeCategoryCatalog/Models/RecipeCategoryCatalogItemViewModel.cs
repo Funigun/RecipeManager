@@ -5,17 +5,24 @@ namespace RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
 public sealed record RecipeCategoryCatalogItemViewModel(
     Guid Id,
     string Name,
+    string TypeId,
     string TypeName,
-    bool IsActive)
+    bool IsActive,
+    bool CanEdit)
 {
     public static RecipeCategoryCatalogItemViewModel FromApiResponse(
         RecipeCategoryCatalogItemResponse response,
-        IReadOnlyDictionary<string, string> typeNames)
+        IReadOnlyList<RecipeCategoryTypeOptionViewModel> typeOptions)
     {
+        string typeName = typeOptions.FirstOrDefault(option =>
+            option.Id.Equals(response.Type, StringComparison.OrdinalIgnoreCase))?.Name ?? response.Type;
+
         return new(
             response.Id,
             response.Name,
-            typeNames.GetValueOrDefault(response.Type, response.Type),
-            string.Equals(response.Status, "Active", StringComparison.OrdinalIgnoreCase));
+            response.Type,
+            typeName,
+            string.Equals(response.Status, "Active", StringComparison.OrdinalIgnoreCase),
+            response.Actions.CanEdit);
     }
 }

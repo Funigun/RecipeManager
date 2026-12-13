@@ -1,6 +1,7 @@
 @using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
 @using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
 @using RecipeManager.UI.Features.Shared.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Components
 @inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
 
 <div class="recipe-category-catalog-table-wrap">
@@ -21,13 +22,14 @@
                 </th>
                 <th scope="col">@Localizer["Type"]</th>
                 <th scope="col">@Localizer["Status"]</th>
+                <th scope="col">@Localizer["Actions"]</th>
             </tr>
         </thead>
         <tbody>
             @if (Categories.Count == 0)
             {
                 <tr class="recipe-category-catalog-empty">
-                    <td colspan="3">
+                    <td colspan="4">
                         <MudAlert Severity="Severity.Info" Dense="true" role="status">@EmptyMessage</MudAlert>
                     </td>
                 </tr>
@@ -35,17 +37,46 @@
 
             @foreach (RecipeCategoryCatalogItemViewModel category in Categories)
             {
-                <tr @key="category.Id">
-                    <td data-label="@Localizer["Name"]">@category.Name</td>
-                    <td data-label="@Localizer["Type"]">@category.TypeName</td>
-                    <td data-label="@Localizer["Status"]">
-                        <MudChip T="string"
-                                 Size="Size.Small"
-                                 Color="@(category.IsActive ? Color.Success : Color.Warning)">
-                            @Localizer[category.IsActive ? "Active" : "Inactive"]
-                        </MudChip>
-                    </td>
-                </tr>
+                @if (EditingCategoryId == category.Id)
+                {
+                    <RecipeCategoryCatalogEditRow @key="category.Id"
+                                                  Model="@EditorModel"
+                                                  TypeOptions="@TypeOptions"
+                                                  NameErrors="@EditorNameErrors"
+                                                  TypeErrors="@EditorTypeErrors"
+                                                  ErrorMessage="@EditorErrorMessage"
+                                                  IsSubmitting="@IsSubmitting"
+                                                  IsActive="@category.IsActive"
+                                                  OnChanged="@OnEditorChanged"
+                                                  OnSave="@OnSaveEditor"
+                                                  OnCancel="@OnCancelEditor" />
+                }
+                else
+                {
+                    <tr @key="category.Id">
+                        <td data-label="@Localizer["Name"]">@category.Name</td>
+                        <td data-label="@Localizer["Type"]">@category.TypeName</td>
+                        <td data-label="@Localizer["Status"]">
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="@(category.IsActive ? Color.Success : Color.Warning)">
+                                @Localizer[category.IsActive ? "Active" : "Inactive"]
+                            </MudChip>
+                        </td>
+                        <td data-label="@Localizer["Actions"]">
+                            @if (category.CanEdit)
+                            {
+                                <MudTooltip Text="@Localizer["Edit"]">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Color="Color.Primary"
+                                                   Disabled="@IsActionDisabled"
+                                                   OnClick="@(() => OnEdit.InvokeAsync(category))"
+                                                   aria-label="@Localizer["Edit"]" />
+                                </MudTooltip>
+                            }
+                        </td>
+                    </tr>
+                }
             }
         </tbody>
     </MudSimpleTable>
@@ -84,8 +115,29 @@
     [Parameter, EditorRequired]
     public PageState PageState { get; set; } = null!;
 
+    [Parameter, EditorRequired]
+    public EditRecipeCategoryFormModel EditorModel { get; set; } = null!;
+
+    [Parameter]
+    public IReadOnlyList<RecipeCategoryTypeOptionViewModel> TypeOptions { get; set; } = [];
+
+    [Parameter]
+    public Guid? EditingCategoryId { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> EditorNameErrors { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<string> EditorTypeErrors { get; set; } = [];
+
+    [Parameter]
+    public string? EditorErrorMessage { get; set; }
+
     [Parameter]
     public bool IsLoading { get; set; }
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
 
     [Parameter]
     public EventCallback OnToggleSort { get; set; }
@@ -95,4 +147,18 @@
 
     [Parameter]
     public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnEditorChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnSaveEditor { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelEditor { get; set; }
+
+    [Parameter]
+    public EventCallback<RecipeCategoryCatalogItemViewModel> OnEdit { get; set; }
+
+    private bool IsActionDisabled => IsLoading || IsSubmitting || EditingCategoryId is not null;
 }

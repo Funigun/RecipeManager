@@ -25,4 +25,10 @@ public sealed class RecipeCategory : AuditableEntity, IEntity<RecipeCategoryId>
             Type = type
         };
     }
+
+    public void Update(string name, RecipeCategoryType type)
+    {
+        Name = name;
+        Type = type;
+    }
 }

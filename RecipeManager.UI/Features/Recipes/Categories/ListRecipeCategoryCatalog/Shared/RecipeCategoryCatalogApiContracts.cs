@@ -28,3 +28,5 @@ public sealed record RecipeCategoryCatalogItemActionResponse(
 public sealed record RecipeCategoryTypeOptionResponse(string Id, string Name);
 
 public sealed record CreateRecipeCategoryRequest(string? Name, string? Type);
+
+public sealed record UpdateRecipeCategoryRequest(string? Name, string? Type);

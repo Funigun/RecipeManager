@@ -76,6 +76,40 @@ public sealed class RecipeCategoryCatalogApiClient(
             : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
     }
 
+    public async Task<ApiResult<RecipeCategoryCatalogItemViewModel>> UpdateAsync(
+        Guid categoryId,
+        UpdateRecipeCategoryRequest requestBody,
+        IReadOnlyList<RecipeCategoryTypeOptionViewModel> typeOptions,
+        CancellationToken cancellationToken = default)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Put, $"api/recipe-categories/{categoryId}")
+        {
+            Content = JsonContent.Create(requestBody)
+        };
+        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
+        }
+
+        using HttpResponseMessage response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return await ApiResponse.ReadFailureAsync<RecipeCategoryCatalogItemViewModel>(
+                response,
+                cancellationToken);
+        }
+
+        RecipeCategoryCatalogItemResponse? updatedCategory =
+            await response.Content.ReadFromJsonAsync<RecipeCategoryCatalogItemResponse>(cancellationToken);
+        return updatedCategory is null
+            ? ApiResults.Failure<RecipeCategoryCatalogItemViewModel>(ApiErrorKind.Unexpected)
+            : ApiResults.Success(RecipeCategoryCatalogItemViewModel.FromApiResponse(updatedCategory, typeOptions));
+    }
+
     public void Dispose()
     {
         httpClient.Dispose();

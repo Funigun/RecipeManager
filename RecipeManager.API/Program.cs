@@ -17,6 +17,7 @@ using RecipeManager.Api.Features.MealCategories.Command.SoftDeleteMealCategory;
 using RecipeManager.Api.Features.MealCategories.Query.GetMealCategories;
 using RecipeManager.Api.Features.MealCategories.Query.GetMealCategoriesForDropdown;
 using RecipeManager.Api.Features.RecipeCategories.Command.CreateRecipeCategory;
+using RecipeManager.Api.Features.RecipeCategories.Command.UpdateRecipeCategory;
 using RecipeManager.Api.Features.RecipeCategories.Query.GetActiveRecipeCategoryOptions;
 using RecipeManager.Api.Features.RecipeCategories.Query.GetRecipeCategoryCatalog;
 using RecipeManager.Api.Features.RecipeCategories.Query.GetRecipeCategoryTypes;
@@ -99,6 +100,7 @@ try
     builder.Services.AddScoped<GetActiveRecipeCategoryOptionsQueryHandler>();
     builder.Services.AddScoped<GetRecipeCategoryTypesQueryHandler>();
     builder.Services.AddScoped<CreateRecipeCategoryCommandHandler>();
+    builder.Services.AddScoped<UpdateRecipeCategoryCommandHandler>();
     builder.Services.AddScoped<DeleteUnitCommandHandler>();
     builder.Services.AddScoped<UpdateUnitCommandHandler>();
     builder.Services.AddScoped<GetAllUnitsQueryHandler>();
