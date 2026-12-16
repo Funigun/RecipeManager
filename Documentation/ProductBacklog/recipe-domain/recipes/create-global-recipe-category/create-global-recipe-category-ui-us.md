@@ -8,21 +8,20 @@ As an administrator, I want to add a recipe category from the Admin Panel so tha
 
 ## Ownership and scope
 - Only administrators can use the create flow.
-- The category is added inline in the catalog.
+- The create form appears above the catalog list.
 
 ## Lifecycle behavior
-- The new row has a Name field and a required Type selector. It loads stable type IDs and friendly labels from the shared recipe category type-options endpoint, including Events and occasions, Cuisine, Course, Meal Type, and Cooking method.
-- Save creates the category. Cancel discards the row without changing the catalog.
+- The create form has a Name field and a required Type selector. It loads stable type IDs and friendly labels from the shared recipe category type-options endpoint, including Events and occasions, Cuisine, Course, Meal Type, and Cooking method.
+- Submitting Add creates the category. The form remains available after a failed request and clears its fields after success.
 
 ## Validation and edge cases
 - Name is trimmed, required, at most 100 characters, and unique case-insensitively across every type and status.
 - Field validation appears beside the relevant field. Other request failures appear inline without losing the entered values or active filter.
 
 ## Acceptance criteria
-- Given an administrator selects Add, when the entry row opens, then it provides Name, Type, Save, and Cancel.
+- Given an administrator opens the catalog, when the view loads, then the create form above the list provides Name, Type, and Add.
 - Given an administrator submits a blank, overlong, or globally duplicate name, when validation fails, then the reason appears beside Name and the entered values remain available to correct.
-- Given an administrator saves a valid name and type, when creation succeeds, then the catalog updates in place and an accessible status announcement reports success.
-- Given an administrator selects Cancel, when the entry row closes, then no category is created and the catalog is unchanged.
+- Given an administrator saves a valid name and type, when creation succeeds, then the catalog updates in place and the UI shows the global success snackbar.
 
 ## Traceability
 - Acceptance criteria: Ingredients AC-52, AC-54; Meal Planning AC-62, AC-65, AC-67–AC-68

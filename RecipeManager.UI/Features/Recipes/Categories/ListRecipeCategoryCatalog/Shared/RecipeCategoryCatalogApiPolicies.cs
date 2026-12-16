@@ -27,10 +27,41 @@ public sealed class RecipeCategoryCatalogApiPolicies(
     public ApiOperationPolicy Update { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
             .MapValidationFor("Name", "Type")
+            .WithSuccessMessage(localizer["UpdatedSuccessfully"])
             .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
             .WithMessage(ApiErrorKind.Forbidden, localizer["EditForbidden"])
             .WithMessage(ApiErrorKind.NotFound, localizer["EditNotFound"])
             .WithMessage(ApiErrorKind.Validation, localizer["EditValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy SoftDelete(string categoryName) =>
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer["SoftDeletedSuccessfully", categoryName])
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["SoftDeleteSignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["SoftDeleteForbidden"])
+            .WithMessage(ApiErrorKind.NotFound, localizer["SoftDeleteNotFound"])
+            .WithMessage(ApiErrorKind.Validation, localizer["SoftDeleteValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy Restore(string categoryName) =>
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer["RestoredSuccessfully", categoryName])
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["RestoreSignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["RestoreForbidden"])
+            .WithMessage(ApiErrorKind.NotFound, localizer["RestoreNotFound"])
+            .WithMessage(ApiErrorKind.Validation, localizer["RestoreValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy PermanentlyDelete(string categoryName) =>
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer["PermanentlyDeletedSuccessfully", categoryName])
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["PermanentDeleteSignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["PermanentDeleteForbidden"])
+            .WithMessage(ApiErrorKind.NotFound, localizer["PermanentDeleteNotFound"])
+            .WithMessage(ApiErrorKind.Validation, localizer["PermanentDeleteValidationFailed"])
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
 }

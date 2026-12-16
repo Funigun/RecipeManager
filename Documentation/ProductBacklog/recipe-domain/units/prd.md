@@ -39,7 +39,7 @@ As an administrator, I want to maintain global unit groups and their reference u
 
 **Acceptance criteria**
 - **AC-24:** Given units belong to the same group, then zero or one unit is its reference with factor `1`; when a reference exists, every factor has at most 2 decimal places, for every other unit `1 current unit = factor reference units`, and conversion to the reference multiplies by the factor; the unit catalog does not define conversions between different groups.
-- **AC-44:** Given an administrator opens the unit catalog, when units are displayed, then they appear in separate Weight, Volume, and Quantity sections; each table shows unit name, conversion factor, and reference status with consistent column widths, and action icons have accessible names.
+- **AC-44:** Given an administrator opens the unit catalog, when units are displayed, then they appear in separate Weight, Volume, and Quantity sections; desktop tables use consistent column widths and phone cards show unit name, conversion factor, and reference status, and action icons have accessible names.
 - **AC-45:** Given an administrator adds or edits a unit, when the form opens, then it appears in a modal and exposes the fields defined by the approved Units contract; validation failures are shown to the administrator.
 - **AC-46:** Given an administrator changes a group's reference unit, when ordinary add or edit operations are used, then the previous reference can be demoted, another unit can be promoted, and any affected factors can be updated while validation prevents more than one active reference.
 - **AC-47:** Given an administrator attempts to delete a reference or in-use unit, when deletion is rejected, then the UI shows the returned reason.
@@ -48,8 +48,8 @@ As an administrator, I want to maintain global unit groups and their reference u
 
 ## UI and UX needs
 
-- The Admin Panel presents Weight, Volume, and Quantity in separate sections. Each section uses a table with the same column layout and shows each unit's name, conversion factor, and reference status.
-- Add and edit forms open in modal dialogs. Row actions use icons with accessible names.
+- The Admin Panel presents Weight, Volume, and Quantity in separate sections. Each section uses a table on wider screens and compact cards on phones, showing unit name, conversion factor, and reference status.
+- Add and edit forms open in modal dialogs. Delete prompts for confirmation before the request. Row actions use icons with accessible names.
 - Reference status and conversion factors are changed through the ordinary add and edit modal. The form allows zero or one active reference in a group and rejects activating a second reference. The administrator updates affected factors as part of normal unit edits.
 - Show clear validation and deletion errors, including attempts to delete a reference or in-use unit.
 

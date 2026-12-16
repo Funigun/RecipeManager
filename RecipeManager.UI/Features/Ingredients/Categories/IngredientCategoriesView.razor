@@ -7,6 +7,7 @@
 @inject IngredientCategoriesApiClient ApiClient
 @inject IngredientCategoryApiPolicies Policies
 @inject ApiRequestExecutor Requests
+@inject IDialogService DialogService
 
 <section class="ingredient-category-catalog" aria-label="@Localizer["CatalogLabel"]">
     <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync" Context="catalog">
@@ -78,6 +79,7 @@
 
     private IngredientCategoryCreateForm? _createForm;
     private string? _createNameError;
+    private IngredientCategoryCatalogItemViewModel? _confirmationCategory;
 
     private IngredientCategoriesCatalogViewModel? Catalog => _catalog.Value;
 
@@ -86,7 +88,17 @@
     private bool IsSubmitting =>
         _createRequest.IsRunning ||
         _editorRequest.IsRunning ||
-        _actionRequest.IsRunning;
+        _actionRequest.IsRunning ||
+        _confirmationCategory is not null;
+
+    private static DialogOptions ConfirmationDialogOptions => new()
+    {
+        BackdropClick = false,
+        CloseButton = false,
+        CloseOnEscapeKey = false,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
 
     protected override Task OnInitializedAsync()
     {
@@ -160,7 +172,7 @@
         ApiResult<bool> result = await Requests.RunAsync(
             () => ApiClient.RenameAsync(categoryId, EditorModel.ToApiRequest()),
             _editorRequest,
-            Policies.Save);
+            Policies.Rename);
 
         if (!result.IsSuccess)
         {
@@ -192,7 +204,7 @@
         ApiResult<bool> result = await Requests.RunAsync(
             () => ApiClient.CreateAsync(model.ToApiRequest()),
             _createRequest,
-            Policies.Save);
+            Policies.Create);
         if (!result.IsSuccess)
         {
             if (result.Error?.Kind == ApiErrorKind.Validation)
@@ -305,39 +317,130 @@
         }
     }
 
-    private async Task ExecuteActionAsync(
-        Func<Task<ApiResult<bool>>> operation)
-    {
-        if (IsSubmitting || _catalog.IsRunning || IsEditorOpen)
-        {
-            return;
-        }
-
-        ApiResult<bool> result = await Requests.RunAsync(
-            operation,
-            _actionRequest,
-            Policies.Action);
-        if (result.IsSuccess)
-        {
-            await LoadCatalogAsync();
-        }
-    }
-
     private Task SoftDeleteAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return ExecuteActionAsync(
-            () => ApiClient.SoftDeleteAsync(category.Id));
+        return OpenActionConfirmationAsync(
+            category,
+            ConfirmationActionKind.SoftDelete,
+            Localizer["DeactivateDialogTitle"],
+            Localizer["DeactivateDialogPrompt", category.Name],
+            Localizer["SoftDelete"],
+            () => ExecuteActionAsync(
+                category,
+                ConfirmationActionKind.SoftDelete,
+                () => ApiClient.SoftDeleteAsync(category.Id),
+                Policies.SoftDelete));
     }
 
     private Task RestoreAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return ExecuteActionAsync(
-            () => ApiClient.RestoreAsync(category.Id));
+        return OpenActionConfirmationAsync(
+            category,
+            ConfirmationActionKind.Restore,
+            Localizer["RestoreDialogTitle"],
+            Localizer["RestoreDialogPrompt", category.Name],
+            Localizer["Restore"],
+            () => ExecuteActionAsync(
+                category,
+                ConfirmationActionKind.Restore,
+                () => ApiClient.RestoreAsync(category.Id),
+                Policies.Restore));
     }
 
     private Task PermanentlyDeleteAsync(IngredientCategoryCatalogItemViewModel category)
     {
-        return ExecuteActionAsync(
-            () => ApiClient.PermanentlyDeleteAsync(category.Id));
+        return OpenActionConfirmationAsync(
+            category,
+            ConfirmationActionKind.PermanentDelete,
+            Localizer["PermanentDeleteDialogTitle"],
+            Localizer["PermanentDeleteDialogPrompt", category.Name],
+            Localizer["PermanentlyDelete"],
+            () => ExecuteActionAsync(
+                category,
+                ConfirmationActionKind.PermanentDelete,
+                () => ApiClient.PermanentlyDeleteAsync(category.Id),
+                Policies.PermanentlyDelete));
+    }
+
+    private async Task OpenActionConfirmationAsync(
+        IngredientCategoryCatalogItemViewModel category,
+        ConfirmationActionKind actionKind,
+        string title,
+        string message,
+        string confirmText,
+        Func<Task<string?>> onConfirm)
+    {
+        if (_catalog.IsRunning || IsSubmitting || IsEditorOpen ||
+            !IsCurrentActionCandidate(category, actionKind))
+        {
+            return;
+        }
+
+        _confirmationCategory = category;
+        _actionRequest.ClearError();
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, message },
+            { dialog => dialog.ConfirmText, confirmText },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, actionKind },
+            { dialog => dialog.OnConfirm, onConfirm }
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            _confirmationCategory = null;
+        }
+    }
+
+    private async Task<string?> ExecuteActionAsync(
+        IngredientCategoryCatalogItemViewModel category,
+        ConfirmationActionKind actionKind,
+        Func<Task<ApiResult<bool>>> operation,
+        ApiOperationPolicy policy)
+    {
+        if (_actionRequest.IsRunning)
+        {
+            return Localizer["UnexpectedError"];
+        }
+
+        if (_catalog.IsRunning || IsEditorOpen || !IsCurrentActionCandidate(category, actionKind))
+        {
+            return Localizer["InvalidCategoryState"];
+        }
+
+        _actionRequest.ClearError();
+        ApiResult<bool> result = await Requests.RunAsync(operation, _actionRequest, policy);
+        if (!result.IsSuccess)
+        {
+            return _actionRequest.ErrorMessage ?? Localizer["UnexpectedError"];
+        }
+
+        await LoadCatalogAsync();
+        return null;
+    }
+
+    private bool IsCurrentActionCandidate(
+        IngredientCategoryCatalogItemViewModel category,
+        ConfirmationActionKind actionKind)
+    {
+        IngredientCategoryCatalogItemViewModel? current = Catalog?.Categories
+            .FirstOrDefault(item => item.Id == category.Id);
+        return current is not null &&
+               (actionKind switch
+               {
+                   ConfirmationActionKind.SoftDelete => !current.IsInactive && current.CanDelete,
+                   ConfirmationActionKind.Restore => current.IsInactive && current.CanRestore,
+                   ConfirmationActionKind.PermanentDelete => current.IsInactive && current.CanHardDelete,
+                   _ => false
+               });
     }
 }

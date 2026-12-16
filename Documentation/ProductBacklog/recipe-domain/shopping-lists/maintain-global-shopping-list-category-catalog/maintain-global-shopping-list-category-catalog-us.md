@@ -26,7 +26,8 @@ As an administrator, I want to maintain the global shopping-list category catalo
 
 ## UI behavior
 - The administrator can filter the catalog by All, Active, or Inactive categories; All is the default.
-- The list is displayed in position order and exposes loading, empty, validation, request-error, and success states.
+- The list defaults to ascending position order. Name and Position headers each toggle ascending or descending sort. Reorder arrows are available for active categories only when Position is sorted ascending.
+- The view exposes loading, empty, validation, request-error, and success states.
 - Soft-delete and permanent-delete require a shared, app-styled confirmation dialog.
 - Controls and row actions remain usable on phone and desktop, are keyboard-operable, and have accessible names.
 
@@ -38,7 +39,7 @@ As an administrator, I want to maintain the global shopping-list category catalo
 - **AC-63:** Existing ingredient assignments to an inactive category and generated shopping-list grouping remain valid.
 - **AC-64:** Restoring an inactive category makes it active at the end of the active group without changing assignments.
 - **AC-65:** Permanent deletion removes an unassigned category and is blocked with a visible reason when any Global or Private Ingredient is assigned to it.
-- **AC-66:** The admin view filters by All, Active, or Inactive and shows filtered results in position order.
+- **AC-66:** The admin view filters by All, Active, or Inactive. Results default to position order, and the Name and Position headers toggle ascending or descending sort.
 - **AC-67:** The admin view covers loading, empty, validation, request-error, and success states; all controls are responsive, keyboard-operable, and accessibly named.
 
 ## Traceability

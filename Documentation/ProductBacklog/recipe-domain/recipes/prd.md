@@ -44,7 +44,8 @@ These rules document the existing Recipe implementation and remain in force unle
   - It contains at least one ingredient entry.
   - Ingredient entries have a referenced Ingredient, Unit, and positive amount, and duplicate Ingredients are not allowed.
   - A preparation Recipe cannot contain the Ingredient it prepares.
-  - Recipe categories are optional, must exist, and cannot be duplicated.
+  - Recipe categories are optional, must exist, and cannot be duplicated on a Recipe. Only active categories are available for new classifications; inactive categories remain attached to existing Recipes.
+  - Recipe categories are a global admin-maintained catalog. Names are required, at most 100 characters, and unique case-insensitively across all category types and statuses. Admins can create, rename, soft-delete, restore, and permanently delete categories; permanent deletion requires an inactive category with no Recipe assignments.
 - **R-51 — Recipe sections and steps** *(Source: Current implementation)*
   - Section types are `PreCooking`, `IngredientsPreparation`, `Cooking`, and `Serving`; section types cannot repeat within a Recipe.
   - A Recipe requires at least `IngredientsPreparation` and `Cooking` sections.

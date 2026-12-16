@@ -8,7 +8,10 @@ public sealed record RecipeCategoryCatalogItemViewModel(
     string TypeId,
     string TypeName,
     bool IsActive,
-    bool CanEdit)
+    bool CanEdit,
+    bool CanSoftDelete,
+    bool CanRestore,
+    bool CanPermanentlyDelete)
 {
     public static RecipeCategoryCatalogItemViewModel FromApiResponse(
         RecipeCategoryCatalogItemResponse response,
@@ -23,6 +26,9 @@ public sealed record RecipeCategoryCatalogItemViewModel(
             response.Type,
             typeName,
             string.Equals(response.Status, "Active", StringComparison.OrdinalIgnoreCase),
-            response.Actions.CanEdit);
+            response.Actions.CanEdit,
+            response.Actions.CanSoftDelete,
+            response.Actions.CanRestore,
+            response.Actions.CanPermanentlyDelete);
     }
 }

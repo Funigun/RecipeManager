@@ -121,7 +121,7 @@ As an administrator, I want to maintain the global shopping-list category catalo
 - **AC-63:** Given an inactive category is referenced by one or more Global or Private Ingredients, then its existing assignments remain valid and generated shopping lists continue to use it.
 - **AC-64:** Given an administrator restores an inactive category, then it becomes active, is placed at the end of the active group, and existing assignments are unchanged.
 - **AC-65:** Given an administrator permanently deletes a category with no Global or Private Ingredient assignments, then the category is removed. If any assignment exists, deletion is blocked and the reason is shown.
-- **AC-66:** The admin shopping-list category view supports separate All, Active, and Inactive filters and displays categories in position order within the selected result.
+- **AC-66:** The admin shopping-list category view supports separate All, Active, and Inactive filters. Results default to position order; the Name and Position headers toggle ascending or descending sort.
 - **AC-67:** Given a category operation is loading, fails, succeeds, or has no results, then the admin view exposes the corresponding loading, error, success, and empty state without losing unrelated loaded data; controls remain usable on phone and desktop and have accessible names.
 
 **Related domain rules:** R-04, R-25
@@ -129,7 +129,7 @@ As an administrator, I want to maintain the global shopping-list category catalo
 ## UI and UX needs
 
 - Entry point: the administrator uses the existing Admin Panel shopping-list categories route.
-- The catalog is displayed by position. The All/Active/Inactive filter controls which rows are visible; All is the initial filter.
+- The catalog defaults to ascending position order. The All/Active/Inactive filter controls which rows are visible; All is the initial filter. The Name and Position headers toggle ascending or descending sort; reorder arrows are shown for active categories only while Position is sorted ascending.
 - Create and reorder operate in the catalog view. Soft-delete and permanent-delete use a shared, app-styled confirmation dialog, never a browser-native prompt.
 - Inactive rows offer Restore and permanent-delete actions. Active rows offer soft-delete and reorder actions.
 - Name and operation errors appear without discarding the loaded catalog. Successful mutations refresh the affected view and show confirmation.

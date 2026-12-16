@@ -69,6 +69,42 @@
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>
   </data>
+  <data name="SoftDelete" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="SoftDeleteCategory" xml:space="preserve">
+    <value>Deactivate category {0}</value>
+  </data>
+  <data name="SoftDeleteDialogTitle" xml:space="preserve">
+    <value>Deactivate recipe category</value>
+  </data>
+  <data name="SoftDeleteDialogPrompt" xml:space="preserve">
+    <value>Deactivate “{0}”? Existing recipes will keep this category.</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="RestoreDialogTitle" xml:space="preserve">
+    <value>Restore recipe category?</value>
+  </data>
+  <data name="RestoreDialogPrompt" xml:space="preserve">
+    <value>Restore “{0}” and make it available again?</value>
+  </data>
+  <data name="RestoreCategory" xml:space="preserve">
+    <value>Restore category {0}</value>
+  </data>
+  <data name="PermanentlyDelete" xml:space="preserve">
+    <value>Permanent delete</value>
+  </data>
+  <data name="PermanentlyDeleteCategory" xml:space="preserve">
+    <value>Permanently delete category {0}</value>
+  </data>
+  <data name="PermanentDeleteDialogTitle" xml:space="preserve">
+    <value>Permanently delete recipe category?</value>
+  </data>
+  <data name="PermanentDeleteDialogPrompt" xml:space="preserve">
+    <value>This permanently removes {0}. This action cannot be undone.</value>
+  </data>
   <data name="Save" xml:space="preserve">
     <value>Save</value>
   </data>
@@ -86,6 +122,51 @@
   </data>
   <data name="UpdatedSuccessfully" xml:space="preserve">
     <value>Recipe category updated.</value>
+  </data>
+  <data name="SoftDeletedSuccessfully" xml:space="preserve">
+    <value>{0} is now inactive.</value>
+  </data>
+  <data name="RestoredSuccessfully" xml:space="preserve">
+    <value>{0} is now active.</value>
+  </data>
+  <data name="PermanentlyDeletedSuccessfully" xml:space="preserve">
+    <value>{0} was permanently deleted.</value>
+  </data>
+  <data name="PermanentDeleteSignInRequired" xml:space="preserve">
+    <value>Your session has ended. Sign in to permanently delete recipe categories.</value>
+  </data>
+  <data name="PermanentDeleteForbidden" xml:space="preserve">
+    <value>You are not allowed to permanently delete recipe categories.</value>
+  </data>
+  <data name="PermanentDeleteNotFound" xml:space="preserve">
+    <value>This recipe category no longer exists.</value>
+  </data>
+  <data name="PermanentDeleteValidationFailed" xml:space="preserve">
+    <value>This category is active or assigned to one or more recipes, so it cannot be permanently deleted. Refresh the catalog and try again.</value>
+  </data>
+  <data name="RestoreSignInRequired" xml:space="preserve">
+    <value>Your session has ended. Sign in to restore recipe categories.</value>
+  </data>
+  <data name="RestoreForbidden" xml:space="preserve">
+    <value>You are not allowed to restore recipe categories.</value>
+  </data>
+  <data name="RestoreNotFound" xml:space="preserve">
+    <value>This recipe category no longer exists.</value>
+  </data>
+  <data name="RestoreValidationFailed" xml:space="preserve">
+    <value>This recipe category cannot be restored. Refresh the catalog and try again.</value>
+  </data>
+  <data name="SoftDeleteSignInRequired" xml:space="preserve">
+    <value>Your session has ended. Sign in to deactivate recipe categories.</value>
+  </data>
+  <data name="SoftDeleteForbidden" xml:space="preserve">
+    <value>You are not allowed to deactivate recipe categories.</value>
+  </data>
+  <data name="SoftDeleteNotFound" xml:space="preserve">
+    <value>This recipe category no longer exists.</value>
+  </data>
+  <data name="SoftDeleteValidationFailed" xml:space="preserve">
+    <value>This recipe category cannot be deactivated. Refresh the catalog and try again.</value>
   </data>
   <data name="SelectType" xml:space="preserve">
     <value>Select a type</value>

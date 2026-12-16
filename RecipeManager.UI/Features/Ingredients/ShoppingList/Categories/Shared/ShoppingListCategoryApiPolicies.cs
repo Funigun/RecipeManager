@@ -32,7 +32,7 @@ public sealed class ShoppingListCategoryApiPolicies(
         IStringLocalizer<ShoppingListCategoriesView> localizer,
         string successMessage)
     {
-        return CreatePolicy(localizer, ApiFailureDisplay.Snackbar, "CatalogChangedError")
+        return CreatePolicy(localizer, ApiFailureDisplay.Inline, "CatalogChangedError")
             .RefreshOn(ApiErrorKind.NotFound)
             .WithSuccessMessage(localizer[successMessage]);
     }

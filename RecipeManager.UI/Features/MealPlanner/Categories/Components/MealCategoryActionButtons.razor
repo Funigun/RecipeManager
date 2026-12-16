@@ -1,7 +1,7 @@
 @using RecipeManager.UI.Features.MealPlanner.Categories.Models
 @inject IStringLocalizer<MealCategoriesView> Localizer
 
-@if (Item.Actions.CanSoftDelete)
+@if (Item.IsActive && Item.Actions.CanSoftDelete)
 {
     <MudTooltip Text="@Localizer["Deactivate"]">
         <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
@@ -12,10 +12,10 @@
     </MudTooltip>
 }
 
-@if (Item.Actions.CanRestore)
+@if (!Item.IsActive && Item.Actions.CanRestore)
 {
     <MudTooltip Text="@Localizer["Restore"]">
-        <MudIconButton Icon="@Icons.Material.Filled.RestoreFromTrash"
+        <MudIconButton Icon="@Icons.Material.Filled.Restore"
                        Color="Color.Primary"
                        Disabled="@Disabled"
                        OnClick="@(() => OnRestore.InvokeAsync(Item))"
@@ -23,7 +23,7 @@
     </MudTooltip>
 }
 
-@if (Item.Actions.CanHardDelete && !Item.IsInUse)
+@if (!Item.IsActive && Item.Actions.CanHardDelete && !Item.IsInUse)
 {
     <MudTooltip Text="@Localizer["Delete"]">
         <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
@@ -33,7 +33,7 @@
                        aria-label="@Localizer["Delete"]" />
     </MudTooltip>
 }
-else if (Item.IsInUse)
+else if (!Item.IsActive && Item.IsInUse)
 {
     <MudText Typo="Typo.caption">@Localizer["HardDeleteUnavailable"]</MudText>
 }

@@ -63,15 +63,15 @@ As an administrator, I want to maintain the global meal-category catalog so that
 - **AC-23 (meal-category catalog):** Given an administrator adds a category to the global meal-category catalog, when a regular user selects a meal category, then the added category is available; regular users cannot create, rename, soft-delete, hard-delete, or restore entries in that catalog.
 - **AC-56:** Given a meal category is not assigned to a meal-plan entry, when an administrator confirms hard deletion, then the category is permanently removed from the catalog.
 - **AC-57:** Given a meal category is assigned to one or more meal-plan entries, when an administrator attempts hard deletion, then hard deletion is blocked, the category remains in its current state, and the administrator sees a message that it is in use.
-- **AC-58:** Given an administrator views the global catalog, when the list is displayed, then all categories appear in one unpaged list sorted by name A–Z; the administrator can filter by name and toggle between A–Z and Z–A sorting.
+- **AC-58:** Given an administrator views the global catalog, when the list is displayed, then all categories appear in one unpaged list with Name, Status, Usage, and Actions columns, sorted by name A–Z; the administrator can filter by name and toggle between A–Z and Z–A sorting.
 - **AC-60:** Given an administrator soft-deletes any category, when the change is saved, then existing meal-plan entries retain the category, the category is marked soft-deleted in the admin catalog, and it is unavailable for new meal-plan selections.
 - **AC-61:** Given a soft-deleted category exists, when an administrator restores it, then it becomes available for new meal-plan selections again.
 - **AC-62:** Given an administrator adds a category, when its trimmed name is empty, longer than 100 characters, or duplicates an active or soft-deleted category using case-insensitive comparison, then the change is rejected with a validation message.
-- **AC-63:** Given an administrator opens the catalog, while categories are loading a table skeleton is shown; if loading fails, an inline error and Retry action are shown, and retry preserves the active filter.
-- **AC-64:** Given the catalog has no categories, the administrator sees “No available categories” and an Add action; when a filter has no matches, the administrator sees a distinct no-match message and a Clear filter action.
+- **AC-63:** Given an administrator opens the catalog, while the initial request is loading the shared loading indicator is shown; refreshes show progress, and if loading fails an inline error and Retry action are shown without changing the active filter.
+- **AC-64:** Given the catalog has no categories, the administrator sees the empty-catalog message while the create form remains above the list; when the name filter has no matches, the administrator sees a distinct no-match message and can edit the filter.
 - **AC-65:** Given category creation fails validation or submission, the administrator sees field validation at the name input or an inline submission error, and the entered name and active filter are preserved for retry.
-- **AC-66:** Given a lifecycle action fails, the administrator sees an inline action error and the catalog/filter remain unchanged; a soft-delete or hard-delete confirmation remains open so the action can be retried or canceled.
-- **AC-67:** Given category creation, soft deletion, restoration, or hard deletion succeeds, the catalog updates in place without a toast and an accessible status announcement reports the result.
+- **AC-66:** Given a lifecycle action fails, the administrator sees the error in its confirmation dialog and the catalog/filter remain unchanged; the dialog remains open so the action can be retried or canceled.
+- **AC-67:** Given category creation, soft deletion, restoration, or hard deletion succeeds, the catalog updates in place and the global success snackbar reports the result.
 - **AC-68:** Given an administrator uses the catalog on desktop, tablet, or mobile, the same responsive view remains usable; controls and dialogs are keyboard-operable, labeled, and announce relevant status changes.
 
 **Related domain rules:** R-15, R-25, R-53, R-54
@@ -79,17 +79,17 @@ As an administrator, I want to maintain the global meal-category catalog so that
 ## UI and UX needs
 
 - US-20 uses one admin catalog list without paging.
-- Admins add categories inline with Save and Cancel actions.
+- The create form appears above the list and submits with Add; there is no create-row Cancel action.
 - The list supports filtering by category name and toggling name sort between A–Z and Z–A.
 - The admin list includes active and soft-deleted categories and visibly identifies soft-deleted entries.
 - The admin list has no rename or edit action.
-- Soft deletion and hard deletion use distinct app-styled confirmation dialogs.
+- Soft deletion, restoration, and hard deletion use app-styled confirmation dialogs.
 - A soft-deleted category has a Restore action.
 - Hard deletion is unavailable when the category is assigned to meal-plan entries, and the UI explains why.
-- On initial load, the admin list shows a table skeleton. Load failures show an inline error with Retry and retain the current filter.
-- An empty catalog shows “No available categories” with an Add action; a filter with no matches has a separate message and Clear filter action.
-- Create validation errors appear at the name input. Failed submissions preserve the entered name and filter; lifecycle errors appear inline and preserve the current catalog state.
-- Successful actions update the list in place without a toast and use an accessible status announcement.
+- On initial load, the shared loading indicator is shown; refreshing an already loaded catalog shows progress. Load failures show an inline error with Retry and retain the current filter.
+- The list includes a Usage column indicating whether each category is in use. An empty catalog shows its empty message while the create form remains available above the list; a filter with no matches has a separate message and the name filter remains editable.
+- Create validation errors appear at the name input. Failed submissions preserve the entered name and filter; lifecycle errors appear in the open confirmation dialog and preserve the current catalog state.
+- Successful actions update the list in place and show the global success snackbar.
 - Use the responsive rules in `Documentation/MVP/UI-Specification.md` and keyboard-operable, labeled controls and dialogs. No WCAG conformance level is asserted here.
 
 ## Impact on existing system

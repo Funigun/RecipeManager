@@ -120,6 +120,12 @@
   <data name="PermanentDeletePrompt" xml:space="preserve">
     <value>Delete “{0}” forever? This action cannot be undone.</value>
   </data>
+  <data name="RestoreTitle" xml:space="preserve">
+    <value>Restore category</value>
+  </data>
+  <data name="RestorePrompt" xml:space="preserve">
+    <value>Restore “{0}” and make it available for new assignments again?</value>
+  </data>
   <data name="DeactivateSuccess" xml:space="preserve">
     <value>Category deactivated.</value>
   </data>

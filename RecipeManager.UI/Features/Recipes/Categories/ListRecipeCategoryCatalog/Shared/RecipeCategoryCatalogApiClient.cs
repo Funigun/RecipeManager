@@ -110,6 +110,82 @@ public sealed class RecipeCategoryCatalogApiClient(
             : ApiResults.Success(RecipeCategoryCatalogItemViewModel.FromApiResponse(updatedCategory, typeOptions));
     }
 
+    public async Task<ApiResult<bool>> SoftDeleteAsync(
+        Guid categoryId,
+        CancellationToken cancellationToken = default)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Delete, $"api/recipe-categories/{categoryId:D}");
+        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
+        }
+        else
+        {
+            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
+        }
+
+        using HttpResponseMessage response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
+    }
+
+    public async Task<ApiResult<bool>> RestoreAsync(
+        Guid categoryId,
+        CancellationToken cancellationToken = default)
+    {
+        using HttpRequestMessage request = new(
+            HttpMethod.Post,
+            $"api/recipe-categories/{categoryId:D}/restore");
+        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
+        }
+        else
+        {
+            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
+        }
+
+        using HttpResponseMessage response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
+    }
+
+    public async Task<ApiResult<bool>> PermanentlyDeleteAsync(
+        Guid categoryId,
+        CancellationToken cancellationToken = default)
+    {
+        using HttpRequestMessage request = new(
+            HttpMethod.Delete,
+            $"api/recipe-categories/{categoryId:D}/permanent");
+        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
+        }
+        else
+        {
+            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
+        }
+
+        using HttpResponseMessage response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        return response.IsSuccessStatusCode
+            ? ApiResults.Success(true)
+            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
+    }
+
     public void Dispose()
     {
         httpClient.Dispose();

@@ -93,6 +93,39 @@
   <data name="PermanentlyDelete" xml:space="preserve">
     <value>Permanently delete</value>
   </data>
+  <data name="DeactivateDialogTitle" xml:space="preserve">
+    <value>Deactivate ingredient category?</value>
+  </data>
+  <data name="DeactivateDialogPrompt" xml:space="preserve">
+    <value>Deactivate “{0}”? Existing ingredient classifications will remain.</value>
+  </data>
+  <data name="RestoreDialogTitle" xml:space="preserve">
+    <value>Restore ingredient category?</value>
+  </data>
+  <data name="RestoreDialogPrompt" xml:space="preserve">
+    <value>Restore “{0}” so it can be used for new ingredient classifications again?</value>
+  </data>
+  <data name="PermanentDeleteDialogTitle" xml:space="preserve">
+    <value>Permanently delete ingredient category?</value>
+  </data>
+  <data name="PermanentDeleteDialogPrompt" xml:space="preserve">
+    <value>Permanently delete “{0}”? This cannot be undone.</value>
+  </data>
+  <data name="CreatedSuccessfully" xml:space="preserve">
+    <value>Ingredient category created.</value>
+  </data>
+  <data name="RenamedSuccessfully" xml:space="preserve">
+    <value>Ingredient category renamed.</value>
+  </data>
+  <data name="DeactivatedSuccessfully" xml:space="preserve">
+    <value>Ingredient category deactivated.</value>
+  </data>
+  <data name="RestoredSuccessfully" xml:space="preserve">
+    <value>Ingredient category restored.</value>
+  </data>
+  <data name="PermanentlyDeletedSuccessfully" xml:space="preserve">
+    <value>Ingredient category permanently deleted.</value>
+  </data>
   <data name="PageSize" xml:space="preserve">
     <value>Rows per page</value>
   </data>
