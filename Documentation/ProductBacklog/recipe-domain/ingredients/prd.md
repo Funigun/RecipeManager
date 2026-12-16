@@ -47,6 +47,7 @@ See the shared roles and permissions in the [domain redesign overview](../overvi
   - Ingredient classification categories and shopping-list categories are separate concepts and catalogs.
   - The global classification-category catalog is maintained by administrators.
   - Category names are required, are at most 100 characters, and are unique using case-insensitive comparison.
+  - Soft-deleted categories become inactive; existing assignments remain valid, but inactive categories cannot be assigned to new ingredients. An inactive category can be restored and can be permanently deleted only when no Global or Private Ingredient uses it.
 
 ## User stories
 
@@ -124,7 +125,7 @@ As an administrator, I want to maintain global ingredient classification categor
 
 ## UI and UX needs
 
-- The Admin Panel shows the global ingredient-classification catalog in a table. Add and edit use inline rows with Save and Cancel. Row actions use icons with accessible names.
+- The Admin Panel shows the global ingredient-classification catalog in a table. A create form appears above the table; editing opens the selected row inline with Save and Cancel. Row actions use icons with accessible names.
 - Admins can add, rename, soft-delete, restore, and permanently delete eligible categories. Soft-delete keeps existing ingredient assignments and marks the category inactive/deprecated. Permanent deletion requires an inactive category with no global or private ingredient assignments. Destructive actions use a shared, app-styled confirmation dialog, not a browser-native prompt.
 - The table filters by All/Active/Inactive status and category name, sorts A–Z/Z–A through the name-column header and direction icon, and has bottom pagination with page sizes 5, 10, and 20 plus Previous/Next controls.
 - Classification categories remain separate from shopping-list categories. New entries are available for ingredient classification.

@@ -14,9 +14,10 @@ public sealed class IngredientCategoryApiPolicies(
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
 
-    public ApiOperationPolicy Save { get; } =
+    public ApiOperationPolicy Create { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
             .MapValidationFor("Name")
+            .WithSuccessMessage(localizer["CreatedSuccessfully"])
             .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
             .WithMessage(ApiErrorKind.Forbidden, localizer["ActionForbidden"])
             .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
@@ -24,14 +25,39 @@ public sealed class IngredientCategoryApiPolicies(
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
 
-    public ApiOperationPolicy Action { get; } =
-        new ApiOperationPolicy()
+    public ApiOperationPolicy Rename { get; } =
+        new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .MapValidationFor("Name")
+            .WithSuccessMessage(localizer["RenamedSuccessfully"])
+            .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
+            .WithMessage(ApiErrorKind.Forbidden, localizer["ActionForbidden"])
+            .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
+            .WithMessage(ApiErrorKind.Validation, localizer["NameValidationFailed"])
+            .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
+            .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+
+    public ApiOperationPolicy SoftDelete { get; } =
+        CreateActionPolicy(localizer, "DeactivatedSuccessfully");
+
+    public ApiOperationPolicy Restore { get; } =
+        CreateActionPolicy(localizer, "RestoredSuccessfully");
+
+    public ApiOperationPolicy PermanentlyDelete { get; } =
+        CreateActionPolicy(localizer, "PermanentlyDeletedSuccessfully");
+
+    private static ApiOperationPolicy CreateActionPolicy(
+        IStringLocalizer<IngredientCategoriesView> localizer,
+        string successMessage)
+    {
+        return new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer[successMessage])
             .WithMessage(ApiErrorKind.Unauthorized, localizer["SignInRequired"])
             .WithMessage(ApiErrorKind.Forbidden, localizer["ActionForbidden"])
             .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
             .WithMessage(ApiErrorKind.Validation, error => GetActionValidationMessage(error, localizer))
             .WithMessage(ApiErrorKind.Network, localizer["NetworkError"])
             .WithMessage(ApiErrorKind.Unexpected, localizer["UnexpectedError"]);
+    }
 
     private static string GetActionValidationMessage(
         ApiError error,

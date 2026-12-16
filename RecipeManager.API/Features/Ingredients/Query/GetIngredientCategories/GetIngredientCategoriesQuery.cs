@@ -1,4 +1,3 @@
-using System.Globalization;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
@@ -6,16 +5,15 @@ using RecipeManager.Api.Application;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.Ingredients;
 using RecipeManager.Api.Features.Validation;
+using RecipeManager.Api.Shared.Contracts;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 
 namespace RecipeManager.Api.Features.Ingredients.Query.GetIngredientCategories;
 
 public sealed record GetIngredientCategoriesRequest(
     string? Name,
-    string? Status,
-    string? Page,
-    string? PageSize,
-    string? SortDirection);
+    string Status,
+    RequestParametersDto Parameters);
 
 public sealed record IngredientCategoryItemDto(
     Guid CategoryId,
@@ -82,9 +80,9 @@ public sealed class GetIngredientCategoriesQueryHandler(
             return BaseValidator<GetIngredientCategoriesRequest>.ToValidationError(validationResult);
         }
 
-        int page = int.Parse(request.Page!, CultureInfo.InvariantCulture);
-        int pageSize = int.Parse(request.PageSize!, CultureInfo.InvariantCulture);
-        string status = request.Status!;
+        int page = request.Parameters.Page;
+        int pageSize = request.Parameters.PageSize;
+        string status = request.Status;
         bool isAdmin = currentUser.HasRole(UserRoles.Admin);
 
         IQueryable<IngredientCategory> categories = dbContext.IngredientCategories.AsNoTracking();
@@ -108,7 +106,7 @@ public sealed class GetIngredientCategoriesQueryHandler(
 
         int skip = (int)Math.Min(((long)page - 1) * pageSize, int.MaxValue);
         IOrderedQueryable<IngredientCategory> orderedCategories =
-            request.SortDirection!.Equals("asc", StringComparison.OrdinalIgnoreCase)
+            request.Parameters.SortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
                 ? categories.OrderBy(category => category.Name)
                 : categories.OrderByDescending(category => category.Name);
         List<IngredientCategoryListProjection> pageRows = await orderedCategories

@@ -1,5 +1,4 @@
 ﻿using RecipeManager.Api.Domain.Common.Abstractions;
-using RecipeManager.Api.Domain.Units.Enums;
 using RecipeManager.Api.Shared.Contracts.Exceptions;
 
 namespace RecipeManager.Api.Domain.Units;

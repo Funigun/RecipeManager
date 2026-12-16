@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.MealPlan;
-using RecipeManager.Api.Features.MealCategories;
 
 namespace RecipeManager.Api.Features.MealCategories.Query.GetMealCategoriesForDropdown;
 

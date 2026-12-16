@@ -186,6 +186,18 @@
   <data name="HardDeleteUnavailable" xml:space="preserve">
     <value>Cannot hard-delete: category is in use.</value>
   </data>
+  <data name="ConfirmSoftDeleteHeading" xml:space="preserve">
+    <value>Deactivate meal category?</value>
+  </data>
+  <data name="ConfirmSoftDeleteText" xml:space="preserve">
+    <value>Deactivate “{0}”? Existing meal plans will keep this category.</value>
+  </data>
+  <data name="ConfirmRestoreHeading" xml:space="preserve">
+    <value>Restore meal category?</value>
+  </data>
+  <data name="ConfirmRestoreText" xml:space="preserve">
+    <value>Restore “{0}” and make it available for new meal plans again?</value>
+  </data>
   <data name="EmptyCatalog" xml:space="preserve">
     <value>No meal categories have been added yet.</value>
   </data>
@@ -200,6 +212,18 @@
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="CreateSuccess" xml:space="preserve">
+    <value>Meal category created.</value>
+  </data>
+  <data name="SoftDeleteSuccess" xml:space="preserve">
+    <value>Meal category deactivated.</value>
+  </data>
+  <data name="RestoreSuccess" xml:space="preserve">
+    <value>Meal category restored.</value>
+  </data>
+  <data name="HardDeleteSuccess" xml:space="preserve">
+    <value>Meal category permanently deleted.</value>
   </data>
   <data name="CategoryInUse" xml:space="preserve">
     <value>This category is in use and cannot be hard-deleted.</value>

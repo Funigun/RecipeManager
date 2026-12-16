@@ -11,6 +11,8 @@ public sealed class RecipeCategory : AuditableEntity, IEntity<RecipeCategoryId>
 
     public RecipeCategoryType Type { get; set; }
 
+    public RecipeCategoryStatus Status { get; set; } = RecipeCategoryStatus.Active;
+
     private RecipeCategory()
     {
     }
@@ -22,5 +24,31 @@ public sealed class RecipeCategory : AuditableEntity, IEntity<RecipeCategoryId>
             Name = name,
             Type = type
         };
+    }
+
+    public void Update(string name, RecipeCategoryType type)
+    {
+        Name = name;
+        Type = type;
+    }
+
+    public void Deactivate()
+    {
+        if (Status != RecipeCategoryStatus.Active)
+        {
+            throw new InvalidOperationException("Only an active recipe category can be deactivated.");
+        }
+
+        Status = RecipeCategoryStatus.Inactive;
+    }
+
+    public void Restore()
+    {
+        if (Status != RecipeCategoryStatus.Inactive)
+        {
+            throw new InvalidOperationException("Only an inactive recipe category can be restored.");
+        }
+
+        Status = RecipeCategoryStatus.Active;
     }
 }

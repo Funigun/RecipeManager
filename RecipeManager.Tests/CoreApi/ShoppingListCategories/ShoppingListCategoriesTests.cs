@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +10,6 @@ using RecipeManager.Api.Features.ShoppingListCategories.Command.CreateShoppingLi
 using RecipeManager.Api.Features.ShoppingListCategories.Command.ReorderShoppingListCategories;
 using RecipeManager.Api.Features.ShoppingListCategories.Query.GetActiveShoppingListCategoryOptions;
 using RecipeManager.Api.Features.ShoppingListCategories.Query.GetShoppingListCategories;
-using RecipeManager.Api.Persistance;
 using RecipeManager.Integration.Tests.Common.Users;
 using RecipeManager.Integration.Tests.CoreApi.TestFixtures;
 

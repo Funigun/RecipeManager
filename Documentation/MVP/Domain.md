@@ -157,7 +157,8 @@ A category used to classify ingredients independently of their shopping-list gro
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
-| `Name` | Category name | Yes | Required; maximum 100 characters; unique using case-insensitive comparison |
+| `Name` | Category name | Yes | Required; maximum 100 characters; unique using case-insensitive comparison across active and inactive categories |
+| `Status` | Whether the category is available for new classifications | Yes | `Active` or `Inactive` |
 
 ##### Relationships
 
@@ -167,6 +168,8 @@ A category used to classify ingredients independently of their shopping-list gro
 
 - Ingredient classification categories are maintained by admins.
 - Ingredient-category management belongs to the Ingredients feature context; it is not a separate product domain.
+- Soft-deleted categories become inactive; existing ingredient assignments remain valid, but inactive categories cannot be assigned to new ingredients.
+- An inactive category can be restored. Permanent deletion is allowed only for an inactive category with no ingredient assignments.
 - Classification categories and shopping-list categories are separate concepts.
 
 ### Shopping-List Category
@@ -431,8 +434,9 @@ A category used to classify recipes.
 | Field | Meaning | Required | Constraints |
 |---|---|---:|---|
 | `Id` | Stable identity of the category | Yes | Unique |
-| `Name` | Category name | Yes | Maximum 100 characters |
+| `Name` | Category name | Yes | Required; maximum 100 characters; unique using case-insensitive comparison across all types and statuses |
 | `Type` | Category classification | Yes | `Events`, `Cuisine`, `Course`, `MealType`, or `CookingMethod` |
+| `Status` | Whether the category is available for new recipe classifications | Yes | `Active` or `Inactive` |
 
 ##### Relationships
 
@@ -442,6 +446,8 @@ A category used to classify recipes.
 
 - Recipe categories are maintained by admins.
 - Recipe-category management belongs to the Recipes feature context; it is not a separate product domain.
+- Inactive categories remain attached to existing Recipes but are not available for new classifications.
+- Admins can create, rename, soft-delete, restore, and permanently delete categories. Permanent deletion is allowed only for an inactive category with no Recipe assignments.
 
 ### Cookbook Aggregate
 

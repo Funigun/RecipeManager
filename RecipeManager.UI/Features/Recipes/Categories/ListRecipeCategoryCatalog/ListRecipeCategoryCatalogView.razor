@@ -1,0 +1,635 @@
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Components
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
+@inject RecipeCategoryCatalogApiClient ApiClient
+@inject RecipeCategoryCatalogApiPolicies Policies
+@inject ApiRequestExecutor Requests
+@inject IDialogService DialogService
+
+<section class="recipe-category-catalog" aria-label="@Localizer["CatalogLabel"]">
+    <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync">
+        <ChildContent Context="catalog">
+            <div class="recipe-category-catalog-content">
+                <RecipeCategoryCatalogToolbar Filter="@Filter"
+                                              FilterChanged="@SetFilter"
+                                              IsLoading="@IsCatalogInteractionDisabled"
+                                              OnSearch="@ApplyNameFilterAsync"
+                                              OnStatusChanged="@OnStatusChangedAsync" />
+
+                @if (catalog.CanAdd)
+                {
+                    <RecipeCategoryCatalogCreateForm @ref="_createForm"
+                                                     Model="@CreateModel"
+                                                     TypeOptions="@catalog.TypeOptions"
+                                                     NameErrors="@_createNameErrors"
+                                                     TypeErrors="@_createTypeErrors"
+                                                     ErrorMessage="@_createRequest.ErrorMessage"
+                                                     IsSubmitting="@(_createRequest.IsRunning || IsEditorOpen)"
+                                                     OnNameChanged="@ClearCreateNameError"
+                                                     OnTypeChanged="@ClearCreateTypeError"
+                                                     OnSave="@CreateCategoryAsync" />
+                }
+
+                <RecipeCategoryCatalogTable Categories="@catalog.Categories"
+                                            Filter="@AppliedFilter"
+                                            EmptyMessage="@GetEmptyMessage(catalog.TotalCount)"
+                                            PageState="@PageState"
+                                            IsLoading="@IsCatalogInteractionDisabled"
+                                            IsSubmitting="@_editRequest.IsRunning"
+                                            EditingCategoryId="@EditingCategoryId"
+                                            EditorModel="@EditorModel"
+                                            TypeOptions="@catalog.TypeOptions"
+                                            EditorNameErrors="@_editNameErrors"
+                                            EditorTypeErrors="@_editTypeErrors"
+                                            EditorErrorMessage="@_editRequest.ErrorMessage"
+                                            OnToggleSort="@ToggleSortAsync"
+                                            OnPageSizeChanged="@ChangePageSizeAsync"
+                                            OnPageChanged="@ChangePageAsync"
+                                            OnEdit="@BeginEdit"
+                                            OnSoftDelete="@OpenSoftDeleteDialogAsync"
+                                            OnRestore="@OpenRestoreDialogAsync"
+                                            OnPermanentlyDelete="@OpenPermanentDeleteDialogAsync"
+                                            OnEditorChanged="@ClearEditErrors"
+                                            OnSaveEditor="@SaveEditorAsync"
+                                            OnCancelEditor="@CancelEditor" />
+            </div>
+        </ChildContent>
+        <LoadingContent>
+            <RecipeCategoryCatalogSkeleton LoadingLabel="@Localizer["Loading"]" />
+        </LoadingContent>
+    </ApiLoadContent>
+</section>
+
+@code {
+    private readonly ApiLoadState<RecipeCategoryCatalogViewModel> _catalog = new();
+    private readonly ApiRequestState _createRequest = new();
+    private readonly ApiRequestState _editRequest = new();
+    private readonly ApiRequestState _softDeleteRequest = new();
+    private readonly ApiRequestState _restoreRequest = new();
+    private readonly ApiRequestState _permanentDeleteRequest = new();
+
+    private RecipeCategoryCatalogFilterModel Filter { get; set; } = new();
+
+    private RecipeCategoryCatalogFilterModel AppliedFilter { get; set; } = new();
+
+    private PageState PageState { get; set; } = new(1, 10, 0);
+
+    private readonly CreateRecipeCategoryFormModel CreateModel = new();
+    private RecipeCategoryCatalogCreateForm? _createForm;
+    private readonly EditRecipeCategoryFormModel EditorModel = new();
+    private Guid? EditingCategoryId { get; set; }
+    private RecipeCategoryCatalogItemViewModel? _softDeleteCategory;
+    private RecipeCategoryCatalogItemViewModel? _restoreCategory;
+    private RecipeCategoryCatalogItemViewModel? _permanentDeleteCategory;
+
+    private string[] _createNameErrors = [];
+    private string[] _createTypeErrors = [];
+    private string[] _editNameErrors = [];
+    private string[] _editTypeErrors = [];
+    private bool IsEditorOpen => EditingCategoryId is not null;
+
+    private bool IsCatalogInteractionDisabled =>
+        _catalog.IsRunning ||
+        _createRequest.IsRunning ||
+        _editRequest.IsRunning ||
+        _softDeleteRequest.IsRunning ||
+        _restoreRequest.IsRunning ||
+        _permanentDeleteRequest.IsRunning ||
+        IsEditorOpen ||
+        _softDeleteCategory is not null ||
+        _restoreCategory is not null ||
+        _permanentDeleteCategory is not null;
+
+    private static DialogOptions ConfirmationDialogOptions => new()
+    {
+        BackdropClick = false,
+        CloseButton = false,
+        CloseOnEscapeKey = false,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadCatalogAsync();
+    }
+
+    private Task SetFilter(RecipeCategoryCatalogFilterModel filter)
+    {
+        Filter = filter;
+        return Task.CompletedTask;
+    }
+
+    private void ClearCreateNameError()
+    {
+        _createNameErrors = [];
+        _createRequest.ClearError();
+    }
+
+    private void ClearCreateTypeError()
+    {
+        _createTypeErrors = [];
+        _createRequest.ClearError();
+    }
+
+    private void BeginEdit(RecipeCategoryCatalogItemViewModel category)
+    {
+        if (IsCatalogInteractionDisabled || !category.CanEdit)
+        {
+            return;
+        }
+
+        EditingCategoryId = category.Id;
+        EditorModel.SetFromCategory(category);
+        ClearEditErrors();
+    }
+
+    private async Task OpenSoftDeleteDialogAsync(RecipeCategoryCatalogItemViewModel category)
+    {
+        bool categoryIsInCatalog = _catalog.Value?.Categories.Any(item => item.Id == category.Id) == true;
+        if (IsCatalogInteractionDisabled ||
+            !category.IsActive ||
+            !category.CanSoftDelete ||
+            !categoryIsInCatalog)
+        {
+            return;
+        }
+
+        _softDeleteCategory = category;
+        _softDeleteRequest.ClearError();
+
+        string title = Localizer["SoftDeleteDialogTitle"];
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, Localizer["SoftDeleteDialogPrompt", category.Name] },
+            { dialog => dialog.ConfirmText, Localizer["SoftDelete"] },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, ConfirmationActionKind.SoftDelete },
+            { dialog => dialog.OnConfirm, SoftDeleteCategoryAsync }
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            _softDeleteCategory = null;
+        }
+    }
+
+    private async Task<string?> SoftDeleteCategoryAsync()
+    {
+        if (_softDeleteRequest.IsRunning)
+        {
+            return Localizer["UnexpectedError"];
+        }
+
+        if (_softDeleteCategory is not { IsActive: true, CanSoftDelete: true } category ||
+            _catalog.Value?.Categories.Any(item => item.Id == category.Id && item.CanSoftDelete && item.IsActive) != true)
+        {
+            return Localizer["SoftDeleteValidationFailed"];
+        }
+
+        _softDeleteRequest.ClearError();
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.SoftDeleteAsync(category.Id),
+            _softDeleteRequest,
+            Policies.SoftDelete(category.Name));
+        if (!result.IsSuccess)
+        {
+            return _softDeleteRequest.ErrorMessage ?? Localizer["UnexpectedError"];
+        }
+
+        await LoadCatalogAsync();
+        return null;
+    }
+
+    private async Task OpenRestoreDialogAsync(RecipeCategoryCatalogItemViewModel category)
+    {
+        bool categoryIsRestorable = _catalog.Value?.Categories.Any(item =>
+            item.Id == category.Id && !item.IsActive && item.CanRestore) == true;
+        if (IsCatalogInteractionDisabled ||
+            category.IsActive ||
+            !category.CanRestore ||
+            !categoryIsRestorable)
+        {
+            return;
+        }
+
+        _restoreCategory = category;
+        _restoreRequest.ClearError();
+
+        string title = Localizer["RestoreDialogTitle"];
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, Localizer["RestoreDialogPrompt", category.Name] },
+            { dialog => dialog.ConfirmText, Localizer["Restore"] },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, ConfirmationActionKind.Restore },
+            { dialog => dialog.OnConfirm, RestoreCategoryAsync }
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            _restoreCategory = null;
+        }
+    }
+
+    private async Task<string?> RestoreCategoryAsync()
+    {
+        if (_restoreRequest.IsRunning)
+        {
+            return Localizer["UnexpectedError"];
+        }
+
+        if (_restoreCategory is not { IsActive: false, CanRestore: true } category ||
+            _catalog.Value?.Categories.Any(item =>
+                item.Id == category.Id && !item.IsActive && item.CanRestore) != true)
+        {
+            return Localizer["RestoreValidationFailed"];
+        }
+
+        _restoreRequest.ClearError();
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.RestoreAsync(category.Id),
+            _restoreRequest,
+            Policies.Restore(category.Name));
+        if (!result.IsSuccess)
+        {
+            return _restoreRequest.ErrorMessage ?? Localizer["UnexpectedError"];
+        }
+
+        await LoadCatalogAsync();
+        return null;
+    }
+
+    private async Task OpenPermanentDeleteDialogAsync(RecipeCategoryCatalogItemViewModel category)
+    {
+        if (IsCatalogInteractionDisabled || !IsCurrentPermanentDeleteCandidate(category))
+        {
+            return;
+        }
+
+        _permanentDeleteCategory = category;
+        _permanentDeleteRequest.ClearError();
+
+        string title = Localizer["PermanentDeleteDialogTitle"];
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, Localizer["PermanentDeleteDialogPrompt", category.Name] },
+            { dialog => dialog.ConfirmText, Localizer["PermanentlyDelete"] },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, ConfirmationActionKind.PermanentDelete },
+            { dialog => dialog.OnConfirm, () => PermanentlyDeleteCategoryAsync(category) }
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            _permanentDeleteCategory = null;
+        }
+    }
+
+    private async Task<string?> PermanentlyDeleteCategoryAsync(RecipeCategoryCatalogItemViewModel category)
+    {
+        if (_permanentDeleteRequest.IsRunning)
+        {
+            return Localizer["UnexpectedError"];
+        }
+
+        if (!IsCurrentPermanentDeleteCandidate(category))
+        {
+            return Localizer["PermanentDeleteValidationFailed"];
+        }
+
+        _permanentDeleteRequest.ClearError();
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.PermanentlyDeleteAsync(category.Id),
+            _permanentDeleteRequest,
+            Policies.PermanentlyDelete(category.Name));
+        if (!result.IsSuccess)
+        {
+            return _permanentDeleteRequest.ErrorMessage ?? Localizer["UnexpectedError"];
+        }
+
+        await LoadCatalogAsync();
+        return null;
+    }
+
+    private bool IsCurrentPermanentDeleteCandidate(RecipeCategoryCatalogItemViewModel category)
+    {
+        return !category.IsActive &&
+               category.CanPermanentlyDelete &&
+               _catalog.Value?.Categories.Any(item =>
+                   item.Id == category.Id &&
+                   !item.IsActive &&
+                   item.CanPermanentlyDelete) == true;
+    }
+
+    private void CancelEditor()
+    {
+        EditingCategoryId = null;
+        EditorModel.Name = string.Empty;
+        EditorModel.Type = string.Empty;
+        ClearEditErrors();
+    }
+
+    private void ClearEditErrors()
+    {
+        _editNameErrors = [];
+        _editTypeErrors = [];
+        _editRequest.ClearError();
+    }
+
+    private async Task SaveEditorAsync()
+    {
+        if (_catalog.IsRunning ||
+            _editRequest.IsRunning ||
+            EditingCategoryId is not Guid categoryId ||
+            _catalog.Value is not { } catalog)
+        {
+            return;
+        }
+
+        ClearEditErrors();
+
+        RecipeCategoryCatalogItemViewModel? currentCategory =
+            catalog.Categories.FirstOrDefault(category => category.Id == categoryId);
+        if (currentCategory?.CanEdit != true)
+        {
+            _editRequest.SetError(Localizer["EditForbidden"]);
+            return;
+        }
+
+        ApiResult<RecipeCategoryCatalogItemViewModel> result = await Requests.RunAsync(
+            () => ApiClient.UpdateAsync(
+                categoryId,
+                EditorModel.ToApiRequest(),
+                catalog.TypeOptions),
+            _editRequest,
+            Policies.Update);
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Kind == ApiErrorKind.Validation)
+            {
+                SetEditValidationErrors(result.Error);
+            }
+
+            return;
+        }
+
+        if (result.Value is not { } updatedCategory)
+        {
+            _editRequest.SetError(Localizer["UnexpectedError"]);
+            return;
+        }
+
+        catalog.ReplaceCategory(updatedCategory);
+        CancelEditor();
+    }
+
+    private void SetEditValidationErrors(ApiError error)
+    {
+        _editNameErrors = GetValidationErrors(error, "Name")
+            .Select(MapNameValidationError)
+            .Distinct()
+            .ToArray();
+        _editTypeErrors = GetValidationErrors(error, "Type")
+            .Select(MapTypeValidationError)
+            .Distinct()
+            .ToArray();
+    }
+
+    private static IReadOnlyList<string> GetValidationErrors(ApiError error, string field)
+    {
+        return error.ValidationErrors?
+            .Where(entry => entry.Key.Equals(field, StringComparison.OrdinalIgnoreCase))
+            .SelectMany(entry => entry.Value)
+            .ToArray() ?? [];
+    }
+
+    private async Task CreateCategoryAsync()
+    {
+        if (_catalog.IsRunning || _createRequest.IsRunning || IsEditorOpen)
+        {
+            return;
+        }
+
+        _createNameErrors = [];
+        _createTypeErrors = [];
+        _createRequest.ClearError();
+
+        if (_catalog.Value?.CanAdd != true)
+        {
+            _createRequest.SetError(Localizer["CreateForbidden"]);
+            return;
+        }
+
+        ApiResult<bool> result = await Requests.RunAsync(
+            () => ApiClient.CreateAsync(CreateModel.ToApiRequest()),
+            _createRequest,
+            Policies.Create);
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Kind == ApiErrorKind.Validation)
+            {
+                SetCreateValidationErrors(result.Error);
+            }
+
+            return;
+        }
+
+        CreateModel.Name = string.Empty;
+        CreateModel.Type = string.Empty;
+        _createForm?.ResetValidation();
+        await LoadCatalogAsync();
+    }
+
+    private void SetCreateValidationErrors(ApiError error)
+    {
+        bool hasNameField = false;
+        bool hasTypeField = false;
+        bool hasUnknownField = false;
+        List<string> nameErrors = [];
+        List<string> typeErrors = [];
+
+        if (error.ValidationErrors is { } validationErrors)
+        {
+            foreach ((string field, string[] messages) in validationErrors)
+            {
+                if (field.Equals("Name", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasNameField = true;
+                    nameErrors.AddRange(messages.Select(MapNameValidationError));
+                }
+                else if (field.Equals("Type", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasTypeField = true;
+                    typeErrors.AddRange(messages.Select(MapTypeValidationError));
+                }
+                else
+                {
+                    hasUnknownField = true;
+                }
+            }
+        }
+
+        _createNameErrors = [];
+        if (hasNameField)
+        {
+            _createNameErrors = nameErrors.Count > 0
+                ? nameErrors.Distinct().ToArray()
+                : [Localizer["NameValidationFailed"]];
+        }
+
+        _createTypeErrors = [];
+        if (hasTypeField)
+        {
+            _createTypeErrors = typeErrors.Count > 0
+                ? typeErrors.Distinct().ToArray()
+                : [Localizer["TypeValidationFailed"]];
+        }
+
+        if (hasUnknownField)
+        {
+            _createRequest.SetError(Localizer["CreateValidationFailed"]);
+        }
+    }
+
+    private string MapNameValidationError(string message)
+    {
+        if (ContainsAny(message, "duplicate", "already", "exists", "unique"))
+        {
+            return Localizer["DuplicateName"];
+        }
+
+        if (ContainsAny(message, "100", "length", "long"))
+        {
+            return Localizer["NameTooLong"];
+        }
+
+        if (ContainsAny(message, "required", "empty", "blank"))
+        {
+            return Localizer["NameRequired"];
+        }
+
+        return Localizer["NameValidationFailed"];
+    }
+
+    private string MapTypeValidationError(string message)
+    {
+        return ContainsAny(message, "required", "missing", "empty")
+            ? Localizer["TypeRequired"]
+            : Localizer["TypeInvalid"];
+    }
+
+    private static bool ContainsAny(string value, params string[] fragments)
+    {
+        return fragments.Any(fragment => value.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private async Task ApplyNameFilterAsync()
+    {
+        AppliedFilter = Filter;
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task OnStatusChangedAsync(string status)
+    {
+        Filter = Filter with { Status = status };
+        AppliedFilter = AppliedFilter with { Status = status };
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task ToggleSortAsync()
+    {
+        string direction = Filter.ToggleSort().SortDirection;
+        Filter = Filter with { SortDirection = direction };
+        AppliedFilter = AppliedFilter with { SortDirection = direction };
+        await ResetPageAndLoadAsync();
+    }
+
+    private async Task ChangePageSizeAsync(int pageSize)
+    {
+        if (pageSize is not (5 or 10 or 20))
+        {
+            return;
+        }
+
+        PageState = PageState.WithPageSize(pageSize);
+        await LoadCatalogAsync();
+    }
+
+    private async Task ChangePageAsync(int page)
+    {
+        if (page >= 1 &&
+            page <= Math.Max(1, PageState.TotalPages) &&
+            page != PageState.CurrentPage)
+        {
+            PageState = PageState.WithCurrentPage(page);
+            await LoadCatalogAsync();
+        }
+    }
+
+    private async Task ResetPageAndLoadAsync()
+    {
+        PageState = PageState.WithCurrentPage(1);
+        await LoadCatalogAsync();
+    }
+
+    private async Task LoadCatalogAsync()
+    {
+        if (_catalog.IsRunning)
+        {
+            return;
+        }
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            ApiResult<RecipeCategoryCatalogViewModel> result = await Requests.LoadAsync(() => ApiClient.GetCatalogAsync(AppliedFilter, PageState), _catalog, Policies.Load);
+            if (!result.IsSuccess || result.Value is not { } catalog)
+            {
+                return;
+            }
+
+            int lastPage = Math.Max(1, catalog.PageState.TotalPages);
+            if (PageState.CurrentPage > lastPage)
+            {
+                PageState = PageState.WithCurrentPage(lastPage);
+                continue;
+            }
+
+            PageState = catalog.PageState;
+            return;
+        }
+    }
+
+    private string GetEmptyMessage(int totalCount)
+    {
+        bool hasFilters = !string.Equals(AppliedFilter.Status, "all", StringComparison.OrdinalIgnoreCase) ||
+                          !string.IsNullOrWhiteSpace(AppliedFilter.Name);
+        return Localizer[totalCount == 0 && hasFilters ? "NoMatches" : "EmptyCatalog"];
+    }
+}

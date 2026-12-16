@@ -36,6 +36,13 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
 
     private ResponseBody ToResponseBody(Exception exception) => exception switch
     {
+        BadHttpRequestException e => new ResponseBody
+        {
+            StatusCode = e.StatusCode,
+            Message = e.Message,
+            Errors = [],
+        },
+
         NotFoundException => new ResponseBody
         {
             StatusCode = (int)HttpStatusCode.NotFound,

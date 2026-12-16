@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Domain.Dishes;
@@ -91,6 +90,14 @@ public sealed class MealCategoryCatalogTests(WebApiFactory apiFactory) : BaseInt
             $"{MealCategoriesGroup.Route}?sortDirection=sideways",
             TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, invalidSortResponse.StatusCode);
+
+        using HttpResponseMessage invalidSortByResponse = await HttpClient.GetAsync(
+            $"{MealCategoriesGroup.Route}?sortBy=unknown",
+            TestContext.Current.CancellationToken);
+        ValidationProblemDetails invalidSortByProblem = (await invalidSortByResponse.Content
+            .ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken))!;
+        Assert.Equal(HttpStatusCode.BadRequest, invalidSortByResponse.StatusCode);
+        Assert.Contains("sortBy", invalidSortByProblem.Errors.Keys);
     }
 
     [Fact]

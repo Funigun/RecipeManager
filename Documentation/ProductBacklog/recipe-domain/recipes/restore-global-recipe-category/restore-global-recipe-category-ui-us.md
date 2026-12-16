@@ -11,11 +11,12 @@ As an administrator, I want to restore an inactive recipe category from the cata
 - Restore is available on inactive category rows.
 
 ## Lifecycle behavior
+- Restore requires an app-styled confirmation dialog.
 - A successful restore updates the row in place, marks it active, and keeps existing recipe assignments.
 
 ## Acceptance criteria
 - Given an administrator views an inactive category, when its row is shown, then Restore is available.
-- Given an administrator selects Restore and the operation succeeds, when the catalog refreshes, then the category is marked active and an accessible status announcement reports success.
+- Given an administrator selects Restore and confirms, when the operation succeeds and the catalog refreshes, then the category is marked active and the UI shows the global success snackbar.
 - Given restore fails, when the error is shown, then the category remains inactive and the catalog state is preserved.
 
 ## Traceability

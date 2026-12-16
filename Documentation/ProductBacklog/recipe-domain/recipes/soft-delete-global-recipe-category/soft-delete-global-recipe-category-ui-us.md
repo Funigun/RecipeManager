@@ -17,7 +17,7 @@ As an administrator, I want to soft-delete a recipe category from the catalog so
 ## Acceptance criteria
 - Given an administrator selects Soft-delete, when the confirmation dialog opens, then it identifies the category and offers confirm and cancel actions.
 - Given the administrator cancels, when the dialog closes, then the category remains active.
-- Given the administrator confirms and the operation succeeds, when the catalog refreshes, then the row is marked inactive and an accessible status announcement reports success.
+- Given the administrator confirms and the operation succeeds, when the catalog refreshes, then the row is marked inactive and the UI shows the global success snackbar.
 - Given the operation fails, when the failure is shown, then the catalog remains unchanged and the dialog stays open for retry or cancel.
 
 ## Traceability

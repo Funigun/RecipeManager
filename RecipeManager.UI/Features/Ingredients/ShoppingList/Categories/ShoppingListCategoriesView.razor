@@ -52,13 +52,15 @@
     private ShoppingListCategoryFilterModel _filterModel = new();
     private CreateShoppingListCategoryForm? _createForm;
     private string? _createNameError;
+    private ShoppingListCategoryItemViewModel? _confirmationCategory;
 
     private ShoppingListCategoryCatalogViewModel? Catalog => _categories.Value;
 
     private bool IsBusy =>
         _categories.IsRunning ||
         _createRequest.IsRunning ||
-        _mutationRequest.IsRunning;
+        _mutationRequest.IsRunning ||
+        _confirmationCategory is not null;
 
     protected override Task OnInitializedAsync()
     {
@@ -147,70 +149,117 @@
         }
     }
 
-    private async Task ConfirmDeleteAsync(ShoppingListCategoryItemViewModel category, bool permanently)
+    private Task ConfirmDeleteAsync(ShoppingListCategoryItemViewModel category, bool permanently)
     {
-        if (_mutationRequest.IsRunning ||
-            (permanently
-                ? !category.Actions.CanPermanentlyDelete
-                : !category.Actions.CanSoftDelete))
-        {
-            return;
-        }
-
-        string title = Localizer[permanently ? "PermanentDeleteTitle" : "DeactivateTitle"];
-        string message = Localizer[permanently ? "PermanentDeletePrompt" : "DeactivatePrompt", category.Name];
-        DialogParameters<ConfirmationDialog> parameters = new()
-        {
-            { dialog => dialog.Title, title },
-            { dialog => dialog.Message, message },
-            { dialog => dialog.ConfirmText, Localizer[permanently ? "PermanentlyDelete" : "Deactivate"] },
-            { dialog => dialog.CancelText, Localizer["Cancel"] },
-            { dialog => dialog.ConfirmColor, Color.Error }
-        };
-        DialogOptions options = new()
-        {
-            CloseButton = true,
-            CloseOnEscapeKey = true,
-            FullWidth = true,
-            MaxWidth = MaxWidth.Small
-        };
-
-        IDialogReference dialogReference = await DialogService.ShowAsync<ConfirmationDialog>(title, parameters, options);
-        DialogResult? dialogResult = await dialogReference.Result;
-        if (dialogResult is not { Canceled: false, Data: true })
-        {
-            return;
-        }
-
-        await RunMutationAsync(
-            () => permanently
-                ? ApiClient.PermanentlyDeleteAsync(category.Id)
-                : ApiClient.SoftDeleteAsync(category.Id),
-            permanently ? Policies.PermanentlyDelete : Policies.Deactivate);
-    }
-
-    private Task RestoreAsync(ShoppingListCategoryItemViewModel category)
-    {
-        if (!category.Actions.CanRestore)
+        bool isAllowed = permanently
+            ? !category.IsActive && category.Actions.CanPermanentlyDelete
+            : category.IsActive && category.Actions.CanSoftDelete;
+        if (!isAllowed)
         {
             return Task.CompletedTask;
         }
 
-        return RunMutationAsync(
-            () => ApiClient.RestoreAsync(category.Id),
-            Policies.Restore);
+        ConfirmationActionKind actionKind = permanently
+            ? ConfirmationActionKind.PermanentDelete
+            : ConfirmationActionKind.SoftDelete;
+        string title = Localizer[permanently ? "PermanentDeleteTitle" : "DeactivateTitle"];
+        string message = Localizer[permanently ? "PermanentDeletePrompt" : "DeactivatePrompt", category.Name];
+        string confirmText = Localizer[permanently ? "PermanentlyDelete" : "Deactivate"];
+        Func<Task<ApiResult<bool>>> mutation = permanently
+            ? () => ApiClient.PermanentlyDeleteAsync(category.Id)
+            : () => ApiClient.SoftDeleteAsync(category.Id);
+        ApiOperationPolicy policy = permanently ? Policies.PermanentlyDelete : Policies.Deactivate;
+
+        return OpenActionConfirmationAsync(
+            category,
+            actionKind,
+            title,
+            message,
+            confirmText,
+            () => RunMutationAsync(category, actionKind, mutation, policy));
     }
 
-    private async Task RunMutationAsync<T>(
-        Func<Task<ApiResult<T>>> mutation,
-        ApiOperationPolicy policy)
+    private Task RestoreAsync(ShoppingListCategoryItemViewModel category)
     {
-        if (_mutationRequest.IsRunning)
+        if (category.IsActive || !category.Actions.CanRestore)
+        {
+            return Task.CompletedTask;
+        }
+
+        return OpenActionConfirmationAsync(
+            category,
+            ConfirmationActionKind.Restore,
+            Localizer["RestoreTitle"],
+            Localizer["RestorePrompt", category.Name],
+            Localizer["Restore"],
+            () => RunMutationAsync(
+                category,
+                ConfirmationActionKind.Restore,
+                () => ApiClient.RestoreAsync(category.Id),
+                Policies.Restore));
+    }
+
+    private async Task OpenActionConfirmationAsync(
+        ShoppingListCategoryItemViewModel category,
+        ConfirmationActionKind actionKind,
+        string title,
+        string message,
+        string confirmText,
+        Func<Task<string?>> onConfirm)
+    {
+        if (IsBusy || !IsCurrentActionCandidate(category, actionKind))
         {
             return;
         }
 
-        ApiResult<T> result = await Requests.RunAsync(
+        _confirmationCategory = category;
+        _mutationRequest.ClearError();
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, message },
+            { dialog => dialog.ConfirmText, confirmText },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, actionKind },
+            { dialog => dialog.OnConfirm, onConfirm }
+        };
+        DialogOptions options = new()
+        {
+            BackdropClick = false,
+            CloseButton = false,
+            CloseOnEscapeKey = false,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(title, parameters, options);
+            await dialog.Result;
+        }
+        finally
+        {
+            _confirmationCategory = null;
+        }
+    }
+
+    private async Task<string?> RunMutationAsync(
+        ShoppingListCategoryItemViewModel category,
+        ConfirmationActionKind actionKind,
+        Func<Task<ApiResult<bool>>> mutation,
+        ApiOperationPolicy policy)
+    {
+        if (_mutationRequest.IsRunning)
+        {
+            return Localizer["ServerError"];
+        }
+
+        if (!IsCurrentActionCandidate(category, actionKind))
+        {
+            return Localizer["CatalogChangedError"];
+        }
+
+        _mutationRequest.ClearError();
+        ApiResult<bool> result = await Requests.RunAsync(
             mutation,
             _mutationRequest,
             policy);
@@ -218,6 +267,27 @@
         {
             await LoadCategoriesAsync();
         }
+
+        return result.IsSuccess
+            ? null
+            : _mutationRequest.ErrorMessage ?? Localizer["ServerError"];
+    }
+
+    private bool IsCurrentActionCandidate(
+        ShoppingListCategoryItemViewModel category,
+        ConfirmationActionKind actionKind)
+    {
+        ShoppingListCategoryItemViewModel? current = Catalog?.Categories
+            .FirstOrDefault(item => item.Id == category.Id);
+        return current is not null &&
+               (actionKind switch
+               {
+                   ConfirmationActionKind.SoftDelete => current.IsActive && current.Actions.CanSoftDelete,
+                   ConfirmationActionKind.Restore => !current.IsActive && current.Actions.CanRestore,
+                   ConfirmationActionKind.PermanentDelete =>
+                       !current.IsActive && current.Actions.CanPermanentlyDelete,
+                   _ => false
+               });
     }
 
     private void ClearCreateNameError()

@@ -1,7 +1,6 @@
 using FluentValidation;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.MealPlan;
-using RecipeManager.Api.Features.MealCategories;
 using RecipeManager.Api.Features.Validation;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 

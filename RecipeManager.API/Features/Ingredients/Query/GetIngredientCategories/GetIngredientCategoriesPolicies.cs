@@ -1,4 +1,3 @@
-using System.Globalization;
 using FluentValidation;
 using RecipeManager.Api.Features.Validation;
 
@@ -12,39 +11,21 @@ public sealed class GetIngredientCategoriesValidationPolicy : BaseValidator<GetI
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithMessage("Status is required.")
-            .Must(status => status is not null &&
-                (status.Equals("all", StringComparison.OrdinalIgnoreCase)
+            .Must(status => status.Equals("all", StringComparison.OrdinalIgnoreCase)
                  || status.Equals("active", StringComparison.OrdinalIgnoreCase)
-                 || status.Equals("inactive", StringComparison.OrdinalIgnoreCase)))
+                 || status.Equals("inactive", StringComparison.OrdinalIgnoreCase))
             .WithMessage("Status must be all, active, or inactive.")
             .OverridePropertyName("status");
 
-        RuleFor(request => request.Page)
-            .Cascade(CascadeMode.Stop)
-            .NotNull()
-            .WithMessage("Page is required.")
-            .Must(page => int.TryParse(page, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value > 0)
-            .WithMessage("Page must be a positive integer.")
-            .OverridePropertyName("page");
-
-        RuleFor(request => request.PageSize)
-            .Cascade(CascadeMode.Stop)
-            .NotNull()
-            .WithMessage("Page size is required.")
-            .Must(pageSize =>
-                int.TryParse(pageSize, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
-                && value is 5 or 10 or 20)
-            .WithMessage("Page size must be 5, 10, or 20.")
-            .OverridePropertyName("pageSize");
-
-        RuleFor(request => request.SortDirection)
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .WithMessage("Sort direction is required.")
-            .Must(sortDirection => sortDirection is not null &&
-                (sortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
-                 || sortDirection.Equals("desc", StringComparison.OrdinalIgnoreCase)))
-            .WithMessage("Sort direction must be asc or desc.")
-            .OverridePropertyName("sortDirection");
+        this.ValidatePagination(
+            request => request.Parameters.Page,
+            request => request.Parameters.PageSize,
+            5,
+            10,
+            20);
+        this.ValidateOrdering(
+            request => request.Parameters.SortBy,
+            request => request.Parameters.SortDirection,
+            "name");
     }
 }

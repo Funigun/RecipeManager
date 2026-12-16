@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using RecipeManager.Api.Application;
 using RecipeManager.Api.Application.Abstractions;
 using RecipeManager.Api.Domain.MealPlan;
-using RecipeManager.Api.Features.MealCategories;
 using RecipeManager.Api.Features.Validation;
+using RecipeManager.Api.Shared.Contracts;
 using RecipeManager.Api.Shared.Contracts.Authorization;
 
 namespace RecipeManager.Api.Features.MealCategories.Query.GetMealCategories;
 
-public sealed record GetMealCategoriesQuery(string? Name, string? SortDirection);
+public sealed record GetMealCategoriesQuery(string? Name, RequestParametersDto Parameters);
 
 internal sealed record GetMealCategoriesProjection(
     Guid Id,
@@ -39,7 +39,11 @@ public sealed class GetMealCategoriesQueryHandler(
         GetMealCategoriesQuery normalizedQuery = query with
         {
             Name = query.Name?.Trim(),
-            SortDirection = query.SortDirection?.Trim().ToLowerInvariant()
+            Parameters = query.Parameters with
+            {
+                SortBy = query.Parameters.SortBy?.Trim().ToLowerInvariant() ?? string.Empty,
+                SortDirection = query.Parameters.SortDirection?.Trim().ToLowerInvariant() ?? string.Empty
+            }
         };
         ValidationResult validationResult = await validator.ValidateAsync(normalizedQuery, cancellationToken);
         if (!validationResult.IsValid)
@@ -54,7 +58,7 @@ public sealed class GetMealCategoriesQueryHandler(
             categories = categories.Where(category => category.Name.ToLower().Contains(normalizedName));
         }
 
-        IOrderedQueryable<MealCategory> orderedCategories = normalizedQuery.SortDirection == "desc"
+        IOrderedQueryable<MealCategory> orderedCategories = normalizedQuery.Parameters.SortDirection == "desc"
             ? categories.OrderByDescending(category => category.Name)
             : categories.OrderBy(category => category.Name);
 

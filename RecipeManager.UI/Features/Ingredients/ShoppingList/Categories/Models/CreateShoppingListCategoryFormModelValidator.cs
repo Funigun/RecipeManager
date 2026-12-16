@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.Extensions.Localization;
-using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories;
 using RecipeManager.UI.Features.Shared.Validation;
 
 namespace RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Models;

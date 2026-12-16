@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Account.Register;

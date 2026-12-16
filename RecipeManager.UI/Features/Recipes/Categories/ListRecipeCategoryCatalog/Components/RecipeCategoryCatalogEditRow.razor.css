@@ -1,0 +1,30 @@
+.recipe-category-catalog-edit-fields {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1.5fr) auto auto;
+    gap: 1rem;
+    align-items: center;
+}
+
+.recipe-category-catalog-edit-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.recipe-category-catalog-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 600px) {
+    .recipe-category-catalog-edit-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-category-catalog-edit-status {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}

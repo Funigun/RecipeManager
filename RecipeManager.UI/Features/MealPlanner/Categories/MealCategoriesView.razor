@@ -5,6 +5,7 @@
 @inject MealCategoryApiPolicies Policies
 @inject ApiRequestExecutor Requests
 @inject IStringLocalizer<MealCategoriesView> Localizer
+@inject IDialogService DialogService
 
 <section class="rm-meal-category-catalog" aria-labelledby="meal-category-catalog-heading">
     <ApiLoadContent State="@_categories" OnRetry="@LoadCategoriesAsync" Context="catalog">
@@ -34,25 +35,18 @@
                           OnToggleSort="ToggleSortAsync"
                           OnSoftDelete="SoftDeleteAsync"
                           OnRestore="RestoreAsync"
-                          OnHardDelete="OpenDeleteDialog" />
+                          OnHardDelete="OpenHardDeleteDialog" />
     </ApiLoadContent>
-
-    <MealCategoryActionDialog IsOpen="@(_hardDeleteCandidate is not null)" Item="@_hardDeleteCandidate" 
-                              IsBusy="@(_busyCategoryId == _hardDeleteCandidate?.Id)" 
-                              ErrorMessage="@_hardDeleteRequest.ErrorMessage"
-                              OnConfirm="HardDeleteAsync"
-                              OnCancel="CloseDeleteDialog" />
 </section>
 
 @code {
     private readonly CreateMealCategoryFormModel _createModel = new();
     private readonly ApiLoadState<MealCategoryCatalogViewModel> _categories = new();
     private readonly ApiRequestState _createRequest = new();
-    private readonly ApiRequestState _hardDeleteRequest = new();
+    private readonly ApiRequestState _actionRequest = new();
     private MealCategoryFilterModel _filterModel = new();
     private MealCategoryFilterModel _appliedFilter = new();
     private MealCategoryCreateForm? _createForm;
-    private MealCategoryItemViewModel? _hardDeleteCandidate;
     private string? _createNameError;
     private Guid? _busyCategoryId;
 
@@ -106,75 +100,138 @@
 
     private async Task SoftDeleteAsync(MealCategoryItemViewModel item)
     {
-        await RunItemActionAsync(item, () => ApiClient.SoftDeleteAsync(item.Id));
+        await OpenActionConfirmationAsync(
+            item,
+            ConfirmationActionKind.SoftDelete,
+            Localizer["ConfirmSoftDeleteHeading"],
+            Localizer["ConfirmSoftDeleteText", item.Name],
+            Localizer["Deactivate"],
+            () => RunItemActionAsync(
+                item,
+                ConfirmationActionKind.SoftDelete,
+                () => ApiClient.SoftDeleteAsync(item.Id),
+                Policies.SoftDelete));
     }
 
     private async Task RestoreAsync(MealCategoryItemViewModel item)
     {
-        await RunItemActionAsync(item, () => ApiClient.RestoreAsync(item.Id));
+        await OpenActionConfirmationAsync(
+            item,
+            ConfirmationActionKind.Restore,
+            Localizer["ConfirmRestoreHeading"],
+            Localizer["ConfirmRestoreText", item.Name],
+            Localizer["Restore"],
+            () => RunItemActionAsync(
+                item,
+                ConfirmationActionKind.Restore,
+                () => ApiClient.RestoreAsync(item.Id),
+                Policies.Restore));
     }
 
-    private async Task RunItemActionAsync(
+    private async Task OpenHardDeleteDialog(MealCategoryItemViewModel item)
+    {
+        await OpenActionConfirmationAsync(
+            item,
+            ConfirmationActionKind.PermanentDelete,
+            Localizer["ConfirmHardDeleteHeading"],
+            Localizer["ConfirmHardDeleteText", item.Name],
+            Localizer["HardDelete"],
+            () => RunItemActionAsync(
+                item,
+                ConfirmationActionKind.PermanentDelete,
+                () => ApiClient.HardDeleteAsync(item.Id),
+                Policies.HardDelete));
+    }
+
+    private async Task OpenActionConfirmationAsync(
         MealCategoryItemViewModel item,
-        Func<Task<ApiResult<MealCategoryItemViewModel>>> operation)
+        ConfirmationActionKind actionKind,
+        string title,
+        string message,
+        string confirmText,
+        Func<Task<string?>> onConfirm)
     {
+        if (_actionRequest.IsRunning || !IsCurrentActionCandidate(item, actionKind))
+        {
+            return;
+        }
+
         _busyCategoryId = item.Id;
-        ApiResult<MealCategoryItemViewModel> result = await Requests.RunAsync(
+        _actionRequest.ClearError();
+        DialogParameters<ConfirmationDialog> parameters = new()
+        {
+            { dialog => dialog.Message, message },
+            { dialog => dialog.ConfirmText, confirmText },
+            { dialog => dialog.CancelText, Localizer["Cancel"] },
+            { dialog => dialog.ActionKind, actionKind },
+            { dialog => dialog.OnConfirm, onConfirm }
+        };
+        DialogOptions options = new()
+        {
+            BackdropClick = false,
+            CloseButton = false,
+            CloseOnEscapeKey = false,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        try
+        {
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(title, parameters, options);
+            await dialog.Result;
+        }
+        finally
+        {
+            _busyCategoryId = null;
+        }
+    }
+
+    private async Task<string?> RunItemActionAsync<T>(
+        MealCategoryItemViewModel item,
+        ConfirmationActionKind actionKind,
+        Func<Task<ApiResult<T>>> operation,
+        ApiOperationPolicy policy)
+    {
+        if (_actionRequest.IsRunning)
+        {
+            return Localizer["CategoryStateChanged"];
+        }
+
+        if (!IsCurrentActionCandidate(item, actionKind))
+        {
+            return Localizer["CategoryStateChanged"];
+        }
+
+        _actionRequest.ClearError();
+        ApiResult<T> result = await Requests.RunAsync(
             operation,
-            Policies.ChangeState);
-        _busyCategoryId = null;
-        if (result.IsSuccess || Policies.ChangeState.ShouldRefresh(result))
-        {
-            await LoadCategoriesAsync();
-        }
-    }
-
-    private void OpenDeleteDialog(MealCategoryItemViewModel item)
-    {
-        _hardDeleteCandidate = item;
-        _hardDeleteRequest.ClearError();
-    }
-
-    private void CloseDeleteDialog()
-    {
-        if (!_busyCategoryId.HasValue)
-        {
-            _hardDeleteCandidate = null;
-            _hardDeleteRequest.ClearError();
-        }
-    }
-
-    private async Task HardDeleteAsync()
-    {
-        if (_hardDeleteCandidate is not { } item)
-        {
-            return;
-        }
-
-        _busyCategoryId = item.Id;
-        ApiResult<bool> result = await Requests.RunAsync(
-            () => ApiClient.HardDeleteAsync(item.Id),
-            _hardDeleteRequest,
-            Policies.HardDelete);
-        _busyCategoryId = null;
-
-        bool shouldRefresh = Policies.HardDelete.ShouldRefresh(result);
-        if (shouldRefresh)
+            _actionRequest,
+            policy);
+        if (result.IsSuccess || policy.ShouldRefresh(result))
         {
             await LoadCategoriesAsync();
         }
 
-        if (result.IsSuccess || Policies.HardDelete.ShouldClose(result))
-        {
-            _hardDeleteCandidate = null;
-            return;
-        }
+        return result.IsSuccess
+            ? null
+            : _actionRequest.ErrorMessage ?? Localizer["UnexpectedError"];
+    }
 
-        if (shouldRefresh)
-        {
-            _hardDeleteCandidate = _categories.Value?.Items.FirstOrDefault(
-                category => category.Id == item.Id) ?? item;
-        }
+    private bool IsCurrentActionCandidate(
+        MealCategoryItemViewModel item,
+        ConfirmationActionKind actionKind)
+    {
+        MealCategoryItemViewModel? current = _categories.Value?.Items
+            .FirstOrDefault(category => category.Id == item.Id);
+        return current is not null &&
+               (actionKind switch
+               {
+                   ConfirmationActionKind.SoftDelete => current.IsActive && current.Actions.CanSoftDelete,
+                   ConfirmationActionKind.Restore => !current.IsActive && current.Actions.CanRestore,
+                   ConfirmationActionKind.PermanentDelete =>
+                       !current.IsActive && current.Actions.CanHardDelete && !current.IsInUse,
+                   _ => false
+               });
     }
 
     private void ClearCreateErrors()

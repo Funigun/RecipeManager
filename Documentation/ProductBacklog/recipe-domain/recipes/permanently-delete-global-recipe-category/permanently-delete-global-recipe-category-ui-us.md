@@ -17,7 +17,7 @@ As an administrator, I want to permanently delete an unused inactive recipe cate
 ## Acceptance criteria
 - Given an inactive category has no recipe assignments, when an administrator opens its actions, then Permanent delete is available and requires confirmation.
 - Given the administrator cancels the confirmation, when the dialog closes, then the category remains in the catalog.
-- Given the administrator confirms and deletion succeeds, when the catalog refreshes, then the category is removed and an accessible status announcement reports success.
+- Given the administrator confirms and deletion succeeds, when the catalog refreshes, then the category is removed and the UI shows the global success snackbar.
 - Given the category is assigned to a recipe or deletion fails, when the error is shown, then the category remains in the catalog and the administrator sees why deletion is blocked.
 
 ## Traceability

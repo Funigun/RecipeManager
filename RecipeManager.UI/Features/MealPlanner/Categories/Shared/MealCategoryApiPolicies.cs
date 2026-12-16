@@ -11,19 +11,30 @@ public sealed class MealCategoryApiPolicies(IStringLocalizer<MealCategoriesView>
 
     public ApiOperationPolicy Create { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
-            .MapValidationFor(nameof(CreateMealCategoryFormModel.Name));
+            .MapValidationFor(nameof(CreateMealCategoryFormModel.Name))
+            .WithSuccessMessage(localizer["CreateSuccess"]);
 
-    public ApiOperationPolicy ChangeState { get; } =
-        new ApiOperationPolicy()
-            .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
-            .WithMessage(ApiErrorKind.Conflict, localizer["CategoryStateChanged"])
-            .RefreshOn(ApiErrorKind.NotFound, ApiErrorKind.Conflict);
+    public ApiOperationPolicy SoftDelete { get; } =
+        CreateChangeStatePolicy(localizer, "SoftDeleteSuccess");
+
+    public ApiOperationPolicy Restore { get; } =
+        CreateChangeStatePolicy(localizer, "RestoreSuccess");
 
     public ApiOperationPolicy HardDelete { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer["HardDeleteSuccess"])
             .WithMessage(ApiErrorKind.Conflict, localizer["CategoryInUse"])
             .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
-            .SnackbarOn(ApiErrorKind.NotFound)
-            .RefreshOn(ApiErrorKind.Conflict, ApiErrorKind.NotFound)
-            .CloseOn(ApiErrorKind.NotFound);
+            .RefreshOn(ApiErrorKind.Conflict, ApiErrorKind.NotFound);
+
+    private static ApiOperationPolicy CreateChangeStatePolicy(
+        IStringLocalizer<MealCategoriesView> localizer,
+        string successMessage)
+    {
+        return new ApiOperationPolicy(ApiFailureDisplay.Inline)
+            .WithSuccessMessage(localizer[successMessage])
+            .WithMessage(ApiErrorKind.NotFound, localizer["CategoryNotFound"])
+            .WithMessage(ApiErrorKind.Conflict, localizer["CategoryStateChanged"])
+            .RefreshOn(ApiErrorKind.NotFound, ApiErrorKind.Conflict);
+    }
 }
