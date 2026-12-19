@@ -5,24 +5,18 @@ description: Plan the Blazor UI part of a User Story and write a concrete compan
 
 # UI planning
 
-Turn a Story (and an approved contract, when one exists) into an ordered, implementable UI plan that names the backend it depends on.
+Create an implementable UI plan beside the target Story. Do not write application code or plan backend work.
 
-## Before writing
+## Before planning
 
-1. Locate the target Story. Read every Story in `depends_on`, and consult related Stories in the same ProductBacklog context when the target lacks information required for this slice.
-2. Read `.github/instructions/blazor.instructions.md` and follow its architecture.
-3. Resolve the backend API to consume, in this order:
-   1. `<Context>/<feature-slug>/<feature-slug>-contracts.md` beside the Story (must be `status: approved`).
-   2. The OpenAPI document, when the project profile or solution provides one.
-   3. Endpoint files in the owning API project (for example, `RecipeManager.API/Features/<Domain>` or `RecipeManager.Identity.API/Features/<Domain>`), their DTOs, and API-owned validators to understand request constraints.
-4. If a required endpoint, field or link does not exist, record a `Backend gap` and stop planning the dependent tasks. Never invent an endpoint. Suggest running `backend-planning` or `contract-design` for it.
-5. Reuse existing components, services and pages; inspect the UI projects before planning new ones.
-6. Plan the view's component boundaries and model mapping responsibilities. Treat the view as the composition container and workflow orchestrator, not as a single component for all feature markup. Identify cohesive presentation components needed for areas such as filters/sorting, forms, responsive lists/tables, and dialogs. Keep API orchestration and workflow state in the slice root; child components receive data and callbacks. Put API-contract conversions on UI models, not as field-by-field mapping in views or clients. Do not omit a component boundary just to minimize planned files.
-7. Identify filter, paging, and workflow-state models in the plan. Keep filter models feature-specific unless their meaning and lifecycle are genuinely shared; preserve separate draft and applied state when the UI has an explicit Apply action. Reuse shared `PageState` for paged features and derive `TotalPages` from `TotalCount` and `PageSize`.
+1. Read the target Story and its dependencies; read related Stories only when needed to understand the target. Read `.github/instructions/blazor.instructions.md` and follow its UI and scoped domain-lookup guidance.
+2. Resolve the API in this order: `<Context>/<feature-slug>/<feature-slug>-contracts.md` beside the Story (only when `status: approved`), relevant OpenAPI, then endpoints, DTOs, and validators in the owning API.
+3. Inspect only relevant UI pages, slices, components, clients, and test infrastructure.
+4. If a required endpoint, field, or link is missing, record a `Backend gap` and stop planning dependent work. Do not invent it; suggest `backend-planning` or `contract-design`.
 
 ## Plan format
 
-Write the plan beside its Story as `<feature-slug>-ui-plan.md`. The feature folder is named for the Story's slug, and the Story file is `<feature-slug>-us.md`. Use this structure:
+Write `<feature-slug>-ui-plan.md` beside `<feature-slug>-us.md` in the Story's feature folder:
 
 ````markdown
 ---
@@ -42,6 +36,9 @@ depends_on: [<repo-relative path to contract>]   # omit when there is no contrac
 
 ## Backend gaps
 - <missing endpoint, field or link; blocks dependent tasks>
+
+## Defaults applied
+- <low-risk default or assumption; state the established pattern or source used>
 
 ## Scope
 <pages, components, navigation, render modes affected>
@@ -67,31 +64,22 @@ depends_on: [<repo-relative path to contract>]   # omit when there is no contrac
 - ...
 ````
 
-## Provenance (required)
+## Planning rules
 
-- Every detail taken from a Story other than the target goes into `Sources`: Story path, the exact rule or criterion, and why it is needed at this stage.
-- Conflicting or missing details go to `Risks and open questions`; never decide them silently.
+- In `Sources`, cite each detail borrowed from another Story with its path, exact criterion/rule, and why it matters here.
+- Use the Blazor instructions for component boundaries and UI conventions. Plan cohesive components, slice-owned orchestration, feature-specific state, and UI-model API mapping; do not plan a monolithic view or needless components.
+- Plan UI-owned validators for useful client feedback. Use constraints from the relevant domain section and API contract/validator; never share API validator classes or invent constraints/defaults. Cover loading, empty, validation, and error states.
+- Inspect test infrastructure. Use manual browser verification if no suitable UI test harness exists; do not invent a test project.
+- Keep `File structure` exact and exhaustive: list each changed file once with a repo-relative path and `[create]`, `[modify]`, or `[delete]`. Every file must appear in a task, and task file references must appear there. Use only repository/story-supported names.
+- Make tasks ordered, small, verifiable, with explicit acyclic dependencies. Map every target acceptance criterion to a task and test row.
+- Record low-risk choices under `Defaults applied` using established patterns or simple reversible defaults. Put only blocking or material uncertainties in `Risks and open questions`; keep them distinct from backend gaps.
 
-## Rules for tasks
+## Finish
 
-- Each task is small, verifiable and ordered; dependencies are explicit and acyclic.
-- The file structure is a concrete implementation map, not a scaffold manifest: list every file expected to be created, modified, or deleted, once, with repository-relative paths and `[create]`, `[modify]`, or `[delete]` markers. Do not list unaffected files or generic folders as changes.
-- Use exact paths and component/resource/test names supported by the repository and the Story. Every planned file must appear in at least one task, and every task's file references must appear in the file structure. Do not invent file names or routes to fill gaps; record unresolved choices under Risks and open questions.
-- Every acceptance criterion of the target Story is covered by at least one task and test row. Report any that are not.
-- Plan cohesive presentation components explicitly in the file structure and tasks. A view should compose these components while owning workflow orchestration; do not plan one monolithic view for substantial feature markup. Avoid creating components for markup with no distinct presentation or responsibility.
-- Name the ownership and scope of filter and workflow-state models in the file structure. Do not plan generic shared state for feature-specific values or duplicate state that can be derived.
-- Place API response/request mapping methods on the relevant UI models and include those model files in the plan when mapping is needed; API clients handle transport and deserialization.
-- Inspect the existing UI test infrastructure. If there is no UI/component test harness, label the checks as manual browser verification instead of implying automated tests or inventing a test project.
-- Plan UI-owned form validators where client-side feedback is useful. They may mirror API constraints, but must not reference or share API validator classes; the API remains authoritative.
-- Cover loading, empty, error and validation states for each screen.
-
-## Finishing
-
-1. Show consumed API, backend gaps, tasks and open questions.
-2. Ask the user to approve or request changes. On approval, set `status: approved`. Never approve while backend gaps or open questions remain.
+Present the consumed API, backend gaps, defaults, tasks, test plan, and open questions. Ask for approval or changes. Set `status: approved` only after approval and when no backend gaps or blocking questions remain.
 
 ## Do not
 
 - Write or modify application code.
 - Plan backend work; report gaps instead.
-- Add requirements that are not in a Story or the contract.
+- Add requirements not supported by the Story or contract.

@@ -1,16 +1,12 @@
-using System.Net.Http.Headers;
-using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Ingredients.Categories.Models;
 using RecipeManager.UI.Features.Shared.Models;
 using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Ingredients.Categories.Shared;
 
-public sealed class IngredientCategoriesApiClient(
-    HttpClient httpClient,
-    UiAuthenticationStateProvider authenticationState) : IDisposable
+public sealed class IngredientCategoriesApiClient(ApiClientTransport transport)
 {
-    public async Task<ApiResult<IngredientCategoriesCatalogViewModel>> GetCategoriesAsync(
+    public Task<ApiResult<IngredientCategoriesResponse>> GetCategoriesAsync(
         IngredientCategoriesFilterModel filter,
         PageState pageState,
         CancellationToken cancellationToken = default)
@@ -24,27 +20,24 @@ public sealed class IngredientCategoriesApiClient(
             query += $"&name={Uri.EscapeDataString(filter.Name)}";
         }
 
-        using HttpRequestMessage request = new(HttpMethod.Get, query);
-        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            return await ApiResponse.ReadFailureAsync<IngredientCategoriesCatalogViewModel>(
-                response,
-                cancellationToken);
-        }
+        return transport.SendAsync<IngredientCategoriesResponse>(
+            new HttpRequestMessage(HttpMethod.Get, query),
+            cancellationToken);
+    }
 
-        IngredientCategoriesResponse? value =
-            await response.Content.ReadFromJsonAsync<IngredientCategoriesResponse>(cancellationToken);
-        return value is null
-            ? ApiResults.Failure<IngredientCategoriesCatalogViewModel>(ApiErrorKind.Unexpected)
-            : ApiResults.Success(IngredientCategoriesCatalogViewModel.FromApiResponse(value));
+    public Task<ApiResult<IngredientCategoryOptionResponse[]>> GetOptionsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return transport.SendAsync<IngredientCategoryOptionResponse[]>(
+            new HttpRequestMessage(HttpMethod.Get, "api/ingredient-categories/options"),
+            cancellationToken);
     }
 
     public Task<ApiResult<bool>> SoftDeleteAsync(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        return SendMutationAsync(
+        return transport.SendForSuccessAsync(
             new HttpRequestMessage(HttpMethod.Delete, $"api/ingredient-categories/{categoryId:D}"),
             cancellationToken);
     }
@@ -53,7 +46,7 @@ public sealed class IngredientCategoriesApiClient(
         IngredientCategoryRequest requestBody,
         CancellationToken cancellationToken = default)
     {
-        return SendMutationAsync(
+        return transport.SendForSuccessAsync(
             new HttpRequestMessage(HttpMethod.Post, "api/ingredient-categories")
             {
                 Content = JsonContent.Create(requestBody)
@@ -66,7 +59,7 @@ public sealed class IngredientCategoriesApiClient(
         IngredientCategoryRequest requestBody,
         CancellationToken cancellationToken = default)
     {
-        return SendMutationAsync(
+        return transport.SendForSuccessAsync(
             new HttpRequestMessage(HttpMethod.Put, $"api/ingredient-categories/{categoryId:D}")
             {
                 Content = JsonContent.Create(requestBody)
@@ -78,7 +71,7 @@ public sealed class IngredientCategoriesApiClient(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        return SendMutationAsync(
+        return transport.SendForSuccessAsync(
             new HttpRequestMessage(HttpMethod.Post, $"api/ingredient-categories/{categoryId:D}/restore"),
             cancellationToken);
     }
@@ -87,42 +80,8 @@ public sealed class IngredientCategoriesApiClient(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        return SendMutationAsync(
+        return transport.SendForSuccessAsync(
             new HttpRequestMessage(HttpMethod.Delete, $"api/ingredient-categories/{categoryId:D}/permanent"),
-            cancellationToken);
-    }
-
-    public void Dispose()
-    {
-        httpClient.Dispose();
-    }
-
-    private async Task<ApiResult<bool>> SendMutationAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken)
-    {
-        using (request)
-        {
-            using HttpResponseMessage response = await SendAsync(request, cancellationToken);
-            return response.IsSuccessStatusCode
-                ? ApiResults.Success(true)
-                : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
-        }
-    }
-
-    private async Task<HttpResponseMessage> SendAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken)
-    {
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-
-        return await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
     }
 }

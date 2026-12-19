@@ -22,4 +22,6 @@ public sealed record IngredientCategoryActionsResponse(
     bool CanRestore,
     bool CanHardDelete);
 
+public sealed record IngredientCategoryOptionResponse(Guid Id, string Name, string Status);
+
 public sealed record IngredientCategoryRequest(string Name);

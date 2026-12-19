@@ -60,9 +60,6 @@
   <data name="NameTooLong" xml:space="preserve">
     <value>Category name must not exceed 100 characters.</value>
   </data>
-  <data name="DuplicateName" xml:space="preserve">
-    <value>A category with this name already exists.</value>
-  </data>
   <data name="NameValidationFailed" xml:space="preserve">
     <value>The category name could not be validated. Check it and try again.</value>
   </data>

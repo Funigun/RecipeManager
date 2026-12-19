@@ -1,0 +1,126 @@
+.global-ingredient-catalog-content {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-table-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-table-wrap .mud-table-toolbar {
+    align-items: stretch;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    padding: 1rem;
+    width: 100%;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-table-toolbar {
+    box-sizing: border-box;
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 1rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+
+.global-ingredient-catalog ::deep .mud-input-control {
+    min-width: 0;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-table-wrap th,
+.global-ingredient-catalog ::deep .global-ingredient-table-wrap td {
+    padding: 0.65rem;
+    border-bottom: 1px solid var(--mud-palette-divider);
+    text-align: left;
+}
+
+.global-ingredient-catalog ::deep .catalog-sort-button {
+    min-width: 0;
+    padding: 0;
+}
+
+.global-ingredient-catalog ::deep .global-ingredient-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+@media (max-width: 900px) {
+    .global-ingredient-catalog ::deep .global-ingredient-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .global-ingredient-catalog ::deep .global-ingredient-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap table,
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap tbody,
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap tr,
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap td {
+        display: block;
+        width: 100%;
+    }
+
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap tr {
+        margin-bottom: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 0.35rem;
+    }
+
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 0;
+    }
+
+    .global-ingredient-catalog ::deep .global-ingredient-table-wrap td::before {
+        content: attr(data-label);
+        flex: 0 0 7rem;
+        font-weight: 600;
+    }
+
+}

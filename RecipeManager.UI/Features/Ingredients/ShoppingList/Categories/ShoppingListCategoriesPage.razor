@@ -1,7 +1,8 @@
 @page "/admin/shopping-list-categories"
 @implements IAsyncDisposable
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Shared
 @inject UiAuthenticationStateProvider AuthenticationState
-@inject IStringLocalizer<ShoppingListCategoriesView> Localizer
+@inject IStringLocalizer<ShoppingListCategoriesResources> Localizer
 
 <PageTitle>@Localizer["Title"]</PageTitle>
 

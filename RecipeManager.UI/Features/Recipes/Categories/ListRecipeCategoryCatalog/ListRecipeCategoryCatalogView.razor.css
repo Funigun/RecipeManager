@@ -8,22 +8,8 @@
     gap: 1rem;
 }
 
-.recipe-category-catalog-toolbar {
-    display: grid;
-    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr);
-    gap: 1rem;
-    align-items: start;
-}
-
 .recipe-category-catalog-table-wrap {
     overflow-x: auto;
-}
-
-.recipe-category-catalog-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
 }
 
 .recipe-category-catalog-skeleton {
@@ -45,15 +31,6 @@
 }
 
 @media (max-width: 600px) {
-    .recipe-category-catalog-toolbar {
-        grid-template-columns: 1fr;
-    }
-
-    .recipe-category-catalog-pagination {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
     ::deep .recipe-category-catalog-table thead {
         position: absolute;
         width: 1px;

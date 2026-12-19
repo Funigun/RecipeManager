@@ -1,5 +1,6 @@
 @using RecipeManager.UI.Features.Ingredients.Categories.Models
-@inject IStringLocalizer<IngredientCategoriesView> Localizer
+@using RecipeManager.UI.Features.Ingredients.Categories.Shared
+@inject IStringLocalizer<IngredientCategoriesResources> Localizer
 
 <div class="category-toolbar">
     <div class="category-filters">
@@ -43,18 +44,13 @@
     public EventCallback<IngredientCategoriesFilterModel> FilterChanged { get; set; }
 
     [Parameter]
-    public bool IsLoading { get; set; }
-
-    [Parameter]
-    public bool IsEditorOpen { get; set; }
+    public bool IsDisabled { get; set; }
 
     [Parameter]
     public EventCallback OnSearch { get; set; }
 
     [Parameter]
     public EventCallback<string> OnStatusChanged { get; set; }
-
-    private bool IsDisabled => IsLoading || IsEditorOpen;
 
     private Task SetNameFilterAsync(string value)
     {

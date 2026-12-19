@@ -1,7 +1,8 @@
 @page "/admin/meal-categories"
 @implements IAsyncDisposable
+@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
 @inject UiAuthenticationStateProvider AuthenticationState
-@inject IStringLocalizer<MealCategoriesView> Localizer
+@inject IStringLocalizer<MealCategoriesResources> Localizer
 
 <PageTitle>@Localizer["PageTitle"]</PageTitle>
 

@@ -3,22 +3,14 @@
 @using RecipeManager.UI.Features.Ingredients.Categories.Models
 @using RecipeManager.UI.Features.Ingredients.Categories.Shared
 @using RecipeManager.UI.Features.Shared.Models
-@inject IStringLocalizer<IngredientCategoriesView> Localizer
+@inject IStringLocalizer<IngredientCategoriesResources> Localizer
 @inject IngredientCategoriesApiClient ApiClient
 @inject IngredientCategoryApiPolicies Policies
 @inject ApiRequestExecutor Requests
-@inject IDialogService DialogService
 
 <section class="ingredient-category-catalog" aria-label="@Localizer["CatalogLabel"]">
-    <ApiLoadContent State="@_catalog" OnRetry="@LoadCatalogAsync" Context="catalog">
+    <ApiLoadContent State="@_catalog" OnRetry="@RetryCatalogAsync" Context="catalog">
         <div class="d-flex flex-column gap-4 mt-4">
-            <IngredientCategoryToolbar Filter="@Filter"
-                                       FilterChanged="SetFilter"
-                                       IsLoading="@_catalog.IsRunning"
-                                       IsEditorOpen="@IsEditorOpen"
-                                       OnSearch="ApplyFiltersAsync"
-                                       OnStatusChanged="OnStatusChangedAsync" />
-
             @if (catalog.CanAdd)
             {
                 <IngredientCategoryCreateForm @ref="_createForm"
@@ -36,25 +28,22 @@
                 <MudAlert Severity="Severity.Error" role="alert">@editorError</MudAlert>
             }
 
-            <IngredientCategoryTable Categories="@catalog.Categories"
+            <IngredientCategoryTable @ref="_table"
+                                     Query="@Query"
+                                     ServerData="@LoadCatalogPageAsync"
+                                     IsLoading="@_catalog.IsRunning"
+                                     IsBusy="@IsTableBusy"
+                                     OnQueryChanged="ApplyQueryAsync"
                                      EditorModel="@EditorModel"
                                      EditorValidationMessages="@EditorValidationMessages"
                                      EditingCategoryId="@EditingCategoryId"
-                                     Filter="@Filter"
-                                     IsLoading="@_catalog.IsRunning"
-                                     IsSubmitting="@IsSubmitting"
-                                     IsEditorOpen="@IsEditorOpen"
-                                     PageState="@PageState"
-                                     OnToggleSort="ToggleSortAsync"
                                      OnEditorNameChanged="ClearEditorErrors"
                                      OnSaveEditor="SaveEditorAsync"
                                      OnCancelEditor="CancelEditor"
                                      OnEdit="BeginEdit"
-                                     OnSoftDelete="SoftDeleteAsync"
-                                     OnRestore="RestoreAsync"
-                                     OnHardDelete="PermanentlyDeleteAsync"
-                                     OnPageSizeChanged="ChangePageSizeAsync"
-                                     OnPageChanged="ChangePageAsync" />
+                                     CanOpenActionConfirmation="BeginActionConfirmationAsync"
+                                     OnConfirmAction="ExecuteActionAsync"
+                                     OnActionConfirmationClosed="CloseActionConfirmation" />
         </div>
     </ApiLoadContent>
 </section>
@@ -65,9 +54,7 @@
     private readonly ApiRequestState _editorRequest = new();
     private readonly ApiRequestState _actionRequest = new();
 
-    private IngredientCategoriesFilterModel Filter { get; set; } = new();
-
-    private PageState PageState { get; set; } = new(1, 5, 0);
+    private IngredientCategoriesQuery Query { get; set; } = new(new IngredientCategoriesFilterModel(), new PageState(1, 5, 0));
 
     private Guid? EditingCategoryId { get; set; }
 
@@ -78,6 +65,8 @@
     private string[] EditorValidationMessages { get; set; } = [];
 
     private IngredientCategoryCreateForm? _createForm;
+    private IngredientCategoryTable? _table;
+    private bool _initialTableLoadPending = true;
     private string? _createNameError;
     private IngredientCategoryCatalogItemViewModel? _confirmationCategory;
 
@@ -91,42 +80,17 @@
         _actionRequest.IsRunning ||
         _confirmationCategory is not null;
 
-    private static DialogOptions ConfirmationDialogOptions => new()
-    {
-        BackdropClick = false,
-        CloseButton = false,
-        CloseOnEscapeKey = false,
-        FullWidth = true,
-        MaxWidth = MaxWidth.Small
-    };
+    private bool IsTableBusy => _catalog.IsRunning || IsSubmitting;
 
     protected override Task OnInitializedAsync()
     {
         return LoadCatalogAsync();
     }
 
-    private async Task ApplyFiltersAsync()
+    private Task ApplyQueryAsync(IngredientCategoriesQuery query)
     {
-        PageState = PageState.WithCurrentPage(1);
-        await LoadCatalogAsync();
-    }
-
-    private async Task OnStatusChangedAsync(string status)
-    {
-        Filter = Filter with { Status = status };
-        await ApplyFiltersAsync();
-    }
-
-    private Task SetFilter(IngredientCategoriesFilterModel filter)
-    {
-        Filter = filter;
+        Query = query;
         return Task.CompletedTask;
-    }
-
-    private async Task ChangePageSizeAsync(int pageSize)
-    {
-        PageState = PageState.WithPageSize(pageSize);
-        await ApplyFiltersAsync();
     }
 
     private void BeginEdit(IngredientCategoryCatalogItemViewModel category)
@@ -184,7 +148,7 @@
         }
 
         CancelEditor();
-        await LoadCatalogAsync();
+        await RefreshCatalogAsync();
     }
 
     private async Task CreateCategoryAsync(IngredientCategoryFormModel model)
@@ -225,7 +189,7 @@
 
         model.Name = string.Empty;
         _createForm?.ResetValidation();
-        await LoadCatalogAsync();
+        await RefreshCatalogAsync();
     }
 
     private void SetEditorValidationErrors(ApiError error)
@@ -240,52 +204,12 @@
         EditorValidationMessages = nameErrors;
     }
 
-    private string[] GetCategoryNameErrors(ApiError error)
+    private static string[] GetCategoryNameErrors(ApiError error)
     {
         return error.ValidationErrors?
             .Where(entry => entry.Key.Equals("Name", StringComparison.OrdinalIgnoreCase))
             .SelectMany(entry => entry.Value)
-            .Select(MapCategoryNameError)
             .ToArray() ?? [];
-    }
-
-    private string MapCategoryNameError(string error)
-    {
-        if (error.Contains("Enter a category name", StringComparison.OrdinalIgnoreCase))
-        {
-            return Localizer["NameRequired"];
-        }
-
-        if (error.Contains("must not exceed 100 characters", StringComparison.OrdinalIgnoreCase))
-        {
-            return Localizer["NameTooLong"];
-        }
-
-        if (error.Contains("already exists", StringComparison.OrdinalIgnoreCase))
-        {
-            return Localizer["DuplicateName"];
-        }
-
-        return Localizer["NameValidationFailed"];
-    }
-
-    private async Task ToggleSortAsync()
-    {
-        Filter = Filter.ToggleOrder();
-        PageState = PageState.WithCurrentPage(1);
-        await LoadCatalogAsync();
-    }
-
-    private async Task ChangePageAsync(int page)
-    {
-        if (Catalog is not null &&
-            page >= 1 &&
-            page <= Math.Max(1, PageState.TotalPages) &&
-            page != PageState.CurrentPage)
-        {
-            PageState = PageState.WithCurrentPage(page);
-            await LoadCatalogAsync();
-        }
     }
 
     private async Task LoadCatalogAsync()
@@ -298,7 +222,7 @@
         for (int attempt = 0; attempt < 2; attempt++)
         {
             ApiResult<IngredientCategoriesCatalogViewModel> result = await Requests.LoadAsync(
-                () => ApiClient.GetCategoriesAsync(Filter, PageState),
+                () => LoadCatalogRequestAsync(),
                 _catalog,
                 Policies.Load);
             if (!result.IsSuccess || result.Value is not { } catalog)
@@ -306,99 +230,151 @@
                 return;
             }
 
-            if (PageState.CurrentPage > Math.Max(1, catalog.PageState.TotalPages))
+            if (Query.PageState.CurrentPage > Math.Max(1, catalog.PageState.TotalPages))
             {
-                PageState = PageState.WithCurrentPage(Math.Max(1, catalog.PageState.TotalPages));
+                Query = Query with
+                {
+                    PageState = Query.PageState.WithCurrentPage(Math.Max(1, catalog.PageState.TotalPages))
+                };
                 continue;
             }
 
-            PageState = catalog.PageState;
+            Query = Query with { PageState = catalog.PageState };
             return;
         }
     }
 
-    private Task SoftDeleteAsync(IngredientCategoryCatalogItemViewModel category)
+    private Task RetryCatalogAsync()
     {
-        return OpenActionConfirmationAsync(
-            category,
-            ConfirmationActionKind.SoftDelete,
-            Localizer["DeactivateDialogTitle"],
-            Localizer["DeactivateDialogPrompt", category.Name],
-            Localizer["SoftDelete"],
-            () => ExecuteActionAsync(
-                category,
-                ConfirmationActionKind.SoftDelete,
-                () => ApiClient.SoftDeleteAsync(category.Id),
-                Policies.SoftDelete));
+        return RefreshCatalogAsync();
     }
 
-    private Task RestoreAsync(IngredientCategoryCatalogItemViewModel category)
+    private async Task RefreshCatalogAsync()
     {
-        return OpenActionConfirmationAsync(
-            category,
-            ConfirmationActionKind.Restore,
-            Localizer["RestoreDialogTitle"],
-            Localizer["RestoreDialogPrompt", category.Name],
-            Localizer["Restore"],
-            () => ExecuteActionAsync(
-                category,
-                ConfirmationActionKind.Restore,
-                () => ApiClient.RestoreAsync(category.Id),
-                Policies.Restore));
+        if (_table is null)
+        {
+            await LoadCatalogAsync();
+            return;
+        }
+
+        await _table.ReloadDataAsync();
     }
 
-    private Task PermanentlyDeleteAsync(IngredientCategoryCatalogItemViewModel category)
+    private async Task<TableData<IngredientCategoryCatalogItemViewModel>> LoadCatalogPageAsync(
+        TableState tableState,
+        CancellationToken cancellationToken)
     {
-        return OpenActionConfirmationAsync(
-            category,
-            ConfirmationActionKind.PermanentDelete,
-            Localizer["PermanentDeleteDialogTitle"],
-            Localizer["PermanentDeleteDialogPrompt", category.Name],
-            Localizer["PermanentlyDelete"],
-            () => ExecuteActionAsync(
-                category,
-                ConfirmationActionKind.PermanentDelete,
-                () => ApiClient.PermanentlyDeleteAsync(category.Id),
-                Policies.PermanentlyDelete));
+        if (_initialTableLoadPending)
+        {
+            _initialTableLoadPending = false;
+            if (_catalog.Value is { } initialCatalog &&
+                tableState.Page + 1 == Query.PageState.CurrentPage &&
+                tableState.PageSize == Query.PageState.PageSize)
+            {
+                return ToTableData(initialCatalog);
+            }
+        }
+
+        Query = Query with
+        {
+            PageState = new(tableState.Page + 1, tableState.PageSize, Query.PageState.TotalCount)
+        };
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            ApiResult<IngredientCategoriesCatalogViewModel> result = await Requests.LoadAsync(
+                () => LoadCatalogRequestAsync(cancellationToken),
+                _catalog,
+                Policies.Load,
+                cancellationToken);
+            if (!result.IsSuccess || result.Value is not { } catalog)
+            {
+                return _catalog.Value is { } currentCatalog
+                    ? ToTableData(currentCatalog)
+                    : new TableData<IngredientCategoryCatalogItemViewModel> { Items = [], TotalItems = 0 };
+            }
+
+            int lastPage = Math.Max(1, catalog.PageState.TotalPages);
+            if (Query.PageState.CurrentPage > lastPage)
+            {
+                Query = Query with
+                {
+                    PageState = new PageState(lastPage, tableState.PageSize, catalog.PageState.TotalCount)
+                };
+                continue;
+            }
+
+            Query = Query with { PageState = catalog.PageState };
+            return ToTableData(catalog);
+        }
+
+        return _catalog.Value is { } latestCatalog
+            ? ToTableData(latestCatalog)
+            : new TableData<IngredientCategoryCatalogItemViewModel> { Items = [], TotalItems = 0 };
     }
 
-    private async Task OpenActionConfirmationAsync(
+    private static TableData<IngredientCategoryCatalogItemViewModel> ToTableData(
+        IngredientCategoriesCatalogViewModel catalog)
+    {
+        return new TableData<IngredientCategoryCatalogItemViewModel>
+        {
+            Items = catalog.Categories,
+            TotalItems = catalog.PageState.TotalCount
+        };
+    }
+
+    private async Task<ApiResult<IngredientCategoriesCatalogViewModel>> LoadCatalogRequestAsync(
+        CancellationToken cancellationToken = default)
+    {
+        ApiResult<IngredientCategoriesResponse> result =
+            await ApiClient.GetCategoriesAsync(Query.Filter, Query.PageState, cancellationToken);
+        return ApiResults.Map(result, IngredientCategoriesCatalogViewModel.FromApiResponse);
+    }
+
+    private async Task<bool> BeginActionConfirmationAsync(
         IngredientCategoryCatalogItemViewModel category,
-        ConfirmationActionKind actionKind,
-        string title,
-        string message,
-        string confirmText,
-        Func<Task<string?>> onConfirm)
+        ConfirmationActionKind actionKind)
     {
         if (_catalog.IsRunning || IsSubmitting || IsEditorOpen ||
             !IsCurrentActionCandidate(category, actionKind))
         {
-            return;
+            return false;
         }
 
         _confirmationCategory = category;
         _actionRequest.ClearError();
-        DialogParameters<ConfirmationDialog> parameters = new()
-        {
-            { dialog => dialog.Message, message },
-            { dialog => dialog.ConfirmText, confirmText },
-            { dialog => dialog.CancelText, Localizer["Cancel"] },
-            { dialog => dialog.ActionKind, actionKind },
-            { dialog => dialog.OnConfirm, onConfirm }
-        };
+        await InvokeAsync(StateHasChanged);
+        return true;
+    }
 
-        try
+    private Task CloseActionConfirmation()
+    {
+        _confirmationCategory = null;
+        return Task.CompletedTask;
+    }
+
+    private Task<string?> ExecuteActionAsync(
+        IngredientCategoryCatalogItemViewModel category,
+        ConfirmationActionKind actionKind)
+    {
+        return actionKind switch
         {
-            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
-                title,
-                parameters,
-                ConfirmationDialogOptions);
-            await dialog.Result;
-        }
-        finally
-        {
-            _confirmationCategory = null;
-        }
+            ConfirmationActionKind.SoftDelete => ExecuteActionAsync(
+                category,
+                actionKind,
+                () => ApiClient.SoftDeleteAsync(category.Id),
+                Policies.SoftDelete),
+            ConfirmationActionKind.Restore => ExecuteActionAsync(
+                category,
+                actionKind,
+                () => ApiClient.RestoreAsync(category.Id),
+                Policies.Restore),
+            ConfirmationActionKind.PermanentDelete => ExecuteActionAsync(
+                category,
+                actionKind,
+                () => ApiClient.PermanentlyDeleteAsync(category.Id),
+                Policies.PermanentlyDelete),
+            _ => Task.FromResult<string?>(Localizer["InvalidCategoryState"])
+        };
     }
 
     private async Task<string?> ExecuteActionAsync(
@@ -424,7 +400,7 @@
             return _actionRequest.ErrorMessage ?? Localizer["UnexpectedError"];
         }
 
-        await LoadCatalogAsync();
+        await RefreshCatalogAsync();
         return null;
     }
 

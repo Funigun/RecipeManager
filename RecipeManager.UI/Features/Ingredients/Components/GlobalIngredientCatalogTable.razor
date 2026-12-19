@@ -1,0 +1,226 @@
+@using RecipeManager.UI.Features.Ingredients.Models
+@using RecipeManager.UI.Features.Ingredients.Shared
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<GlobalIngredientsResources> Localizer
+
+<div class="global-ingredient-table-wrap">
+    <MudTable T="GlobalIngredientCatalogItemViewModel"
+              @ref="_table"
+              Class="global-ingredient-table"
+              Hover="true"
+              Dense="true"
+              Loading="@IsLoading"
+              ServerData="@ServerData"
+              CurrentPage="@(Query.PageState.CurrentPage - 1)"
+              RowsPerPage="@Query.PageState.PageSize">
+        <ToolBarContent>
+            <div class="global-ingredient-table-toolbar">
+                <GlobalIngredientCatalogFilters DraftFilter="@DraftFilter"
+                                                DraftFilterChanged="@OnDraftFilterChanged"
+                                                ClassificationCategories="@FilterOptions.ClassificationCategories"
+                                                ShoppingListCategories="@FilterOptions.ShoppingListCategories"
+                                                IsLoading="@IsLoading"
+                                                OnApply="@ApplyFiltersAsync"
+                                                OnReset="@ResetFiltersAsync" />
+            </div>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh scope="col" aria-sort="@GetAriaSort("name")">
+                <MudButton Variant="Variant.Text"
+                           Class="catalog-sort-button"
+                           Disabled="@IsLoading"
+                           OnClick="@(() => ToggleSortAsync("name"))"
+                           aria-label="@Localizer["SortByName"]">
+                    @Localizer["Name"]
+                    @SortIcon("name")
+                </MudButton>
+            </MudTh>
+            <MudTh scope="col" aria-sort="@GetAriaSort("status")">
+                <MudButton Variant="Variant.Text"
+                           Class="catalog-sort-button"
+                           Disabled="@IsLoading"
+                           OnClick="@(() => ToggleSortAsync("status"))"
+                           aria-label="@Localizer["SortByStatus"]">
+                    @Localizer["Status"]
+                    @SortIcon("status")
+                </MudButton>
+            </MudTh>
+            <MudTh scope="col" aria-sort="@GetAriaSort("primaryUnit")">
+                <MudButton Variant="Variant.Text"
+                           Class="catalog-sort-button"
+                           Disabled="@IsLoading"
+                           OnClick="@(() => ToggleSortAsync("primaryUnit"))"
+                           aria-label="@Localizer["SortByPrimaryUnit"]">
+                    @Localizer["PrimaryUnit"]
+                    @SortIcon("primaryUnit")
+                </MudButton>
+            </MudTh>
+            <MudTh scope="col" aria-sort="@GetAriaSort("shoppingListCategory")">
+                <MudButton Variant="Variant.Text"
+                           Class="catalog-sort-button"
+                           Disabled="@IsLoading"
+                           OnClick="@(() => ToggleSortAsync("shoppingListCategory"))"
+                           aria-label="@Localizer["SortByShoppingListCategory"]">
+                    @Localizer["ShoppingListCategory"]
+                    @SortIcon("shoppingListCategory")
+                </MudButton>
+            </MudTh>
+            <MudTh scope="col">@Localizer["Actions"]</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="ingredient">
+            <MudTd DataLabel="@Localizer["Name"]">@ingredient.Name</MudTd>
+            <MudTd DataLabel="@Localizer["Status"]">
+                <MudChip T="string"
+                         Size="Size.Small"
+                         Color="@(ingredient.IsArchived ? Color.Warning : Color.Success)">
+                    @Localizer[ingredient.IsArchived ? "Archived" : "Active"]
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="@Localizer["PrimaryUnit"]">@ingredient.PrimaryUnitName</MudTd>
+            <MudTd DataLabel="@Localizer["ShoppingListCategory"]">
+                @ingredient.ShoppingListCategoryName
+                @if (string.Equals(ingredient.ShoppingListCategoryStatus, "Inactive", StringComparison.OrdinalIgnoreCase))
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">
+                        @Localizer["Deprecated"]
+                    </MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="@Localizer["Actions"]">
+                <div class="global-ingredient-actions">
+                    @if (ingredient.CanEdit)
+                    {
+                        <MudTooltip Text="@Localizer["Edit"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Disabled="true"
+                                           aria-label="@Localizer["Edit"]" />
+                        </MudTooltip>
+                    }
+                    @if (ingredient.CanArchive)
+                    {
+                        <MudTooltip Text="@Localizer["Archive"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.Archive"
+                                           Color="Color.Warning"
+                                           Disabled="true"
+                                           aria-label="@Localizer["Archive"]" />
+                        </MudTooltip>
+                    }
+                    <MudTooltip Text="@DeleteTooltip(ingredient)">
+                        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                       Color="Color.Error"
+                                       Disabled="true"
+                                       aria-label="@Localizer["Delete"]" />
+                    </MudTooltip>
+                </div>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudAlert Severity="Severity.Info" Dense="true" role="status">
+                @Localizer["EmptyCatalog"]
+            </MudAlert>
+        </NoRecordsContent>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="@PageSizeOptions"
+                           RowsPerPageString="@Localizer["PageSize"]" />
+        </PagerContent>
+    </MudTable>
+</div>
+
+@code {
+    private static readonly int[] PageSizeOptions = [5, 10, 25, 50];
+    private MudTable<GlobalIngredientCatalogItemViewModel>? _table;
+
+    [Parameter, EditorRequired]
+    public GlobalIngredientCatalogFilterModel DraftFilter { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public GlobalIngredientFilterOptionsViewModel FilterOptions { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public GlobalIngredientCatalogQuery Query { get; set; } = null!;
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<TableState, CancellationToken, Task<TableData<GlobalIngredientCatalogItemViewModel>>> ServerData { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<GlobalIngredientCatalogFilterModel> OnDraftFilterChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<GlobalIngredientCatalogQuery> OnQueryChanged { get; set; }
+
+    public Task ReloadDataAsync()
+    {
+        if (_table is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        return _table.ReloadServerData();
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        await OnQueryChanged.InvokeAsync(new GlobalIngredientCatalogQuery(
+            DraftFilter.CreateAppliedFilter(),
+            Query.PageState.WithCurrentPage(1)));
+        await ReloadDataAsync();
+    }
+
+    private async Task ResetFiltersAsync()
+    {
+        GlobalIngredientCatalogFilterModel filter = new();
+        await OnDraftFilterChanged.InvokeAsync(filter);
+        await OnQueryChanged.InvokeAsync(new GlobalIngredientCatalogQuery(
+            filter.CreateAppliedFilter(),
+            Query.PageState.WithCurrentPage(1)));
+        await ReloadDataAsync();
+    }
+
+    private async Task ToggleSortAsync(string sortBy)
+    {
+        GlobalIngredientCatalogFilterModel filter = Query.Filter.CreateAppliedFilter();
+        filter.ApplySort(sortBy);
+        DraftFilter.CopySortFrom(filter);
+        await OnDraftFilterChanged.InvokeAsync(DraftFilter);
+        await OnQueryChanged.InvokeAsync(new GlobalIngredientCatalogQuery(
+            filter,
+            Query.PageState.WithCurrentPage(1)));
+        await ReloadDataAsync();
+    }
+
+    private string GetAriaSort(string sortBy)
+    {
+        if (Query.Filter.SortBy != sortBy)
+        {
+            return "none";
+        }
+
+        return Query.Filter.SortDirection == "asc" ? "ascending" : "descending";
+    }
+
+    private RenderFragment SortIcon(string sortBy) => builder =>
+    {
+        if (Query.Filter.SortBy == sortBy)
+        {
+            builder.OpenComponent<MudIcon>(0);
+            builder.AddAttribute(
+                1,
+                nameof(MudIcon.Icon),
+                Query.Filter.SortDirection == "asc"
+                    ? Icons.Material.Filled.ArrowUpward
+                    : Icons.Material.Filled.ArrowDownward);
+            builder.AddAttribute(2, "aria-hidden", "true");
+            builder.CloseComponent();
+        }
+    };
+
+    private string DeleteTooltip(GlobalIngredientCatalogItemViewModel ingredient)
+    {
+        return ingredient.IsReferencedByRecipe && !ingredient.CanPermanentlyDelete
+            ? Localizer["ReferencedDeleteUnavailable"]
+            : Localizer["ActionsDeferred"];
+    }
+}

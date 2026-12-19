@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Recipe categories</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Recipe category catalog</value>
+  </data>
   <data name="CatalogLabel" xml:space="preserve">
     <value>Global recipe category catalog</value>
   </data>
@@ -182,9 +188,6 @@
   </data>
   <data name="TypeInvalid" xml:space="preserve">
     <value>Select a supported category type.</value>
-  </data>
-  <data name="DuplicateName" xml:space="preserve">
-    <value>A recipe category with this name already exists.</value>
   </data>
   <data name="NameValidationFailed" xml:space="preserve">
     <value>The category name could not be validated. Check it and try again.</value>

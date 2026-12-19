@@ -1,194 +1,77 @@
-using System.Net.Http.Headers;
-using RecipeManager.UI.Features.Account.Shared;
 using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models;
 using RecipeManager.UI.Features.Shared.Models;
 using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared;
 
-public sealed class RecipeCategoryCatalogApiClient(
-    HttpClient httpClient,
-    UiAuthenticationStateProvider authenticationState) : IDisposable
+public sealed class RecipeCategoryCatalogApiClient(ApiClientTransport transport)
 {
-    public async Task<ApiResult<RecipeCategoryCatalogViewModel>> GetCatalogAsync(
+    public Task<ApiResult<RecipeCategoryTypeOptionResponse[]>> GetTypeOptionsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return transport.SendAsync<RecipeCategoryTypeOptionResponse[]>(
+            CreateRequest("api/recipe-categories/types"),
+            cancellationToken);
+    }
+
+    public Task<ApiResult<RecipeCategoryCatalogResponse>> GetCatalogAsync(
         RecipeCategoryCatalogFilterModel filter,
         PageState pageState,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage typesRequest = CreateRequest("api/recipe-categories/types");
-        using HttpResponseMessage typesResponse = await httpClient.SendAsync(
-            typesRequest,
-            HttpCompletionOption.ResponseHeadersRead,
+        return transport.SendAsync<RecipeCategoryCatalogResponse>(
+            CreateRequest(BuildCatalogQuery(filter, pageState)),
             cancellationToken);
-        if (!typesResponse.IsSuccessStatusCode)
-        {
-            return await ApiResponse.ReadFailureAsync<RecipeCategoryCatalogViewModel>(
-                typesResponse,
-                cancellationToken);
-        }
-
-        RecipeCategoryTypeOptionResponse[]? typeOptions =
-            await typesResponse.Content.ReadFromJsonAsync<RecipeCategoryTypeOptionResponse[]>(cancellationToken);
-        if (typeOptions is null)
-        {
-            return ApiResults.Failure<RecipeCategoryCatalogViewModel>(ApiErrorKind.Unexpected);
-        }
-
-        using HttpRequestMessage catalogRequest = CreateRequest(BuildCatalogQuery(filter, pageState));
-        using HttpResponseMessage catalogResponse = await httpClient.SendAsync(
-            catalogRequest,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
-        if (!catalogResponse.IsSuccessStatusCode)
-        {
-            return await ApiResponse.ReadFailureAsync<RecipeCategoryCatalogViewModel>(
-                catalogResponse,
-                cancellationToken);
-        }
-
-        RecipeCategoryCatalogResponse? catalog =
-            await catalogResponse.Content.ReadFromJsonAsync<RecipeCategoryCatalogResponse>(cancellationToken);
-        return catalog is null
-            ? ApiResults.Failure<RecipeCategoryCatalogViewModel>(ApiErrorKind.Unexpected)
-            : ApiResults.Success(RecipeCategoryCatalogViewModel.FromApiResponse(catalog, typeOptions));
     }
 
     public async Task<ApiResult<bool>> CreateAsync(
         CreateRecipeCategoryRequest requestBody,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage request = new(HttpMethod.Post, "api/recipe-categories")
+        HttpRequestMessage request = new(HttpMethod.Post, "api/recipe-categories")
         {
             Content = JsonContent.Create(requestBody)
         };
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-
-        using HttpResponseMessage response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
-        return response.IsSuccessStatusCode
-            ? ApiResults.Success(true)
-            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
+        return await transport.SendForSuccessAsync(request, cancellationToken);
     }
 
-    public async Task<ApiResult<RecipeCategoryCatalogItemViewModel>> UpdateAsync(
+    public Task<ApiResult<RecipeCategoryCatalogItemResponse>> UpdateAsync(
         Guid categoryId,
         UpdateRecipeCategoryRequest requestBody,
-        IReadOnlyList<RecipeCategoryTypeOptionViewModel> typeOptions,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage request = new(HttpMethod.Put, $"api/recipe-categories/{categoryId}")
+        HttpRequestMessage request = new(HttpMethod.Put, $"api/recipe-categories/{categoryId}")
         {
             Content = JsonContent.Create(requestBody)
         };
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-
-        using HttpResponseMessage response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            return await ApiResponse.ReadFailureAsync<RecipeCategoryCatalogItemViewModel>(
-                response,
-                cancellationToken);
-        }
-
-        RecipeCategoryCatalogItemResponse? updatedCategory =
-            await response.Content.ReadFromJsonAsync<RecipeCategoryCatalogItemResponse>(cancellationToken);
-        return updatedCategory is null
-            ? ApiResults.Failure<RecipeCategoryCatalogItemViewModel>(ApiErrorKind.Unexpected)
-            : ApiResults.Success(RecipeCategoryCatalogItemViewModel.FromApiResponse(updatedCategory, typeOptions));
+        return transport.SendAsync<RecipeCategoryCatalogItemResponse>(request, cancellationToken);
     }
 
-    public async Task<ApiResult<bool>> SoftDeleteAsync(
+    public Task<ApiResult<bool>> SoftDeleteAsync(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage request = new(HttpMethod.Delete, $"api/recipe-categories/{categoryId:D}");
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-        else
-        {
-            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
-        }
-
-        using HttpResponseMessage response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
+        return transport.SendForSuccessAsync(
+            new HttpRequestMessage(HttpMethod.Delete, $"api/recipe-categories/{categoryId:D}"),
             cancellationToken);
-        return response.IsSuccessStatusCode
-            ? ApiResults.Success(true)
-            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
     }
 
-    public async Task<ApiResult<bool>> RestoreAsync(
+    public Task<ApiResult<bool>> RestoreAsync(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage request = new(
-            HttpMethod.Post,
-            $"api/recipe-categories/{categoryId:D}/restore");
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-        else
-        {
-            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
-        }
-
-        using HttpResponseMessage response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
+        return transport.SendForSuccessAsync(
+            new HttpRequestMessage(HttpMethod.Post, $"api/recipe-categories/{categoryId:D}/restore"),
             cancellationToken);
-        return response.IsSuccessStatusCode
-            ? ApiResults.Success(true)
-            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
     }
 
-    public async Task<ApiResult<bool>> PermanentlyDeleteAsync(
+    public Task<ApiResult<bool>> PermanentlyDeleteAsync(
         Guid categoryId,
         CancellationToken cancellationToken = default)
     {
-        using HttpRequestMessage request = new(
-            HttpMethod.Delete,
-            $"api/recipe-categories/{categoryId:D}/permanent");
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-        else
-        {
-            return ApiResults.Failure<bool>(ApiErrorKind.Unauthorized);
-        }
-
-        using HttpResponseMessage response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
+        return transport.SendForSuccessAsync(
+            new HttpRequestMessage(HttpMethod.Delete, $"api/recipe-categories/{categoryId:D}/permanent"),
             cancellationToken);
-        return response.IsSuccessStatusCode
-            ? ApiResults.Success(true)
-            : await ApiResponse.ReadFailureAsync<bool>(response, cancellationToken);
-    }
-
-    public void Dispose()
-    {
-        httpClient.Dispose();
     }
 
     private static string BuildCatalogQuery(
@@ -207,15 +90,8 @@ public sealed class RecipeCategoryCatalogApiClient(
         return query;
     }
 
-    private HttpRequestMessage CreateRequest(string uri)
+    private static HttpRequestMessage CreateRequest(string uri)
     {
-        HttpRequestMessage request = new(HttpMethod.Get, uri);
-        if (!string.IsNullOrWhiteSpace(authenticationState.AccessToken))
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", authenticationState.AccessToken);
-        }
-
-        return request;
+        return new HttpRequestMessage(HttpMethod.Get, uri);
     }
 }

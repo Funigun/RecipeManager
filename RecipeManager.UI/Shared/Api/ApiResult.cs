@@ -60,4 +60,20 @@ public static class ApiResults
             ? Failure<TDestination>(error.Kind, error.ValidationErrors)
             : Failure<TDestination>(ApiErrorKind.Unexpected);
     }
+
+    public static ApiResult<TDestination> Map<TSource, TDestination>(
+        ApiResult<TSource> result,
+        Func<TSource, TDestination> map)
+        where TSource : class
+        where TDestination : class
+    {
+        if (!result.IsSuccess)
+        {
+            return ToFailure<TSource, TDestination>(result);
+        }
+
+        return result.Value is { } value
+            ? Success(map(value))
+            : Failure<TDestination>(ApiErrorKind.Unexpected);
+    }
 }

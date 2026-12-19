@@ -4,7 +4,7 @@ using RecipeManager.UI.Shared.Api;
 namespace RecipeManager.UI.Features.Ingredients.Categories.Shared;
 
 public sealed class IngredientCategoryApiPolicies(
-    IStringLocalizer<IngredientCategoriesView> localizer)
+    IStringLocalizer<IngredientCategoriesResources> localizer)
 {
     public ApiOperationPolicy Load { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
@@ -46,7 +46,7 @@ public sealed class IngredientCategoryApiPolicies(
         CreateActionPolicy(localizer, "PermanentlyDeletedSuccessfully");
 
     private static ApiOperationPolicy CreateActionPolicy(
-        IStringLocalizer<IngredientCategoriesView> localizer,
+        IStringLocalizer<IngredientCategoriesResources> localizer,
         string successMessage)
     {
         return new ApiOperationPolicy(ApiFailureDisplay.Inline)
@@ -61,7 +61,7 @@ public sealed class IngredientCategoryApiPolicies(
 
     private static string GetActionValidationMessage(
         ApiError error,
-        IStringLocalizer<IngredientCategoriesView> localizer)
+        IStringLocalizer<IngredientCategoriesResources> localizer)
     {
         bool assigned = error.ValidationErrors?.Values
                             .SelectMany(messages => messages)

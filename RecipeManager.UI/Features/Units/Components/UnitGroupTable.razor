@@ -2,7 +2,9 @@
 @using Microsoft.Extensions.Localization
 @using MudBlazor
 @using RecipeManager.UI.Features.Units.Models
-@inject IStringLocalizer<UnitsPage> Localizer
+@using RecipeManager.UI.Features.Units.Shared
+@inject IStringLocalizer<UnitsResources> Localizer
+@inject IDialogService DialogService
 
 <section class="unit-group" aria-labelledby="@($"units-{Group}-heading")">
     <div class="unit-group-heading">
@@ -64,7 +66,7 @@
                                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                                        Color="Color.Error"
                                                        aria-label="@Localizer["DeleteUnit"]"
-                                                       OnClick="@(() => OnDelete.InvokeAsync(unit.Id))" />
+                                                       OnClick="@(() => ConfirmDeleteAsync(unit))" />
                                     </MudTooltip>
                                 }
                             </td>
@@ -106,7 +108,7 @@
                                 <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                                Color="Color.Error"
                                                aria-label="@Localizer["DeleteUnit"]"
-                                               OnClick="@(() => OnDelete.InvokeAsync(unit.Id))" />
+                                               OnClick="@(() => ConfirmDeleteAsync(unit))" />
                             </MudTooltip>
                         }
                     </div>
@@ -121,14 +123,39 @@
     public string Group { get; set; } = string.Empty;
 
     [Parameter, EditorRequired]
-    public string GroupLabel { get; set; } = string.Empty;
-
-    [Parameter, EditorRequired]
     public IReadOnlyList<UnitListItemViewModel> Units { get; set; } = [];
 
     [Parameter]
     public EventCallback<Guid> OnEdit { get; set; }
 
     [Parameter]
-    public EventCallback<Guid> OnDelete { get; set; }
+    public EventCallback<Guid> OnDeleteConfirmed { get; set; }
+
+    private string GroupLabel => Group switch
+    {
+        "Weight" => Localizer["WeightGroup"],
+        "Volume" => Localizer["VolumeGroup"],
+        "Quantity" => Localizer["QuantityGroup"],
+        _ => Group
+    };
+
+    private async Task ConfirmDeleteAsync(UnitListItemViewModel unit)
+    {
+        if (!unit.CanDelete)
+        {
+            return;
+        }
+
+        bool? confirmed = await DialogService.ShowMessageBox(
+            Localizer["DeleteConfirmationTitle"],
+            Localizer["DeleteConfirmationMessage"],
+            yesText: Localizer["Delete"],
+            cancelText: Localizer["Cancel"],
+            options: new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+
+        if (confirmed is true)
+        {
+            await OnDeleteConfirmed.InvokeAsync(unit.Id);
+        }
+    }
 }

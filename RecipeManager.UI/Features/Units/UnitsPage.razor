@@ -1,8 +1,9 @@
 @page "/admin/units"
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.Extensions.Localization
+@using RecipeManager.UI.Features.Units.Shared
 @attribute [Authorize(Roles = "Admin")]
-@inject IStringLocalizer<UnitsPage> Localizer
+@inject IStringLocalizer<UnitsResources> Localizer
 
 <PageTitle>@Localizer["PageTitle"]</PageTitle>
 

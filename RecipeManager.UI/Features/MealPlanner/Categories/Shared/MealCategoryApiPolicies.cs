@@ -4,7 +4,7 @@ using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.MealPlanner.Categories.Shared;
 
-public sealed class MealCategoryApiPolicies(IStringLocalizer<MealCategoriesView> localizer)
+public sealed class MealCategoryApiPolicies(IStringLocalizer<MealCategoriesResources> localizer)
 {
     public ApiOperationPolicy Load { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline);
@@ -28,7 +28,7 @@ public sealed class MealCategoryApiPolicies(IStringLocalizer<MealCategoriesView>
             .RefreshOn(ApiErrorKind.Conflict, ApiErrorKind.NotFound);
 
     private static ApiOperationPolicy CreateChangeStatePolicy(
-        IStringLocalizer<MealCategoriesView> localizer,
+        IStringLocalizer<MealCategoriesResources> localizer,
         string successMessage)
     {
         return new ApiOperationPolicy(ApiFailureDisplay.Inline)

@@ -1,5 +1,10 @@
 @page "/admin/ingredients"
+@using Microsoft.AspNetCore.Authorization
+@using RecipeManager.UI.Features.Ingredients.Shared
+@attribute [Authorize(Roles = "Admin")]
+@inject IStringLocalizer<GlobalIngredientsResources> Localizer
 
-<PageTitle>Global ingredients</PageTitle>
+<PageTitle>@Localizer["PageTitle"]</PageTitle>
 
-<PageHeading Title="Global ingredients" />
+<PageHeading Title="@Localizer["PageTitle"]" />
+<GlobalIngredientsView />

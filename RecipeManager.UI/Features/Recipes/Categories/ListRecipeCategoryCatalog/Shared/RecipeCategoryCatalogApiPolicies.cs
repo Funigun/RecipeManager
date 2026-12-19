@@ -4,7 +4,7 @@ using RecipeManager.UI.Shared.Api;
 namespace RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared;
 
 public sealed class RecipeCategoryCatalogApiPolicies(
-    IStringLocalizer<ListRecipeCategoryCatalogView> localizer)
+    IStringLocalizer<RecipeCategoryCatalogResources> localizer)
 {
     public ApiOperationPolicy Load { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)

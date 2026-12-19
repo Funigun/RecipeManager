@@ -3,7 +3,7 @@ using RecipeManager.UI.Shared.Api;
 
 namespace RecipeManager.UI.Features.Units.Shared;
 
-public sealed class UnitApiPolicies(IStringLocalizer<UnitsPage> localizer)
+public sealed class UnitApiPolicies(IStringLocalizer<UnitsResources> localizer)
 {
     public ApiOperationPolicy Load { get; } =
         new ApiOperationPolicy(ApiFailureDisplay.Inline)
@@ -29,7 +29,7 @@ public sealed class UnitApiPolicies(IStringLocalizer<UnitsPage> localizer)
     public ApiOperationPolicy Update { get; } = CreateSavePolicy(localizer)
         .WithSuccessMessage(localizer["UnitUpdated"]);
 
-    private static ApiOperationPolicy CreateSavePolicy(IStringLocalizer<UnitsPage> localizer)
+    private static ApiOperationPolicy CreateSavePolicy(IStringLocalizer<UnitsResources> localizer)
     {
         return new ApiOperationPolicy(ApiFailureDisplay.Inline)
             .MapValidationFor(
@@ -47,7 +47,7 @@ public sealed class UnitApiPolicies(IStringLocalizer<UnitsPage> localizer)
 
     public ApiOperationPolicy Delete { get; } = CreateDeletePolicy(localizer);
 
-    private static ApiOperationPolicy CreateDeletePolicy(IStringLocalizer<UnitsPage> localizer)
+    private static ApiOperationPolicy CreateDeletePolicy(IStringLocalizer<UnitsResources> localizer)
     {
         return new ApiOperationPolicy()
             .WithMessage(
@@ -58,7 +58,7 @@ public sealed class UnitApiPolicies(IStringLocalizer<UnitsPage> localizer)
             .WithSuccessMessage(localizer["UnitDeleted"]);
     }
 
-    private static string GetDeleteMessage(ApiError error, IStringLocalizer<UnitsPage> localizer)
+    private static string GetDeleteMessage(ApiError error, IStringLocalizer<UnitsResources> localizer)
     {
         string[] messages = error.ValidationErrors?.Values.SelectMany(value => value).ToArray() ?? [];
         if (messages.Any(message =>

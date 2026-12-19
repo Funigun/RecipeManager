@@ -1,8 +1,8 @@
 @using RecipeManager.UI.Features.Ingredients.Categories.Models
-@inject IStringLocalizer<IngredientCategoriesView> Localizer
+@using RecipeManager.UI.Features.Ingredients.Categories.Shared
+@inject IStringLocalizer<IngredientCategoriesResources> Localizer
 
-<tr class="category-editor-row">
-    <td data-label="@Localizer["Name"]">
+<MudTd DataLabel="@Localizer["Name"]" Class="category-editor-row">
         <div class="category-editor-field">
             <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
                 <MudTextField T="string"
@@ -18,8 +18,8 @@
                               aria-label="@Localizer["CategoryName"]" />
             </MudForm>
         </div>
-    </td>
-    <td data-label="@Localizer["Status"]">
+    </MudTd>
+    <MudTd DataLabel="@Localizer["Status"]">
         @if (Category?.IsInactive == true)
         {
             <MudChip T="string" Size="Size.Small" Color="Color.Warning">
@@ -32,8 +32,8 @@
                 @Localizer["Active"]
             </MudChip>
         }
-    </td>
-    <td data-label="@Localizer["Actions"]">
+    </MudTd>
+    <MudTd DataLabel="@Localizer["Actions"]">
         <div class="category-actions">
             <MudTooltip Text="@Localizer["Save"]">
                 <MudIconButton Icon="@Icons.Material.Filled.Save"
@@ -49,8 +49,7 @@
                                aria-label="@Localizer["Cancel"]" />
             </MudTooltip>
         </div>
-    </td>
-</tr>
+    </MudTd>
 
 @code {
     private MudForm _form = null!;

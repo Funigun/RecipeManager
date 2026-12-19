@@ -10,9 +10,4 @@ public sealed record MealCategoryFilterModel
     {
         return this with { Name = Name.Trim() };
     }
-
-    public MealCategoryFilterModel ToggleOrder()
-    {
-        return this with { Order = Order == "asc" ? "desc" : "asc" };
-    }
 }

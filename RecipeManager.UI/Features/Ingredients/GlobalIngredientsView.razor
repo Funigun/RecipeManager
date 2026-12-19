@@ -1,0 +1,199 @@
+@namespace RecipeManager.UI.Features.Ingredients
+@using RecipeManager.UI.Features.Ingredients.Components
+@using RecipeManager.UI.Features.Ingredients.Categories.Shared
+@using RecipeManager.UI.Features.Ingredients.Models
+@using RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Shared
+@using RecipeManager.UI.Features.Ingredients.Shared
+@using RecipeManager.UI.Features.Shared.Models
+@inject IStringLocalizer<GlobalIngredientsResources> Localizer
+@inject GlobalIngredientsApiClient ApiClient
+@inject IngredientCategoriesApiClient IngredientCategoriesApiClient
+@inject ShoppingListCategoriesApiClient ShoppingListCategoriesApiClient
+@inject GlobalIngredientCatalogApiPolicies Policies
+@inject ApiRequestExecutor Requests
+
+<section class="global-ingredient-catalog" aria-label="@Localizer["CatalogLabel"]">
+    <ApiLoadContent State="@_filterOptions" OnRetry="@LoadFilterOptionsAsync" Context="options">
+        <ApiLoadContent State="@_catalog" OnRetry="@RetryCatalogAsync" Context="catalog">
+            <div class="global-ingredient-catalog-content">
+                <GlobalIngredientCatalogTable @ref="_table"
+                                               FilterOptions="@options"
+                                               DraftFilter="@DraftFilter"
+                                               Query="@Query"
+                                               IsLoading="@_catalog.IsRunning"
+                                               ServerData="@LoadCatalogPageAsync"
+                                               OnDraftFilterChanged="@SetDraftFilter"
+                                               OnQueryChanged="@ApplyQueryAsync" />
+            </div>
+        </ApiLoadContent>
+    </ApiLoadContent>
+</section>
+
+@code {
+    private readonly ApiLoadState<GlobalIngredientCatalogViewModel> _catalog = new();
+    private readonly ApiLoadState<GlobalIngredientFilterOptionsViewModel> _filterOptions = new();
+
+    private GlobalIngredientCatalogFilterModel DraftFilter { get; set; } = new();
+
+    private GlobalIngredientCatalogQuery Query { get; set; } = new(
+        new GlobalIngredientCatalogFilterModel(),
+        new PageState(1, 10, 0));
+
+    private GlobalIngredientCatalogTable? _table;
+    private bool _initialTableLoadPending = true;
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadFilterOptionsAsync();
+    }
+
+    private Task SetDraftFilter(GlobalIngredientCatalogFilterModel filter)
+    {
+        DraftFilter = filter;
+        return Task.CompletedTask;
+    }
+
+    private Task ApplyQueryAsync(GlobalIngredientCatalogQuery query)
+    {
+        Query = query;
+        return Task.CompletedTask;
+    }
+
+    private async Task RetryCatalogAsync()
+    {
+        if (_table is null)
+        {
+            await LoadCatalogAsync();
+            return;
+        }
+
+        await _table.ReloadDataAsync();
+    }
+
+    private async Task LoadFilterOptionsAsync()
+    {
+        ApiResult<GlobalIngredientFilterOptionsViewModel> result = await Requests.LoadAsync(
+            LoadFilterOptionsRequestAsync,
+            _filterOptions,
+            Policies.LoadFilterOptions);
+        if (result.IsSuccess)
+        {
+            await LoadCatalogAsync();
+        }
+    }
+
+    private async Task<ApiResult<GlobalIngredientFilterOptionsViewModel>> LoadFilterOptionsRequestAsync()
+    {
+        ApiResult<IngredientCategoryOptionResponse[]> ingredientResult =
+            await IngredientCategoriesApiClient.GetOptionsAsync();
+        if (!ingredientResult.IsSuccess)
+        {
+            return ApiResults.ToFailure<
+                IngredientCategoryOptionResponse[],
+                GlobalIngredientFilterOptionsViewModel>(ingredientResult);
+        }
+
+        ApiResult<ShoppingListCategoryOptionResponse[]> shoppingListResult =
+            await ShoppingListCategoriesApiClient.GetAllOptionsAsync();
+        if (!shoppingListResult.IsSuccess)
+        {
+            return ApiResults.ToFailure<
+                ShoppingListCategoryOptionResponse[],
+                GlobalIngredientFilterOptionsViewModel>(shoppingListResult);
+        }
+
+        if (ingredientResult.Value is not { } ingredientCategories ||
+            shoppingListResult.Value is not { } shoppingListCategories ||
+            !GlobalIngredientFilterOptionsViewModel.TryFromApiResponses(
+                ingredientCategories,
+                shoppingListCategories,
+                out GlobalIngredientFilterOptionsViewModel? options) ||
+            options is null)
+        {
+            return ApiResults.Failure<GlobalIngredientFilterOptionsViewModel>(ApiErrorKind.Unexpected);
+        }
+
+        return ApiResults.Success(options);
+    }
+
+    private async Task LoadCatalogAsync()
+    {
+        ApiResult<GlobalIngredientCatalogViewModel> result = await Requests.LoadAsync(
+            () => LoadCatalogRequestAsync(),
+            _catalog,
+            Policies.LoadCatalog);
+        if (result.IsSuccess && result.Value is { } catalog)
+        {
+            Query = Query with { PageState = catalog.PageState };
+        }
+    }
+
+    private async Task<TableData<GlobalIngredientCatalogItemViewModel>> LoadCatalogPageAsync(
+        TableState tableState,
+        CancellationToken cancellationToken)
+    {
+        if (_initialTableLoadPending)
+        {
+            _initialTableLoadPending = false;
+            if (_catalog.Value is { } initialCatalog &&
+                tableState.Page + 1 == Query.PageState.CurrentPage &&
+                tableState.PageSize == Query.PageState.PageSize)
+            {
+                return ToTableData(initialCatalog);
+            }
+        }
+
+        Query = Query with
+        {
+            PageState = new(tableState.Page + 1, tableState.PageSize, Query.PageState.TotalCount)
+        };
+        ApiResult<GlobalIngredientCatalogViewModel> result = await Requests.LoadAsync(
+            () => LoadCatalogRequestAsync(cancellationToken),
+            _catalog,
+            Policies.LoadCatalog,
+            cancellationToken);
+        if (result.IsSuccess && result.Value is { } catalog)
+        {
+            Query = Query with { PageState = catalog.PageState };
+            return ToTableData(catalog);
+        }
+
+        return _catalog.Value is { } currentCatalog
+            ? ToTableData(currentCatalog)
+            : new TableData<GlobalIngredientCatalogItemViewModel> { Items = [], TotalItems = 0 };
+    }
+
+    private static TableData<GlobalIngredientCatalogItemViewModel> ToTableData(
+        GlobalIngredientCatalogViewModel catalog)
+    {
+        return new TableData<GlobalIngredientCatalogItemViewModel>
+        {
+            Items = catalog.Ingredients,
+            TotalItems = catalog.PageState.TotalCount
+        };
+    }
+
+    private async Task<ApiResult<GlobalIngredientCatalogViewModel>> LoadCatalogRequestAsync(
+        CancellationToken cancellationToken = default)
+    {
+        ApiResult<GlobalIngredientCatalogResponse> result =
+            await ApiClient.GetCatalogAsync(Query.Filter, Query.PageState, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ApiResults.ToFailure<GlobalIngredientCatalogResponse, GlobalIngredientCatalogViewModel>(result);
+        }
+
+        if (result.Value is not { } response ||
+            response.Actions is null ||
+            response.Ingredients is null ||
+            response.Page < 1 ||
+            response.PageSize < 1 ||
+            response.TotalCount < 0 ||
+            response.TotalPages < 0)
+        {
+            return ApiResults.Failure<GlobalIngredientCatalogViewModel>(ApiErrorKind.Unexpected);
+        }
+
+        return ApiResults.Success(GlobalIngredientCatalogViewModel.FromApiResponse(response));
+    }
+}

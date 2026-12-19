@@ -1,0 +1,128 @@
+@using RecipeManager.UI.Features.Ingredients.Models
+@using RecipeManager.UI.Features.Ingredients.Shared
+@inject IStringLocalizer<GlobalIngredientsResources> Localizer
+
+<div class="global-ingredient-filters">
+    <MudTextField T="string"
+                  Value="@DraftFilter.Name"
+                  ValueChanged="@SetNameAsync"
+                  Label="@Localizer["NameFilterLabel"]"
+                  InputType="InputType.Search"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Disabled="@IsDisabled"
+                  FullWidth="true" />
+    <MudSelect T="string"
+               Value="@DraftFilter.Status"
+               ValueChanged="@SetStatusAsync"
+               Label="@Localizer["StatusFilterLabel"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Disabled="@IsDisabled"
+               FullWidth="true">
+        <MudSelectItem T="string" Value="@("all")">@Localizer["AllStatuses"]</MudSelectItem>
+        <MudSelectItem T="string" Value="@("active")">@Localizer["Active"]</MudSelectItem>
+        <MudSelectItem T="string" Value="@("archived")">@Localizer["Archived"]</MudSelectItem>
+    </MudSelect>
+    <MudSelect T="Guid"
+               SelectedValues="@DraftFilter.ShoppingListCategoryIds"
+               SelectedValuesChanged="@SetShoppingListCategoriesAsync"
+               MultiSelection="true"
+               Label="@Localizer["ShoppingListCategoryFilterLabel"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Disabled="@IsDisabled"
+               FullWidth="true">
+        @foreach (GlobalIngredientFilterCategoryOptionViewModel category in ShoppingListCategories)
+        {
+            <MudSelectItem T="Guid" Value="@category.Id">
+                @CategoryLabel(category.Name, category.IsInactive)
+            </MudSelectItem>
+        }
+    </MudSelect>
+    <MudSelect T="Guid"
+               SelectedValues="@DraftFilter.ClassificationCategoryIds"
+               SelectedValuesChanged="@SetClassificationCategoriesAsync"
+               MultiSelection="true"
+               Label="@Localizer["ClassificationCategoryFilterLabel"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Disabled="@IsDisabled"
+               FullWidth="true">
+        @foreach (GlobalIngredientFilterCategoryOptionViewModel category in ClassificationCategories)
+        {
+            <MudSelectItem T="Guid" Value="@category.Id">
+                @CategoryLabel(category.Name, category.IsInactive)
+            </MudSelectItem>
+        }
+    </MudSelect>
+    <div class="global-ingredient-filter-actions">
+        <MudButton Color="Color.Primary"
+                   Variant="Variant.Filled"
+                   Disabled="@IsDisabled"
+                   OnClick="@OnApply">
+            @Localizer["ApplyFilters"]
+        </MudButton>
+        <MudButton Variant="Variant.Text"
+                   Disabled="@IsDisabled"
+                   OnClick="@OnReset">
+            @Localizer["ResetFilters"]
+        </MudButton>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public GlobalIngredientCatalogFilterModel DraftFilter { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<GlobalIngredientFilterCategoryOptionViewModel> ClassificationCategories { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<GlobalIngredientFilterCategoryOptionViewModel> ShoppingListCategories { get; set; } = [];
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public EventCallback<GlobalIngredientCatalogFilterModel> DraftFilterChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnApply { get; set; }
+
+    [Parameter]
+    public EventCallback OnReset { get; set; }
+
+    private bool IsDisabled => IsLoading;
+
+    private Task SetNameAsync(string value)
+    {
+        DraftFilter.SetName(value);
+        return DraftFilterChanged.InvokeAsync(DraftFilter);
+    }
+
+    private Task SetStatusAsync(string value)
+    {
+        DraftFilter.SetStatus(value);
+        return DraftFilterChanged.InvokeAsync(DraftFilter);
+    }
+
+    private Task SetShoppingListCategoriesAsync(IEnumerable<Guid> values)
+    {
+        DraftFilter.SetShoppingListCategories(values);
+        return DraftFilterChanged.InvokeAsync(DraftFilter);
+    }
+
+    private Task SetClassificationCategoriesAsync(IEnumerable<Guid> values)
+    {
+        DraftFilter.SetClassificationCategories(values);
+        return DraftFilterChanged.InvokeAsync(DraftFilter);
+    }
+
+    private string CategoryLabel(string name, bool isDeprecated)
+    {
+        return isDeprecated
+            ? $"{name} ({Localizer["Deprecated"]})"
+            : name;
+    }
+}

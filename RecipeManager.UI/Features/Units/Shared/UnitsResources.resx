@@ -147,6 +147,12 @@
   <data name="Delete" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="DeleteConfirmationTitle" xml:space="preserve">
+    <value>Delete unit?</value>
+  </data>
+  <data name="DeleteConfirmationMessage" xml:space="preserve">
+    <value>This unit will be deleted if it is not in use.</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -275,12 +281,6 @@
   </data>
   <data name="UnitDeleted" xml:space="preserve">
     <value>Unit deleted.</value>
-  </data>
-  <data name="DeleteConfirmationTitle" xml:space="preserve">
-    <value>Delete unit?</value>
-  </data>
-  <data name="DeleteConfirmationMessage" xml:space="preserve">
-    <value>This unit will be deleted if it is not in use.</value>
   </data>
   <data name="DeleteError" xml:space="preserve">
     <value>Could not delete this unit. Try again.</value>

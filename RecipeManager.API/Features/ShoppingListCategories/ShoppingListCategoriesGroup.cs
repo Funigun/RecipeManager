@@ -5,6 +5,7 @@ public static class ShoppingListCategoriesGroup
     public const string Route = "/api/shopping-list-categories";
     public const string Tag = "Shopping-list Categories";
     public const string OptionsRoute = $"{Route}/options";
+    public const string AllOptionsRoute = $"{OptionsRoute}/all";
     public const string ReorderRoute = $"{Route}/order";
     public const string CategoryRoute = $"{Route}/{{categoryId:guid}}";
     public const string RestoreRoute = $"{CategoryRoute}/restore";

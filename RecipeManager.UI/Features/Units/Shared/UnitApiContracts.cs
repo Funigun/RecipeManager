@@ -1,8 +1,4 @@
-using RecipeManager.UI.Features.Units.Models;
-
 namespace RecipeManager.UI.Features.Units.Shared;
-
-public sealed record UnitsCatalog(bool CanAdd, IReadOnlyList<UnitListItemViewModel> Units);
 
 public sealed record UnitCollectionResponse(CollectionActionsResponse Actions, IReadOnlyList<UnitResponse> Units);
 

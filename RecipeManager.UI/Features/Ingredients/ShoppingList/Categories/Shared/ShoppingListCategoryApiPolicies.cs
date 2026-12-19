@@ -5,7 +5,7 @@ using RecipeManager.UI.Shared.Api;
 namespace RecipeManager.UI.Features.Ingredients.ShoppingList.Categories.Shared;
 
 public sealed class ShoppingListCategoryApiPolicies(
-    IStringLocalizer<ShoppingListCategoriesView> localizer)
+    IStringLocalizer<ShoppingListCategoriesResources> localizer)
 {
     public ApiOperationPolicy Load { get; } =
         CreatePolicy(localizer, ApiFailureDisplay.Inline, "CatalogLoadValidationError");
@@ -29,7 +29,7 @@ public sealed class ShoppingListCategoryApiPolicies(
         CreateMutationPolicy(localizer, "PermanentDeleteSuccess");
 
     private static ApiOperationPolicy CreateMutationPolicy(
-        IStringLocalizer<ShoppingListCategoriesView> localizer,
+        IStringLocalizer<ShoppingListCategoriesResources> localizer,
         string successMessage)
     {
         return CreatePolicy(localizer, ApiFailureDisplay.Inline, "CatalogChangedError")
@@ -38,7 +38,7 @@ public sealed class ShoppingListCategoryApiPolicies(
     }
 
     private static ApiOperationPolicy CreatePolicy(
-        IStringLocalizer<ShoppingListCategoriesView> localizer,
+        IStringLocalizer<ShoppingListCategoriesResources> localizer,
         ApiFailureDisplay display,
         string validationMessage)
     {

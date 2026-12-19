@@ -5,7 +5,7 @@
 @inject UnitApiPolicies Policies
 @inject ApiRequestExecutor Requests
 @inject IDialogService DialogService
-@inject IStringLocalizer<UnitsPage> Localizer
+@inject IStringLocalizer<UnitsResources> Localizer
 
 <div class="units-view">
     <ApiLoadContent State="@_units" OnRetry="@LoadUnitsAsync" Context="catalog">
@@ -22,13 +22,12 @@
             }
         </div>
         <div class="units-list">
-            @foreach (UnitGroupOption group in GroupOptions)
+            @foreach (string group in GroupKeys)
             {
-                <UnitGroupTable Group="@group.Key"
-                                GroupLabel="@group.Label"
-                Units="@UnitsForGroup(catalog, group.Key)"
+                <UnitGroupTable Group="@group"
+                                Units="@catalog.UnitsInGroup(group)"
                                 OnEdit="OpenEditAsync"
-                                OnDelete="DeleteUnitAsync" />
+                                OnDeleteConfirmed="DeleteUnitAsync" />
             }
         </div>
     </ApiLoadContent>
@@ -46,32 +45,24 @@
         nameof(UnitFormModel.ConversionFactor)
     ];
 
-    private readonly ApiLoadState<UnitsCatalog> _units = new();
+    private readonly ApiLoadState<UnitsCatalogViewModel> _units = new();
     private bool _isOpeningDialog;
     private IDialogReference? _activeDialog;
 
-    private IReadOnlyList<UnitGroupOption> GroupOptions =>
-    [
-        new("Weight", Localizer["WeightGroup"]),
-        new("Volume", Localizer["VolumeGroup"]),
-        new("Quantity", Localizer["QuantityGroup"])
-    ];
+    private static readonly string[] GroupKeys = ["Weight", "Volume", "Quantity"];
 
     protected override async Task OnInitializedAsync()  => await LoadUnitsAsync();
     
 
     private async Task LoadUnitsAsync()
     {
-        await Requests.LoadAsync(
-            () => UnitsApiClient.GetAllAsync(),
-            _units,
-            Policies.Load);
+        await Requests.LoadAsync(LoadUnitsRequestAsync, _units, Policies.Load);
     }
 
-    private static IReadOnlyList<UnitListItemViewModel> UnitsForGroup(UnitsCatalog catalog, string group)
+    private async Task<ApiResult<UnitsCatalogViewModel>> LoadUnitsRequestAsync()
     {
-        return catalog.Units.Where(unit => string.Equals(unit.Group, group, StringComparison.Ordinal))
-                            .ToArray();
+        ApiResult<UnitCollectionResponse> result = await UnitsApiClient.GetAllAsync();
+        return ApiResults.Map(result, UnitsCatalogViewModel.FromApiResponse);
     }
 
     private async Task OpenCreateAsync()
@@ -92,13 +83,13 @@
             return;
         }
 
-        ApiResult<UnitFormModel> result = await Requests.RunAsync(
+        ApiResult<UnitResponse> result = await Requests.RunAsync(
             () => UnitsApiClient.GetByIdAsync(unitId),
             Policies.OpenEditor);
 
-        if (result.Value is not null)
+        if (result.Value is { } unit)
         {
-            await ShowUnitDialogAsync(Localizer["EditUnit"], result.Value, unitId);
+            await ShowUnitDialogAsync(Localizer["EditUnit"], UnitFormModel.FromApiResponse(unit), unitId);
         }
     }
 
@@ -139,8 +130,8 @@
 
         ApiResult<bool> result = await Requests.RunAsync(
             () => unitId is Guid id
-                ? UnitsApiClient.UpdateAsync(id, model)
-                : UnitsApiClient.CreateAsync(model),
+                ? UnitsApiClient.UpdateAsync(id, model.ToApiRequest())
+                : UnitsApiClient.CreateAsync(model.ToApiRequest()),
             request,
             unitId.HasValue ? Policies.Update : Policies.Create);
         if (!result.IsSuccess)
@@ -162,18 +153,6 @@
 
     private async Task DeleteUnitAsync(Guid unitId)
     {
-        bool? confirmed = await DialogService.ShowMessageBox(
-            Localizer["DeleteConfirmationTitle"],
-            Localizer["DeleteConfirmationMessage"],
-            yesText: Localizer["Delete"],
-            cancelText: Localizer["Cancel"],
-            options: new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
-
-        if (confirmed is not true)
-        {
-            return;
-        }
-
         ApiResult<bool> result = await Requests.RunAsync(
             () => UnitsApiClient.DeleteAsync(unitId),
             Policies.Delete);

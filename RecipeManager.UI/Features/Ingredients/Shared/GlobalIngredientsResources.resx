@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Global ingredients</value>
+  </data>
+  <data name="CatalogLabel" xml:space="preserve">
+    <value>Global ingredient catalog</value>
+  </data>
+  <data name="NameFilterLabel" xml:space="preserve">
+    <value>Filter by name</value>
+  </data>
+  <data name="StatusFilterLabel" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ShoppingListCategoryFilterLabel" xml:space="preserve">
+    <value>Shopping-list category</value>
+  </data>
+  <data name="ClassificationCategoryFilterLabel" xml:space="preserve">
+    <value>Classification categories</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="Deprecated" xml:space="preserve">
+    <value>Deprecated</value>
+  </data>
+  <data name="ApplyFilters" xml:space="preserve">
+    <value>Apply filters</value>
+  </data>
+  <data name="ResetFilters" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="PrimaryUnit" xml:space="preserve">
+    <value>Primary unit</value>
+  </data>
+  <data name="ShoppingListCategory" xml:space="preserve">
+    <value>Shopping-list category</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Sort by name</value>
+  </data>
+  <data name="SortByStatus" xml:space="preserve">
+    <value>Sort by status</value>
+  </data>
+  <data name="SortByPrimaryUnit" xml:space="preserve">
+    <value>Sort by primary unit</value>
+  </data>
+  <data name="SortByShoppingListCategory" xml:space="preserve">
+    <value>Sort by shopping-list category</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ActionsDeferred" xml:space="preserve">
+    <value>This action is not available yet.</value>
+  </data>
+  <data name="ReferencedDeleteUnavailable" xml:space="preserve">
+    <value>This ingredient is used by a recipe and cannot be deleted.</value>
+  </data>
+  <data name="EmptyCatalog" xml:space="preserve">
+    <value>No ingredients match these filters.</value>
+  </data>
+  <data name="PageSize" xml:space="preserve">
+    <value>Rows per page</value>
+  </data>
+  <data name="PaginationLabel" xml:space="preserve">
+    <value>Ingredient catalog pages</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="PageSummary" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="SignInRequired" xml:space="preserve">
+    <value>Your session has ended. Sign in again to view the catalog.</value>
+  </data>
+  <data name="CatalogForbidden" xml:space="preserve">
+    <value>You are not allowed to view this catalog.</value>
+  </data>
+  <data name="InvalidListQuery" xml:space="preserve">
+    <value>The catalog request was not valid. Review the filters and try again.</value>
+  </data>
+  <data name="NetworkError" xml:space="preserve">
+    <value>The service could not be reached. Check your connection and try again.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something went wrong. Try again later.</value>
+  </data>
+</root>

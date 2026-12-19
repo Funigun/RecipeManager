@@ -20,6 +20,8 @@ public sealed record ShoppingListCategoryActionsResponse(
     bool CanRestore,
     bool CanPermanentlyDelete);
 
+public sealed record ShoppingListCategoryOptionResponse(Guid Id, string Name, int Position, string Status);
+
 public sealed record CreateShoppingListCategoryRequest(string Name);
 
 public sealed record ReorderShoppingListCategoriesRequest(Guid CategoryId, int TargetPosition);

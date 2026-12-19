@@ -4,15 +4,10 @@
 @inject MealCategoriesApiClient ApiClient
 @inject MealCategoryApiPolicies Policies
 @inject ApiRequestExecutor Requests
-@inject IStringLocalizer<MealCategoriesView> Localizer
-@inject IDialogService DialogService
+@inject IStringLocalizer<MealCategoriesResources> Localizer
 
 <section class="rm-meal-category-catalog" aria-labelledby="meal-category-catalog-heading">
     <ApiLoadContent State="@_categories" OnRetry="@LoadCategoriesAsync" Context="catalog">
-        <MealCategoryFilters Model="@_filterModel"
-                             IsLoading="@_categories.IsRunning"
-                             OnSearch="ApplyFilterAsync" />
-
         @if (catalog.CanAdd)
         {
             <MealCategoryCreateForm @ref="_createForm"
@@ -25,17 +20,16 @@
         }
 
         <MealCategoryList Items="@catalog.Items"
-                          EmptyMessage="@(!string.IsNullOrWhiteSpace(_appliedFilter.Name)
-                              ? Localizer["NoMatches"].Value
-                              : Localizer["EmptyCatalog"].Value)"
+                          FilterModel="@_filterModel"
+                          OnSearch="ApplyFilterAsync"
+                          HasNameFilter="@(!string.IsNullOrWhiteSpace(_appliedFilter.Name))"
                           BusyCategoryId="@_busyCategoryId"
                           IsCreating="@_createRequest.IsRunning"
                           IsLoading="@_categories.IsRunning"
-                          Order="@_appliedFilter.Order"
-                          OnToggleSort="ToggleSortAsync"
-                          OnSoftDelete="SoftDeleteAsync"
-                          OnRestore="RestoreAsync"
-                          OnHardDelete="OpenHardDeleteDialog" />
+                          OnOrderChanged="OnOrderChangedAsync"
+                          CanOpenActionConfirmation="BeginActionConfirmationAsync"
+                          OnConfirmAction="ConfirmCategoryActionAsync"
+                          OnActionConfirmationClosed="CloseActionConfirmation" />
     </ApiLoadContent>
 </section>
 
@@ -58,9 +52,15 @@
     private Task LoadCategoriesAsync()
     {
         return Requests.LoadAsync(
-            () => ApiClient.GetAsync(_appliedFilter),
+            LoadCategoriesRequestAsync,
             _categories,
             Policies.Load);
+    }
+
+    private async Task<ApiResult<MealCategoryCatalogViewModel>> LoadCategoriesRequestAsync()
+    {
+        ApiResult<MealCategoryCatalogResponse> result = await ApiClient.GetAsync(_appliedFilter);
+        return ApiResults.Map(result, MealCategoryCatalogViewModel.FromApiResponse);
     }
 
     private async Task ApplyFilterAsync()
@@ -69,17 +69,17 @@
         await LoadCategoriesAsync();
     }
 
-    private async Task ToggleSortAsync()
+    private async Task OnOrderChangedAsync(string order)
     {
-        _appliedFilter = _appliedFilter.ToggleOrder();
-        _filterModel = _filterModel with { Order = _appliedFilter.Order };
+        _appliedFilter = _appliedFilter with { Order = order };
+        _filterModel = _filterModel with { Order = order };
         await LoadCategoriesAsync();
     }
 
     private async Task CreateCategoryAsync(CreateMealCategoryFormModel model)
     {
         _createNameError = null;
-        ApiResult<MealCategoryItemViewModel> result = await Requests.RunAsync(
+        ApiResult<MealCategoryItemResponse> result = await Requests.RunAsync(
             () => ApiClient.CreateAsync(model.ToApiRequest()),
             _createRequest,
             Policies.Create);
@@ -98,92 +98,50 @@
         await LoadCategoriesAsync();
     }
 
-    private async Task SoftDeleteAsync(MealCategoryItemViewModel item)
-    {
-        await OpenActionConfirmationAsync(
-            item,
-            ConfirmationActionKind.SoftDelete,
-            Localizer["ConfirmSoftDeleteHeading"],
-            Localizer["ConfirmSoftDeleteText", item.Name],
-            Localizer["Deactivate"],
-            () => RunItemActionAsync(
-                item,
-                ConfirmationActionKind.SoftDelete,
-                () => ApiClient.SoftDeleteAsync(item.Id),
-                Policies.SoftDelete));
-    }
-
-    private async Task RestoreAsync(MealCategoryItemViewModel item)
-    {
-        await OpenActionConfirmationAsync(
-            item,
-            ConfirmationActionKind.Restore,
-            Localizer["ConfirmRestoreHeading"],
-            Localizer["ConfirmRestoreText", item.Name],
-            Localizer["Restore"],
-            () => RunItemActionAsync(
-                item,
-                ConfirmationActionKind.Restore,
-                () => ApiClient.RestoreAsync(item.Id),
-                Policies.Restore));
-    }
-
-    private async Task OpenHardDeleteDialog(MealCategoryItemViewModel item)
-    {
-        await OpenActionConfirmationAsync(
-            item,
-            ConfirmationActionKind.PermanentDelete,
-            Localizer["ConfirmHardDeleteHeading"],
-            Localizer["ConfirmHardDeleteText", item.Name],
-            Localizer["HardDelete"],
-            () => RunItemActionAsync(
-                item,
-                ConfirmationActionKind.PermanentDelete,
-                () => ApiClient.HardDeleteAsync(item.Id),
-                Policies.HardDelete));
-    }
-
-    private async Task OpenActionConfirmationAsync(
+    private async Task<bool> BeginActionConfirmationAsync(
         MealCategoryItemViewModel item,
-        ConfirmationActionKind actionKind,
-        string title,
-        string message,
-        string confirmText,
-        Func<Task<string?>> onConfirm)
+        ConfirmationActionKind actionKind)
     {
         if (_actionRequest.IsRunning || !IsCurrentActionCandidate(item, actionKind))
         {
-            return;
+            return false;
         }
 
         _busyCategoryId = item.Id;
         _actionRequest.ClearError();
-        DialogParameters<ConfirmationDialog> parameters = new()
-        {
-            { dialog => dialog.Message, message },
-            { dialog => dialog.ConfirmText, confirmText },
-            { dialog => dialog.CancelText, Localizer["Cancel"] },
-            { dialog => dialog.ActionKind, actionKind },
-            { dialog => dialog.OnConfirm, onConfirm }
-        };
-        DialogOptions options = new()
-        {
-            BackdropClick = false,
-            CloseButton = false,
-            CloseOnEscapeKey = false,
-            FullWidth = true,
-            MaxWidth = MaxWidth.Small
-        };
+        await InvokeAsync(StateHasChanged);
+        return true;
+    }
 
-        try
+    private Task CloseActionConfirmation()
+    {
+        _busyCategoryId = null;
+        return Task.CompletedTask;
+    }
+
+    private Task<string?> ConfirmCategoryActionAsync(
+        MealCategoryItemViewModel item,
+        ConfirmationActionKind actionKind)
+    {
+        return actionKind switch
         {
-            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(title, parameters, options);
-            await dialog.Result;
-        }
-        finally
-        {
-            _busyCategoryId = null;
-        }
+            ConfirmationActionKind.SoftDelete => RunItemActionAsync(
+                item,
+                actionKind,
+                () => ApiClient.SoftDeleteAsync(item.Id),
+                Policies.SoftDelete),
+            ConfirmationActionKind.Restore => RunItemActionAsync(
+                item,
+                actionKind,
+                () => ApiClient.RestoreAsync(item.Id),
+                Policies.Restore),
+            ConfirmationActionKind.PermanentDelete => RunItemActionAsync(
+                item,
+                actionKind,
+                () => ApiClient.HardDeleteAsync(item.Id),
+                Policies.HardDelete),
+            _ => throw new ArgumentOutOfRangeException(nameof(actionKind))
+        };
     }
 
     private async Task<string?> RunItemActionAsync<T>(

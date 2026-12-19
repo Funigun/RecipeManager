@@ -23,21 +23,21 @@ Uri appBaseAddress = new(builder.HostEnvironment.BaseAddress);
 Uri identityApiBaseAddress = new(appBaseAddress, "_api/recipe-manager-identity-api/");
 Uri coreApiBaseAddress = new(appBaseAddress, "_api/recipe-manager-api/");
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = identityApiBaseAddress });
-builder.Services.AddScoped<UnitsApiClient>(services =>
-    new UnitsApiClient(
-        new HttpClient { BaseAddress = coreApiBaseAddress },
-        services.GetRequiredService<UiAuthenticationStateProvider>()));
+builder.Services.AddScoped<UiAuthenticationStateProvider>();
+builder.Services.AddScoped(serviceProvider => new ApiClientTransport(
+    new HttpClient { BaseAddress = coreApiBaseAddress },
+    serviceProvider.GetRequiredService<UiAuthenticationStateProvider>()));
+builder.Services.AddScoped<UnitsApiClient>();
 builder.Services.AddScoped<UnitApiPolicies>();
 builder.Services.AddScoped<SignInApiClient>();
 builder.Services.AddScoped<LogoutApiClient>();
 builder.Services.AddScoped<RegistrationApiClient>();
-builder.Services.AddIngredients(appBaseAddress);
+builder.Services.AddIngredients();
 builder.Services.AddAuthorizationCore();
-builder.Services.AddScoped<UiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(services =>
     services.GetRequiredService<UiAuthenticationStateProvider>());
-builder.Services.AddMealPlanner(builder.HostEnvironment.BaseAddress);
-builder.Services.AddRecipes(appBaseAddress);
+builder.Services.AddMealPlanner();
+builder.Services.AddRecipes();
 builder.Services.AddMudServices();
 builder.Services.AddLocalization();
 builder.Services.AddScoped<ApiRequestExecutor>();

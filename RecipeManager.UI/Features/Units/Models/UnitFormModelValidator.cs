@@ -1,12 +1,13 @@
 using FluentValidation;
 using Microsoft.Extensions.Localization;
 using RecipeManager.UI.Features.Shared.Validation;
+using RecipeManager.UI.Features.Units.Shared;
 
 namespace RecipeManager.UI.Features.Units.Models;
 
 public sealed class UnitFormModelValidator : BaseValidator<UnitFormModel>
 {
-    public UnitFormModelValidator(IStringLocalizer<UnitsPage> localizer)
+    public UnitFormModelValidator(IStringLocalizer<UnitsResources> localizer)
     {
         RuleFor(model => model.Name)
             .Cascade(CascadeMode.Stop)

@@ -1,78 +1,73 @@
 @using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
 @using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
-@inject IStringLocalizer<ListRecipeCategoryCatalogView> Localizer
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared
+@inject IStringLocalizer<RecipeCategoryCatalogResources> Localizer
 
-<tr class="recipe-category-catalog-edit-row">
-    <td colspan="4">
-        <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
-            <div class="recipe-category-catalog-edit-fields">
-                <MudTextField T="string"
-                              Value="@Model.Name"
-                              ValueChanged="@SetNameAsync"
-                              For="@(() => Model.Name)"
-                              Label="@Localizer["Name"]"
-                              Required="true"
-                              RequiredError="@Localizer["NameRequired"]"
-                              Variant="Variant.Outlined"
-                              Immediate="true"
-                              Disabled="@IsSubmitting"
-                              Error="@(NameErrors.Count > 0)"
-                              ErrorText="@GetErrorText(NameErrors)"
-                              aria-label="@Localizer["Name"]" />
-                <MudSelect T="string"
-                           Value="@Model.Type"
-                           ValueChanged="@SetTypeAsync"
-                           For="@(() => Model.Type)"
-                           Label="@Localizer["Type"]"
-                           Placeholder="@Localizer["SelectType"]"
-                           Required="true"
-                           RequiredError="@Localizer["TypeRequired"]"
-                           Variant="Variant.Outlined"
-                           Disabled="@IsSubmitting"
-                           Error="@(TypeErrors.Count > 0)"
-                           ErrorText="@GetErrorText(TypeErrors)"
-                           aria-label="@Localizer["Type"]">
-                    @foreach (RecipeCategoryTypeOptionViewModel option in TypeOptions)
-                    {
-                        <MudSelectItem T="string" Value="@option.Id">@option.Name</MudSelectItem>
-                    }
-                </MudSelect>
-                <div class="recipe-category-catalog-edit-status">
-                    <span>@Localizer["Status"]</span>
-                    <MudChip T="string"
-                             Size="Size.Small"
-                             Color="@(IsActive ? Color.Success : Color.Warning)">
-                        @Localizer[IsActive ? "Active" : "Inactive"]
-                    </MudChip>
-                </div>
-                <div class="recipe-category-catalog-edit-actions">
-                    <MudTooltip Text="@Localizer["Save"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Save"
-                                       Color="Color.Primary"
-                                       Disabled="@IsSubmitting"
-                                       OnClick="@SubmitAsync"
-                                       aria-label="@Localizer["Save"]"
-                                       aria-busy="@IsSubmitting" />
-                    </MudTooltip>
-                    <MudTooltip Text="@Localizer["Cancel"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Cancel"
-                                       Disabled="@IsSubmitting"
-                                       OnClick="@OnCancel"
-                                       aria-label="@Localizer["Cancel"]" />
-                    </MudTooltip>
-                </div>
+<MudTd colspan="4" Class="recipe-category-catalog-edit-row">
+    <MudForm @ref="_form" Model="@Model" Validation="@_validator.ValidateValue" ValidationDelay="0">
+        <div class="recipe-category-catalog-edit-fields">
+            <MudTextField T="string"
+                          Value="@Model.Name"
+                          ValueChanged="@SetNameAsync"
+                          For="@(() => Model.Name)"
+                          Label="@Localizer["Name"]"
+                          Required="true"
+                          RequiredError="@Localizer["NameRequired"]"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          Disabled="@IsSubmitting"
+                          Error="@(NameErrors.Count > 0)"
+                          ErrorText="@GetErrorText(NameErrors)"
+                          aria-label="@Localizer["Name"]" />
+            <MudSelect T="string"
+                       Value="@Model.Type"
+                       ValueChanged="@SetTypeAsync"
+                       For="@(() => Model.Type)"
+                       Label="@Localizer["Type"]"
+                       Placeholder="@Localizer["SelectType"]"
+                       Required="true"
+                       RequiredError="@Localizer["TypeRequired"]"
+                       Variant="Variant.Outlined"
+                       Disabled="@IsSubmitting"
+                       Error="@(TypeErrors.Count > 0)"
+                       ErrorText="@GetErrorText(TypeErrors)"
+                       aria-label="@Localizer["Type"]">
+                @foreach (RecipeCategoryTypeOptionViewModel option in TypeOptions)
+                {
+                    <MudSelectItem T="string" Value="@option.Id">@option.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <div class="recipe-category-catalog-edit-status">
+                <span>@Localizer["Status"]</span>
+                <MudChip T="string"
+                         Size="Size.Small"
+                         Color="@(IsActive ? Color.Success : Color.Warning)">
+                    @Localizer[IsActive ? "Active" : "Inactive"]
+                </MudChip>
             </div>
-        </MudForm>
-    </td>
-</tr>
-@if (!string.IsNullOrWhiteSpace(ErrorMessage))
-{
-    <tr class="recipe-category-catalog-edit-error">
-        <td colspan="4">
-            <MudAlert Severity="Severity.Error" role="alert">@ErrorMessage</MudAlert>
-        </td>
-    </tr>
-}
+            <div class="recipe-category-catalog-edit-actions">
+                <MudTooltip Text="@Localizer["Save"]">
+                    <MudIconButton Icon="@Icons.Material.Filled.Save"
+                                   Color="Color.Primary"
+                                   Disabled="@IsSubmitting"
+                                   OnClick="@SubmitAsync"
+                                   aria-label="@Localizer["Save"]"
+                                   aria-busy="@IsSubmitting" />
+                </MudTooltip>
+                <MudTooltip Text="@Localizer["Cancel"]">
+                    <MudIconButton Icon="@Icons.Material.Filled.Cancel"
+                                   Disabled="@IsSubmitting"
+                                   OnClick="@OnCancel"
+                                   aria-label="@Localizer["Cancel"]" />
+                </MudTooltip>
+            </div>
+        </div>
+    </MudForm>
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Severity="Severity.Error" role="alert">@ErrorMessage</MudAlert>
+    }
+</MudTd>
 
 @code {
     private MudForm _form = null!;

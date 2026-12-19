@@ -1,7 +1,8 @@
 @page "/admin/recipe-categories"
 @using Microsoft.AspNetCore.Authorization
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared
 @attribute [Authorize(Roles = "Admin")]
-@inject IStringLocalizer<ListRecipeCategoryCatalogPage> Localizer
+@inject IStringLocalizer<RecipeCategoryCatalogResources> Localizer
 
 <PageTitle>@Localizer["PageTitle"]</PageTitle>
 

@@ -12,21 +12,23 @@ The MVP scope and domain documents are newer than the implementation:
 |---|---|---|---|
 | Units | Target model uses decimal conversion factors and `IsReferenceUnit`; admin API and UI exist | Global units, decimal factor, and zero or one `IsReferenceUnit` per group | Unit consumers still need their feature slices |
 | Ingredients | Target Global/Private Ingredient models include mapping, status, primary unit, classification, shopping-list category, and preparation Recipe; no package/nutrition fields | Same target model, with separate catalogs | CRUD, mapping, conversions, archive endpoints, and ingredient UI remain |
-| Recipe categories | Domain model exists; no API feature or functional admin UI was found | Same admin-maintained catalog | Add catalog endpoints and UI |
-| Ingredient categories | Separate classification catalog with API and UI; shopping-list categories are a distinct model | Classification catalog kept separate from shopping-list categories | Ingredient CRUD still needs to consume both catalogs |
+| Recipe categories | Admin-maintained catalog API/UI are delivered | Same admin-maintained catalog | Complete |
+| Ingredient categories | Classification catalog API/UI are delivered; shopping-list categories are a distinct model | Classification catalog kept separate from shopping-list categories | Ingredient CRUD still needs to consume both catalogs |
 | Recipes | Target Recipe model and EF mapping exist; management endpoints/UI are not delivered | Same core model; remove ingredient nutrition; support preparation output and archive-safe references | No ready Recipe CRUD Story; implement endpoints/UI and preserve cookbook links |
 | Cookbooks | Existing user CRUD and category hierarchy | Retain existing behavior; no MVP changes | Compatibility only |
 | Dishes | Target user-owned Dish model and Dish-based meal-plan relationship exist; API/UI are not delivered | User-owned aggregate with required image/name, alternative recipes, and conditional nutrition | Backend, contracts, tests, and UI |
-| Meal planning | Target date-only plan model exists; MealCategory catalog API/UI exist, but plan endpoints/UI do not | One date-only plan per user/day containing Dish entries, meal category, selected preparation, and one-serving semantics | Implement plan endpoints and UI |
-| Shopping lists | Shopping-list category catalog API/UI exist; list generation is not delivered | On-demand result from plan or recipes, preparation expansion, scaling, conversion explanation and fallback | Implement generation after all source models are ready |
-| UI | Units and category catalog slices exist; global ingredients, recipe categories, recipes, Dishes, meal plans, and shopping-list generation pages remain placeholders or absent | Complete UI for catalogs, ingredients, recipes, Dishes, planning, and shopping lists | Add approved screen stories/plans before complex feature UI |
+| Meal planning | MealCategory catalog API/UI are delivered; plan endpoints/UI are not | One date-only plan per user/day containing Dish entries, meal category, selected preparation, and one-serving semantics | Implement plan endpoints and UI |
+| Shopping lists | Shopping-list category catalog API/UI are delivered; list generation is not | On-demand result from plan or recipes, preparation expansion, scaling, conversion explanation and fallback | Implement generation after source models are ready |
+| UI | Units and category catalog slices exist; global ingredients, recipes, Dishes, meal plans, and shopping-list generation pages remain placeholders or absent | Complete UI for catalogs, ingredients, recipes, Dishes, planning, and shopping lists | Add approved screen stories/plans before complex feature UI |
 | Identity | Registration/sign-in flows and password-change API exist; Profile page is a placeholder, and email-change/recovery endpoints are absent | Email verification change, password recovery, password change, existing auth flows | Identity stories and remaining endpoint/UI work |
 
 ## Verified progress
 
 - **Complete:** D-01 through D-05 and the domain-refactor exit gate; U-01 Unit backend.
-- **Implemented; manual UI walkthrough still needed:** U-02, C-01, and C-02. Full solution build and API integration coverage pass, but responsive/accessibility behavior has not been manually verified here.
-- **Partial:** C-03 has domain support and invariant tests but no ingredient assignment API/UI; M-01 lacks the required rename operation.
+- **Implemented; manual UI walkthrough still needed:** U-02. Full solution build and API integration coverage pass, but responsive/accessibility behavior has not been manually verified here.
+- **Complete:** C-01, C-02, R-01, and M-01; these category catalog features are ready.
+- **Not started:** I-01 global ingredient CRUD.
+- **Partial:** C-03 has domain support and invariant tests but no ingredient assignment API/UI.
 - Other feature sections remain planned; do not mark them complete until their full endpoint/UI criteria and verification pass.
 - **Verification:** solution build succeeded with 25 warnings and no errors; all 56 unit tests and 57 focused integration tests passed.
 
@@ -234,7 +236,7 @@ Completed criteria:
 
 ### C-01 — Ingredient classification catalog
 
-**Status: implemented; manual UI walkthrough pending.** The API catalog lifecycle, filtering, role behavior, and assignment-safe deletion have integration coverage; the admin UI slice is present.
+**Status: complete.**
 
 - Sessions: 2
 - Invoke: `contract-design` if existing endpoints do not match the target; then `backend-feature-slice` and `ui-feature-slice`.
@@ -242,7 +244,7 @@ Completed criteria:
 
 ### C-02 — Shopping-list category catalog
 
-**Status: implemented; manual UI walkthrough pending.** Catalog lifecycle, ordering, assignment-safe permanent deletion, filtering, and active-only options have API coverage; the admin UI slice is present.
+**Status: complete.**
 
 - Sessions: 3
 - Invoke: `contract-design` → `backend-planning` → `ui-planning` → implementation skills.
@@ -262,6 +264,8 @@ Completed criteria:
 ## Ingredients
 
 ### I-01 — Global ingredient CRUD
+
+**Status: not started.**
 
 - Sessions: 2
 - Source: `maintain-global-ingredient-catalog.md`.
@@ -304,7 +308,7 @@ Completed criteria:
 
 ### R-01 — Recipe categories
 
-**Status: not complete.** The RecipeCategory domain type exists, but no catalog endpoint or functional admin UI was found; the current page is a placeholder.
+**Status: complete.**
 
 - Sessions: 1
 - Invoke: `backend-feature-slice` and `ui-feature-slice`.
@@ -355,7 +359,7 @@ Completed criteria:
 
 ### M-01 — Meal category catalog
 
-**Status: partial.** Create, list/filter, soft-delete, restore, hard-delete, and active-only selection are implemented and covered. The required rename operation is missing.
+**Status: complete.**
 
 - Sessions: 2
 - Source: `maintain-global-meal-category-catalog-us.md`.
@@ -485,12 +489,12 @@ Use this sequence for the shortest path with no missing providers:
 | Parallel | D-00 | Prepare Recipe and Identity feature Stories before affected endpoint work |
 | 13-14 | Units | Backend — complete |
 | 15-16 | Units | Admin UI — implemented; manual walkthrough pending |
-| 17-19 | Catalogs | C-01/C-02 implemented; manual walkthrough pending; C-03 remains partial |
-| 20-25 | Ingredients | Global/private, mapping, conversions, lifecycle, UI |
-| 26-34 | Recipes/Cookbooks | Contract, backend CRUD, UI, cookbook compatibility |
+| 17-19 | Catalogs | C-01/C-02 complete; C-03 remains partial |
+| 20-25 | Ingredients | Global ingredient CRUD next; private, mapping, conversions, lifecycle, UI remain |
+| 26-34 | Recipes/Cookbooks | Recipe category catalog complete; Recipe CRUD/UI and cookbook compatibility remain |
 | 35-40 | Dishes | Contract, backend, UI |
-| 41-48 | Meal planning | Meal categories, backend, UI |
-| 49-59 | Shopping lists | Calculation core, generation, expansion, normalization, UI |
+| 41-48 | Meal planning | Meal category catalog complete; plan backend and UI remain |
+| 49-59 | Shopping lists | Category catalog complete; calculation, generation, expansion, normalization, UI remain |
 | 60-66 | Identity | Backend and account UI |
 | 67-72 | UI integration | Shell, routes, role walkthrough, hardening |
 

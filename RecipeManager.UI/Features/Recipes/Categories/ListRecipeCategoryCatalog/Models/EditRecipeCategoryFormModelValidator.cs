@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.Localization;
+using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared;
 using RecipeManager.UI.Features.Shared.Validation;
 
 namespace RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models;
@@ -7,7 +8,7 @@ namespace RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog
 public sealed class EditRecipeCategoryFormModelValidator : BaseValidator<EditRecipeCategoryFormModel>
 {
     public EditRecipeCategoryFormModelValidator(
-        IStringLocalizer<ListRecipeCategoryCatalogView> localizer,
+        IStringLocalizer<RecipeCategoryCatalogResources> localizer,
         IReadOnlyCollection<string> supportedTypeIds)
     {
         RuleFor(model => model.Name)

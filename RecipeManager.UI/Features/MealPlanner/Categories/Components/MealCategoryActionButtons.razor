@@ -1,5 +1,7 @@
 @using RecipeManager.UI.Features.MealPlanner.Categories.Models
-@inject IStringLocalizer<MealCategoriesView> Localizer
+@using RecipeManager.UI.Features.MealPlanner.Categories.Shared
+@inject IDialogService DialogService
+@inject IStringLocalizer<MealCategoriesResources> Localizer
 
 @if (Item.IsActive && Item.Actions.CanSoftDelete)
 {
@@ -7,7 +9,7 @@
         <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
                        Color="Color.Warning"
                        Disabled="@Disabled"
-                       OnClick="@(() => OnSoftDelete.InvokeAsync(Item))"
+        OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.SoftDelete))"
                        aria-label="@Localizer["Deactivate"]" />
     </MudTooltip>
 }
@@ -18,7 +20,7 @@
         <MudIconButton Icon="@Icons.Material.Filled.Restore"
                        Color="Color.Primary"
                        Disabled="@Disabled"
-                       OnClick="@(() => OnRestore.InvokeAsync(Item))"
+        OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.Restore))"
                        aria-label="@Localizer["Restore"]" />
     </MudTooltip>
 }
@@ -29,7 +31,7 @@
         <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
                        Color="Color.Error"
                        Disabled="@Disabled"
-                       OnClick="@(() => OnHardDelete.InvokeAsync(Item))"
+        OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.PermanentDelete))"
                        aria-label="@Localizer["Delete"]" />
     </MudTooltip>
 }
@@ -45,12 +47,75 @@ else if (!Item.IsActive && Item.IsInUse)
     [Parameter]
     public bool Disabled { get; set; }
 
-    [Parameter]
-    public EventCallback<MealCategoryItemViewModel> OnSoftDelete { get; set; }
+    [Parameter, EditorRequired]
+    public Func<MealCategoryItemViewModel, ConfirmationActionKind, Task<bool>>
+        CanOpenActionConfirmation { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Func<MealCategoryItemViewModel, ConfirmationActionKind, Task<string?>>
+        OnConfirmAction { get; set; } = null!;
 
     [Parameter]
-    public EventCallback<MealCategoryItemViewModel> OnRestore { get; set; }
+    public EventCallback OnActionConfirmationClosed { get; set; }
 
-    [Parameter]
-    public EventCallback<MealCategoryItemViewModel> OnHardDelete { get; set; }
+    private static DialogOptions ConfirmationDialogOptions => new()
+    {
+        BackdropClick = false,
+        CloseButton = false,
+        CloseOnEscapeKey = false,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
+
+    private async Task OpenActionConfirmationAsync(ConfirmationActionKind actionKind)
+    {
+        if (Disabled || !await CanOpenActionConfirmation(Item, actionKind))
+        {
+            return;
+        }
+
+        try
+        {
+            (string title, string message, string confirmText) = GetConfirmationText(actionKind);
+            DialogParameters<ConfirmationDialog> parameters = new()
+            {
+                { dialog => dialog.Message, message },
+                { dialog => dialog.ConfirmText, confirmText },
+                { dialog => dialog.CancelText, Localizer["Cancel"] },
+                { dialog => dialog.ActionKind, actionKind },
+                { dialog => dialog.OnConfirm, () => OnConfirmAction(Item, actionKind) }
+            };
+
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            await OnActionConfirmationClosed.InvokeAsync();
+        }
+    }
+
+    private (string Title, string Message, string ConfirmText) GetConfirmationText(
+        ConfirmationActionKind actionKind)
+    {
+        return actionKind switch
+        {
+            ConfirmationActionKind.SoftDelete => (
+                Localizer["ConfirmSoftDeleteHeading"],
+                Localizer["ConfirmSoftDeleteText", Item.Name],
+                Localizer["Deactivate"]),
+            ConfirmationActionKind.Restore => (
+                Localizer["ConfirmRestoreHeading"],
+                Localizer["ConfirmRestoreText", Item.Name],
+                Localizer["Restore"]),
+            ConfirmationActionKind.PermanentDelete => (
+                Localizer["ConfirmHardDeleteHeading"],
+                Localizer["ConfirmHardDeleteText", Item.Name],
+                Localizer["HardDelete"]),
+            _ => throw new ArgumentOutOfRangeException(nameof(actionKind))
+        };
+    }
 }

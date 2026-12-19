@@ -1,0 +1,128 @@
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Models
+@using RecipeManager.UI.Features.Recipes.Categories.ListRecipeCategoryCatalog.Shared
+@inject IDialogService DialogService
+@inject IStringLocalizer<RecipeCategoryCatalogResources> Localizer
+
+@if (Category.CanEdit)
+{
+    <MudTooltip Text="@Localizer["Edit"]">
+        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                       Color="Color.Primary"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OnEdit.InvokeAsync(Category))"
+                       aria-label="@Localizer["Edit"]" />
+    </MudTooltip>
+}
+@if (Category.IsActive && Category.CanSoftDelete)
+{
+    <MudTooltip Text="@Localizer["SoftDelete"]">
+        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                       Color="Color.Warning"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.SoftDelete))"
+                       aria-label="@Localizer["SoftDeleteCategory", Category.Name]" />
+    </MudTooltip>
+}
+@if (!Category.IsActive && Category.CanRestore)
+{
+    <MudTooltip Text="@Localizer["Restore"]">
+        <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                       Color="Color.Primary"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.Restore))"
+                       aria-label="@Localizer["RestoreCategory", Category.Name]" />
+    </MudTooltip>
+}
+@if (!Category.IsActive && Category.CanPermanentlyDelete)
+{
+    <MudTooltip Text="@Localizer["PermanentlyDelete"]">
+        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                       Color="Color.Error"
+                       Disabled="@Disabled"
+                       OnClick="@(() => OpenActionConfirmationAsync(ConfirmationActionKind.PermanentDelete))"
+                       aria-label="@Localizer["PermanentlyDeleteCategory", Category.Name]" />
+    </MudTooltip>
+}
+
+@code {
+    private static DialogOptions ConfirmationDialogOptions => new()
+    {
+        BackdropClick = false,
+        CloseButton = false,
+        CloseOnEscapeKey = false,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
+
+    [Parameter, EditorRequired]
+    public RecipeCategoryCatalogItemViewModel Category { get; set; } = null!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback<RecipeCategoryCatalogItemViewModel> OnEdit { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<RecipeCategoryCatalogItemViewModel, ConfirmationActionKind, Task<bool>>
+        CanOpenActionConfirmation { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Func<RecipeCategoryCatalogItemViewModel, ConfirmationActionKind, Task<string?>>
+        OnConfirmAction { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnActionConfirmationClosed { get; set; }
+
+    private async Task OpenActionConfirmationAsync(ConfirmationActionKind actionKind)
+    {
+        if (Disabled || !await CanOpenActionConfirmation(Category, actionKind))
+        {
+            return;
+        }
+
+        try
+        {
+            (string title, string message, string confirmText) = GetConfirmationText(actionKind);
+            DialogParameters<ConfirmationDialog> parameters = new()
+            {
+                { dialog => dialog.Message, message },
+                { dialog => dialog.ConfirmText, confirmText },
+                { dialog => dialog.CancelText, Localizer["Cancel"] },
+                { dialog => dialog.ActionKind, actionKind },
+                { dialog => dialog.OnConfirm, () => OnConfirmAction(Category, actionKind) }
+            };
+
+            IDialogReference dialog = await DialogService.ShowAsync<ConfirmationDialog>(
+                title,
+                parameters,
+                ConfirmationDialogOptions);
+            await dialog.Result;
+        }
+        finally
+        {
+            await OnActionConfirmationClosed.InvokeAsync();
+        }
+    }
+
+    private (string Title, string Message, string ConfirmText) GetConfirmationText(
+        ConfirmationActionKind actionKind)
+    {
+        return actionKind switch
+        {
+            ConfirmationActionKind.SoftDelete => (
+                Localizer["SoftDeleteDialogTitle"],
+                Localizer["SoftDeleteDialogPrompt", Category.Name],
+                Localizer["SoftDelete"]),
+            ConfirmationActionKind.Restore => (
+                Localizer["RestoreDialogTitle"],
+                Localizer["RestoreDialogPrompt", Category.Name],
+                Localizer["Restore"]),
+            ConfirmationActionKind.PermanentDelete => (
+                Localizer["PermanentDeleteDialogTitle"],
+                Localizer["PermanentDeleteDialogPrompt", Category.Name],
+                Localizer["PermanentlyDelete"]),
+            _ => throw new ArgumentOutOfRangeException(nameof(actionKind))
+        };
+    }
+}
